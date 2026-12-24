@@ -1,0 +1,74 @@
+{
+  "description": "Loads the cockpit mod, injects the dagents entry point at session start, persists the session's transcript path for budget tooling, appends a compaction snapshot after compaction, and runs one Stop hook that holds a stop once when a turn that advanced a plan ends without the finishing menu, the next step or a question its ledger records, once per turn while the budget note says handoff and the turn ends without the next step or a question, three times in a row when an auto run's turn ends without its sentinel line, then once more after the run stops, and once when a turn leaves UI changes without a passing UI proof, joining two holds into one; after an edit to a UI file it returns UI lint findings and names the ui-ux skill once per session (both UI checks stand down while the session's latest Process line is fast mode), and it blocks an implementer subagent's stop when its DONE report is missing or lacks its required sections.",
+  "modules": ["./cockpit/register.tsx"],
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "startup|resume|clear|compact|fork",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/scripts/session-start.sh\"",
+            "shell": "bash",
+            "async": false,
+            "timeout": 300
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/scripts/turn-start.sh\"",
+            "shell": "bash",
+            "async": false,
+            "timeout": 30
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "command -v node >/dev/null 2>&1 || exit 0; DAGENTS_WRAPPER_PID=$$ exec node \"${CLAUDE_PLUGIN_ROOT}/scripts/lib/core/entry.mjs\" hook edit",
+            "shell": "bash",
+            "async": false,
+            "timeout": 30
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "command -v node >/dev/null 2>&1 || exit 0; DAGENTS_WRAPPER_PID=$$ exec node \"${CLAUDE_PLUGIN_ROOT}/scripts/lib/core/entry.mjs\" hook stop",
+            "shell": "bash",
+            "async": false,
+            "timeout": 120
+          }
+        ]
+      }
+    ],
+    "SubagentStop": [
+      {
+        "matcher": "^(dagents:)?impl-(haiku|(sonnet|opus|fable)-(low|medium|high|xhigh|max))$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/scripts/impl-stop-gate\"",
+            "shell": "bash",
+            "async": false,
+            "timeout": 30
+          }
+        ]
+      }
+    ]
+  }
+}

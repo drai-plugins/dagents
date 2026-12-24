@@ -1,0 +1,126 @@
+#!/usr/bin/env bash
+# Decide, once per session, whether this session may use Codex at all.
+#
+# Codex is usable only when the codex plugin is enabled, installed at an allowed
+# version, logged in on a plan other than free ChatGPT, and within quota. A
+# usable Codex is then used only on a surface whose shipping gate has passed
+# (reference/codex-plugin.json `trust`): calibration opens the review seats, the
+# smoke test opens the executor lane.
+# Anything else turns that surface off for the session, so a Codex outage
+# degrades the process instead of failing a task. The probe's answer is cached
+# per session; a quota answer is probed again once its reset time has passed.
+#
+# Usage: codex-gate [--refresh]
+# Output: codex-gate usable=<bool> reason=<r> review=<bool> lane=<bool> resets_at=<iso|-> source=<probe|cache|setting>
+#
+# The codexReview and codexLane settings (scripts/dagents-config) switch a surface
+# off whatever the probe says; with both off the gate answers `reason=setting`
+# without probing. codexReview is off unless set: Codex reviews are opt-in.
+# Exit: 0 answered, either way; 2 usage error or missing jq or node.
+set -uo pipefail
+
+HERE="$(cd "$(dirname "$0")" && pwd)"
+POLICY="${DAGENTS_CODEX_POLICY:-$HERE/../reference/codex-plugin.json}"
+. "$HERE/lib/executor-session.sh"
+. "$HERE/lib/native-path.sh"
+. "$HERE/lib/dagents-env.sh"
+. "$HERE/lib/timeout.sh"
+
+die() { printf 'codex-gate: %s\n' "$1" >&2; exit 2; }
+
+refresh=0
+case "$#:${1:-}" in
+  0:) ;;
+  1:--refresh) refresh=1 ;;
+  *) die "usage: codex-gate [--refresh]" ;;
+esac
+command -v jq >/dev/null 2>&1 || die "jq is required but not on PATH"
+command -v node >/dev/null 2>&1 || die "node is required but not on PATH"
+[ -r "$POLICY" ] || die "policy file not found: $POLICY"
+
+want_review=$(dagents_setting codexReview false)
+want_lane=$(dagents_setting codexLane true)
+
+usable="" reason="" resets="" epoch="" version="" source=probe
+file=$(executor_session_file codex) || file=""
+if [ "$want_review" = false ] && [ "$want_lane" = false ]; then
+  usable=false reason=setting source=setting
+fi
+if [ "$source" = probe ] && [ "$refresh" -eq 0 ] && [ -n "$file" ] && [ -r "$file" ]; then
+  # A unit separator, not a tab: read collapses runs of whitespace separators,
+  # which would shift every field after an empty one.
+  cached=$(jq -r '[(.usable | tostring), (.reason // ""), (.resets_at // ""),
+                   (.resets_at_epoch // "" | tostring), (.plugin_version // "")] | join("\u001f")' \
+    < "$file" 2>/dev/null | tr -d '\r')
+  IFS=$'\x1f' read -r c_usable c_reason c_resets c_epoch c_version <<<"$cached"
+  # A hand-edited non-numeric epoch, or one past 18 digits, would make the -gt
+  # below write "integer expression expected" to stderr; 0 is never in the
+  # future, so it reads as stale exactly as the error did.
+  [ -z "$c_epoch" ] || [[ $c_epoch =~ ^[0-9]{1,18}$ ]] || c_epoch=0
+  # An answer the settings forced says nothing about Codex itself, so it is
+  # never reused once a switch is back on.
+  if [ "$c_reason" != setting ] && { [ "$c_usable" = true ] \
+     || { [ "$c_usable" = false ] && { [ -z "$c_epoch" ] || [ "$c_epoch" -gt "$(date -u +%s)" ]; }; }; }; then
+    usable=$c_usable reason=$c_reason resets=$c_resets epoch=$c_epoch version=$c_version source=cache
+  fi
+fi
+
+if [ "$source" = probe ]; then
+  line=$(bash "$HERE/codex-plugin"); rc=$?
+  case "$rc" in
+    0)
+      version=$(sed -n 's/^codex-plugin ok version=\([^ ]*\) root=.*/\1/p' <<<"$line")
+      root=$(sed -n 's/^codex-plugin ok version=[^ ]* root=//p' <<<"$line")
+      # The probe owns its deadline; this outer bound only guarantees the gate
+      # returns if node itself wedges.
+      ms="${DAGENTS_CODEX_GATE_TIMEOUT_MS:-30000}"
+      if ! dagents_timeout; then
+        # The review runner refuses to start without it, so Codex is unusable.
+        usable=false reason=no-timeout
+      else
+        answer=$("$DAGENTS_TIMEOUT" -k 5 $((ms / 1000 + 15)) node "$HERE/lib/codex-gate.mjs" "$root" "$(dr_native_path "$PWD")" "$ms" 2>/dev/null | tail -1)
+        usable=$(jq -r '.usable | tostring' <<<"$answer" 2>/dev/null | tr -d '\r')
+        reason=$(jq -r '.reason // empty' <<<"$answer" 2>/dev/null | tr -d '\r')
+        epoch=$(jq -r '.resets_at_epoch // empty' <<<"$answer" 2>/dev/null | tr -d '\r')
+        if [ "$usable" != true ] && [ "$usable" != false ]; then
+          usable=false reason=timeout epoch=""
+        fi
+        [ -z "$epoch" ] || resets=$(executor_session_iso "$epoch")
+      fi
+      ;;
+    1) usable=false reason=$(sed -n 's/^codex-plugin off reason=//p' <<<"$line") ;;
+    *) die "codex-plugin failed" ;;
+  esac
+fi
+
+# Trust is read on every call, cache hit or probe, and written back, so a trust
+# commit mid-session reaches the readers without a --refresh.
+# jq reads on stdin: under MSYS_NO_PATHCONV, jq.exe cannot open the /d/...
+# form pwd gives on Git Bash.
+trust() { jq -r --arg g "$1" '.trust[$g] == "pass"' < "$POLICY" 2>/dev/null | tr -d '\r'; }
+review=false lane=false
+# Without a session id there is no session file, and every reader of the file
+# answers off, so the gate's line says off too rather than disagree with them.
+if [ "$usable" = true ] && [ -n "$file" ]; then
+  [ "$(trust calibration)" = true ] && review=true
+  [ "$(trust smoke)" = true ] && lane=true
+fi
+[ "$want_review" = true ] || review=false
+[ "$want_lane" = true ] || lane=false
+
+# A file that was not written leaves the readers answering off, so the line
+# says off too rather than disagree with them.
+if [ -n "$file" ] && ! executor_session_write codex "$(jq -cn --arg sid "$(executor_session_id)" \
+    --argjson usable "$usable" --argjson review "$review" --argjson lane "$lane" \
+    --arg reason "$reason" --arg at "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
+    --arg resets "$resets" --arg epoch "$epoch" --arg version "$version" \
+    '{session_id: $sid, usable: $usable, review: $review, lane: $lane, reason: $reason,
+      checked_at: $at, resets_at: (if $resets == "" then null else $resets end),
+      resets_at_epoch: (if $epoch == "" then null else ($epoch | tonumber) end),
+      plugin_version: (if $version == "" then null else $version end)}')"; then
+  review=false lane=false
+  printf 'codex-gate: the session file was not written\n' >&2
+fi
+
+printf 'codex-gate usable=%s reason=%s review=%s lane=%s resets_at=%s source=%s\n' \
+  "$usable" "$reason" "$review" "$lane" "${resets:--}" "$source"

@@ -1,0 +1,295 @@
+#!/usr/bin/env bash
+# Read and write an item register: the list of source items a body of work must
+# answer, and the authority on whether that work is finished.
+#
+# Every write goes through this script rather than an edit, because a table
+# cell hand-edited across a dozen sessions is how a row silently loses its
+# state, which is the failure the register exists to prevent.
+#
+# Usage: register check FILE
+#        register open [--root DIR] (--spec SPEC | FILE)
+#        register set FILE ID STATE [--note TEXT] [--assigned TEXT] [--acceptance TEXT]
+#        register add FILE "ITEM" [--assigned TEXT] [--acceptance TEXT] [--state STATE] [--note TEXT]
+#        register plan-rows PLAN_FILE
+# Exit: check 0 clean, 1 errors, 2 usage or missing file
+#       open  0 nothing open, 1 rows are open, 2 usage
+#       set   0 written, 1 the register is locked by another writer, 2 usage,
+#             unknown identifier, unknown state, a missing mandatory note, or
+#             a value with a line break or other control character
+#       add   0 written, 1 locked, 2 usage, a missing mandatory note, or a
+#             value with a control character
+#       set and add exit 4 when a feature workspace's programme owns FILE
+#             and this checkout is neither that workspace nor one of its lanes
+#       plan-rows 0 (also with no rows), 2 usage or a missing plan: the rows
+#             the plan carries (register_plan_rows), one per line
+set -uo pipefail
+
+HERE="$(cd "$(dirname "$0")" && pwd)"
+. "$HERE/lib/register.sh"
+. "$HERE/lib/lock.sh"
+
+usage() {
+  cat >&2 <<'USAGE'
+usage: register check FILE
+       register open [--root DIR] (--spec SPEC | FILE)
+       register set FILE ID STATE [--note TEXT] [--assigned TEXT] [--acceptance TEXT]
+       register add FILE "ITEM" [--assigned TEXT] [--acceptance TEXT] [--state STATE] [--note TEXT]
+       register plan-rows PLAN_FILE
+USAGE
+  exit 2
+}
+
+state_known() {
+  case $1 in ''|*[[:space:]]*) return 1 ;; esac
+  case " $REGISTER_STATES " in *" $1 "*) return 0 ;; *) return 1 ;; esac
+}
+note_required() { case " $REGISTER_NOTE_REQUIRED " in *" $1 "*) return 0 ;; *) return 1 ;; esac; }
+blank_note() { [ -z "$1" ] || [ "$1" = "-" ]; }
+
+need_file() {
+  [ -f "$1" ] || { echo "no such register file: $1" >&2; exit 2; }
+}
+
+# need_cells TEXT… — every value fits one table cell: a line break would end
+# the row, and a tab would split the parsed row.
+need_cells() {
+  local v
+  for v in "$@"; do
+    case $v in *[[:cntrl:]]*) echo "a cell value cannot hold a line break or a control character: $v" >&2; exit 2 ;; esac
+  done
+}
+
+# outside_guard FILE — exit 4 when a feature workspace's programme owns the
+# register FILE and this checkout is neither that workspace nor a lane of it.
+outside_guard() {
+  local line
+  declare -F ws_outside >/dev/null || . "$HERE/lib/workspace.sh"
+  if line=$(ws_outside register "$1" 2>/dev/null); then
+    echo "register: $line" >&2
+    exit 4
+  fi
+}
+
+locked() { # locked FILE COMMAND [ARGS…] — COMMAND under FILE's lock, or exit 2
+  local file=$1 base
+  shift
+  base=$(dr_lock_base "$file") || { echo "cannot lock $file" >&2; exit 2; }
+  dr_locked "$base" "$@"
+}
+
+cmd_check() {
+  [ $# -eq 1 ] || usage
+  local file=$1 errors=0 root covers line n id item assigned acceptance state note seen=""
+  need_file "$file"
+  root=$(git -C "$(dirname "$file")" rev-parse --show-toplevel 2>/dev/null || git rev-parse --show-toplevel 2>/dev/null || pwd)
+  dagents_stores_init "$root"
+
+  if [ -z "$(register_field "$file" Source)" ]; then
+    echo "ERROR 1: missing **Source:** line"
+    errors=$((errors + 1))
+  fi
+  covers=$(register_field "$file" Covers)
+  if [ -z "$covers" ]; then
+    echo "ERROR 1: missing **Covers:** line"
+    errors=$((errors + 1))
+  else
+    while IFS= read -r line; do
+      [ -n "$line" ] || continue
+      [ -f "$(dagents_resolve "$line" "$root")" ] && continue
+      echo "ERROR 1: Covers path does not exist: $line"
+      errors=$((errors + 1))
+    done < <(register_covers "$file")
+  fi
+
+  while IFS=$'\037' read -r line n id item assigned acceptance state note; do
+    if [ "$n" -ne 8 ]; then
+      echo "ERROR $line: a row needs six cells, found $((n - 2)); write a literal pipe as \\|"
+      errors=$((errors + 1))
+      continue
+    fi
+    case $id in
+      ''|*[!0-9]*) echo "ERROR $line: identifier must be a positive integer: $id"; errors=$((errors + 1)); continue ;;
+    esac
+    [ "$id" -ge 1 ] || { echo "ERROR $line: identifier must be a positive integer: $id"; errors=$((errors + 1)); continue; }
+    case " $seen " in
+      *" $id "*) echo "ERROR $line: duplicate identifier: $id"; errors=$((errors + 1)) ;;
+    esac
+    seen="$seen $id"
+    if [ -z "$item" ]; then
+      echo "ERROR $line: item is empty"
+      errors=$((errors + 1))
+    fi
+    if ! state_known "$state"; then
+      echo "ERROR $line: unknown state: ${state:-(empty)}; one of $REGISTER_STATES"
+      errors=$((errors + 1))
+    elif note_required "$state" && blank_note "$note"; then
+      echo "ERROR $line: state $state needs a note"
+      errors=$((errors + 1))
+    fi
+  done < <(register_scan "$file" | register_cells)
+
+  echo "register: $errors errors"
+  [ "$errors" -eq 0 ]
+}
+
+cmd_open() {
+  local root="" spec="" file="" found=0 f rel id item assigned acceptance state note
+  while [ $# -gt 0 ]; do
+    case $1 in
+      --root) [ $# -ge 2 ] || usage; root=$2; shift 2 ;;
+      --spec) [ $# -ge 2 ] || usage; spec=$2; shift 2 ;;
+      -*) usage ;;
+      *) [ -z "$file" ] || usage; file=$1; shift ;;
+    esac
+  done
+  if [ -n "$spec" ]; then
+    [ -z "$file" ] || usage
+    [ -n "$root" ] || root=$(git rev-parse --show-toplevel 2>/dev/null || pwd)
+  else
+    [ -n "$file" ] || usage
+    need_file "$file"
+  fi
+  [ -z "$root" ] || dagents_stores_init "$root"
+
+  while IFS= read -r f; do
+    [ -n "$f" ] || continue
+    rel=$f
+    [ -z "$root" ] || rel=$(dagents_name "$f" "$root")
+    while IFS=$'\037' read -r id item assigned acceptance state note; do
+      found=1
+      printf '%s: #%s %s — %s, assigned %s\n' "$rel" "$id" "$item" "$state" "${assigned:--}"
+    done < <(register_open "$f" | register_cells)
+  done < <(if [ -n "$spec" ]; then register_for_spec "$root" "$spec"; else printf '%s\n' "$file"; fi)
+
+  [ "$found" -eq 0 ]
+}
+
+# Free text reaches awk through the environment, not -v, which would process
+# backslash escapes in an item or a note.
+cmd_set() {
+  [ $# -ge 3 ] || usage
+  local file=$1 id=$2 state=$3
+  shift 3
+  local note="" assigned="" acceptance="" note_given=0 assigned_given=0 acceptance_given=0
+  while [ $# -gt 0 ]; do
+    case $1 in
+      --note) [ $# -ge 2 ] || usage; note=$2 note_given=1; shift 2 ;;
+      --assigned) [ $# -ge 2 ] || usage; assigned=$2 assigned_given=1; shift 2 ;;
+      --acceptance) [ $# -ge 2 ] || usage; acceptance=$2 acceptance_given=1; shift 2 ;;
+      *) usage ;;
+    esac
+  done
+  outside_guard "$file"
+  need_file "$file"
+  state_known "$state" || { echo "unknown state: $state; one of $REGISTER_STATES" >&2; exit 2; }
+  need_cells "$note" "$assigned" "$acceptance"
+  locked "$file" set_row
+}
+
+# set_row — cmd_set's read, check and write, under the register's lock so a
+# concurrent writer's row is never overwritten with the copy read before it.
+set_row() {
+  local row tmp
+  row=$(register_rows "$file" | awk -F'\t' -v i="$id" '$1 == i')
+  [ -n "$row" ] || { echo "no row with identifier $id in $file" >&2; exit 2; }
+  [ "$note_given" -eq 1 ] || note=$(cut -f6 <<<"$row")
+  if note_required "$state" && blank_note "$note"; then
+    echo "state $state needs --note" >&2
+    exit 2
+  fi
+
+  tmp=$(mktemp) || exit 2
+  tr -d '\r' < "$file" | REG_STATE="$state" REG_NOTE="$note" REG_ASSIGNED="$assigned" REG_ACCEPT="$acceptance" \
+    awk -v want="$id" -v ag="$assigned_given" -v kg="$acceptance_given" "$_PLAN_AWK$_REGISTER_AWK"'
+      function esc(s) { gsub(/\|/, "\\|", s); return s }
+      { if (in_fence($0)) { print; next } }
+      {
+        n = reg_cells($0, c)
+        if (n != 8 || c[2] != want) { print; next }
+        a = (ag == "1") ? ENVIRON["REG_ASSIGNED"] : c[4]
+        k = (kg == "1") ? ENVIRON["REG_ACCEPT"] : c[5]
+        printf "| %s | %s | %s | %s | %s | %s |\n", c[2], esc(c[3]), esc(a), esc(k), ENVIRON["REG_STATE"], esc(ENVIRON["REG_NOTE"])
+      }
+    ' > "$tmp" && dr_replace "$file" "$tmp" || { rm -f "$tmp"; echo "could not rewrite $file" >&2; exit 2; }
+  rm -f "$tmp"
+}
+
+cmd_add() {
+  [ $# -ge 2 ] || usage
+  local file=$1 item=$2
+  shift 2
+  local assigned="-" acceptance="-" state="open" note="-"
+  while [ $# -gt 0 ]; do
+    case $1 in
+      --assigned) [ $# -ge 2 ] || usage; assigned=$2; shift 2 ;;
+      --acceptance) [ $# -ge 2 ] || usage; acceptance=$2; shift 2 ;;
+      --state) [ $# -ge 2 ] || usage; state=$2; shift 2 ;;
+      --note) [ $# -ge 2 ] || usage; note=$2; shift 2 ;;
+      *) usage ;;
+    esac
+  done
+  outside_guard "$file"
+  need_file "$file"
+  [ -n "$item" ] || usage
+  state_known "$state" || { echo "unknown state: $state; one of $REGISTER_STATES" >&2; exit 2; }
+  if note_required "$state" && blank_note "$note"; then
+    echo "state $state needs --note" >&2
+    exit 2
+  fi
+
+  need_cells "$item" "$assigned" "$acceptance" "$note"
+  locked "$file" add_row
+}
+
+# add_row — cmd_add's numbering and write, under the register's lock so two
+# additions never take one identifier.
+add_row() {
+  local max id at tmp
+  max=$(register_rows "$file" | awk -F'\t' '$1 + 0 > m { m = $1 + 0 } END { print m + 0 }')
+  id=$((max + 1))
+  # Insert after the last table line rather than at end of file, so a register
+  # that carries prose below its table keeps it.
+  at=$(tr -d '\r' < "$file" | awk "$_PLAN_AWK"'
+    { if (in_fence($0)) next }
+    /^[ \t]*\|/ { n = NR }
+    END { print n + 0 }')
+  [ "$at" -gt 0 ] || { echo "no table in $file" >&2; exit 2; }
+
+  tmp=$(mktemp) || exit 2
+  tr -d '\r' < "$file" | REG_ITEM="$item" REG_ASSIGNED="$assigned" REG_ACCEPT="$acceptance" \
+    REG_STATE="$state" REG_NOTE="$note" \
+    awk -v at="$at" -v id="$id" '
+      function esc(s) { gsub(/\|/, "\\|", s); return s }
+      { print }
+      NR == at {
+        printf "| %s | %s | %s | %s | %s | %s |\n", id, esc(ENVIRON["REG_ITEM"]), \
+          esc(ENVIRON["REG_ASSIGNED"]), esc(ENVIRON["REG_ACCEPT"]), ENVIRON["REG_STATE"], esc(ENVIRON["REG_NOTE"])
+      }
+    ' > "$tmp" && dr_replace "$file" "$tmp" || { rm -f "$tmp"; echo "could not rewrite $file" >&2; exit 2; }
+  rm -f "$tmp"
+}
+
+cmd_plan_rows() {
+  local plan root reg id item state
+  [ $# -eq 1 ] || usage
+  plan=$(plan_locate "$1")
+  [ -f "$plan" ] || { echo "no such plan file: $1" >&2; exit 2; }
+  root=$(git rev-parse --show-toplevel 2>/dev/null || pwd)
+  dagents_stores_init "$root"
+  while IFS=$'\t' read -r reg id; do
+    IFS=$'\t' read -r item state < <(register_rows "$reg" | awk -F'\t' -v id="$id" '$1 == id { print $2 "\t" $5; exit }')
+    printf '%s: #%s %s — %s\n' "$(dagents_name "$reg" "$root")" "$id" "$item" "$state"
+  done < <(register_plan_rows "$root" "$plan")
+}
+
+[ $# -ge 1 ] || usage
+verb=$1
+shift
+case $verb in
+  check) cmd_check "$@" ;;
+  open) cmd_open "$@" ;;
+  set) cmd_set "$@" ;;
+  add) cmd_add "$@" ;;
+  plan-rows) cmd_plan_rows "$@" ;;
+  *) usage ;;
+esac

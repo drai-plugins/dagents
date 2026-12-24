@@ -1,0 +1,33 @@
+name: Shell tools
+description: What the suites need beside bash and Node.js, on each of the three systems.
+
+runs:
+  using: composite
+  steps:
+    - if: runner.os == 'Linux'
+      shell: bash
+      run: |
+        missing=()
+        for one in jq:jq rg:ripgrep strace:strace; do command -v "${one%%:*}" > /dev/null || missing+=("${one#*:}"); done
+        [ "${#missing[@]}" -gt 0 ] || exit 0
+        # A package source that does not answer fails the update, and the lists of the others are there all the same.
+        timeout 120s sudo apt-get update || echo "::warning::a package source did not answer"
+        timeout 60s sudo apt-get install -y "${missing[@]}"
+    # The jq on PATH there only starts the real one, which costs three times as much, and the suites call it very often.
+    - if: runner.os == 'Windows'
+      shell: pwsh
+      run: |
+        choco install jq ripgrep --yes --no-progress --execution-timeout=170
+        $tools = 'C:\ProgramData\chocolatey\lib\jq\tools'
+        if (-not (Test-Path "$tools\jq.exe")) { throw "no jq.exe in $tools" }
+        $tools | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+    # macOS's own bash 3.2 comes first, and its own sed and grep stay: of coreutils only gtimeout is used.
+    - if: runner.os == 'macOS'
+      shell: bash
+      run: |
+        brew install coreutils jq
+        mkdir -p "$RUNNER_TEMP/bash32"
+        ln -s /bin/bash "$RUNNER_TEMP/bash32/bash"
+        echo "$RUNNER_TEMP/bash32" >> "$GITHUB_PATH"
+        git config --global user.name CI
+        git config --global user.email ci@example.invalid

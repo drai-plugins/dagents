@@ -1,0 +1,40 @@
+# By hand, after a shell function that has a second reader in Node.js was changed: what it prints on each system. The files
+# come as artifacts, to be laid into tests/dagents/core/fixtures/recorded and committed.
+name: Record
+
+on: workflow_dispatch
+
+permissions:
+  contents: read
+
+jobs:
+  record:
+    name: record (${{ matrix.on }})
+    runs-on: ${{ matrix.on }}
+    timeout-minutes: 215
+    strategy:
+      fail-fast: false
+      matrix:
+        on: [ubuntu-latest, windows-latest, macos-15]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: "22" }
+      - uses: ./.github/actions/shell-tools
+      - if: runner.os == 'macOS'
+        run: brew install flock
+      # Whoever records twice and gets two answers has found a function that tells the time or the order of a folder.
+      - shell: bash
+        run: |
+          node scripts/suites.mjs dagents/core/
+          cp -r tests/dagents/core/fixtures/recorded "$RUNNER_TEMP/first"
+          node scripts/suites.mjs dagents/core/
+          diff -r "$RUNNER_TEMP/first" tests/dagents/core/fixtures/recorded
+        env:
+          DR_SHELL_RECORD: "1"
+          MSYS: winsymlinks:nativestrict
+      - uses: actions/upload-artifact@v7
+        with:
+          name: recordings-${{ matrix.on }}
+          path: tests/dagents/core/fixtures/recorded
+          if-no-files-found: error

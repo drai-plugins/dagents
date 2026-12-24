@@ -1,0 +1,161 @@
+#!/usr/bin/env bash
+# Append one amendment, as the ruling seat returned it, to the plan's
+# <ledger dir>/amendments.md, beside progress.md — validated, numbered, and
+# lint-checked — so the
+# controller transcribes a plan correction without composing it. The plan file
+# itself is never edited during execution.
+#
+# Usage: plan-amend PLAN_FILE BLOCK_FILE
+#        plan-amend PLAN_FILE --report FILE --id A<k>
+# BLOCK_FILE heading: "## A? — Task N", "## Task N", "## A? — Header" or
+# "## Header" ("-" accepted for the dash), then "Reason:", "Cost if wrong:",
+# "### Old" and "### New", each followed by a fence of 4 or more backticks.
+# --report takes the entry "## A<k> — Task N" (or Header) from a ruling
+# report, through its New fence's closing line, and applies it as that block.
+# Exit: 0 appended ("amended: A<k> <target>"); 1 rejected, or the lock is
+# busy; 2 usage, or the write failed.
+set -uo pipefail
+
+HERE="$(cd "$(dirname "$0")" && pwd)"
+. "$HERE/lib/plan.sh"
+. "$HERE/lib/lock.sh"
+
+usage() {
+  printf '%s\n' "usage: plan-amend PLAN_FILE BLOCK_FILE" "       plan-amend PLAN_FILE --report FILE --id A<k>" >&2
+  exit 2
+}
+block="" report="" id=""
+case $# in
+  2) block=$2 ;;
+  5)
+    if [ "$2" = --report ] && [ "$4" = --id ]; then report=$3 id=$5
+    elif [ "$2" = --id ] && [ "$4" = --report ]; then id=$3 report=$5
+    else usage
+    fi
+    [[ $id =~ ^A[0-9]+$ ]] || usage
+    ;;
+  *) usage ;;
+esac
+plan=$(plan_locate "$1")
+[ -f "$plan" ] || { echo "no such plan file: $plan" >&2; exit 2; }
+if [ -n "$report" ]; then
+  [ -f "$report" ] || { echo "no such report file: $report" >&2; exit 2; }
+else
+  [ -f "$block" ] || { echo "no such block file: $block" >&2; exit 2; }
+fi
+# Resolved from the working directory, like task-brief and review-route, so a
+# worktree session cannot amend the primary checkout's copy of the plan.
+plan_require_same_project "$plan"
+bash "$HERE/sdd-workspace" "$plan" > /dev/null \
+  || { echo "plan-amend needs the plan inside a git repository" >&2; exit 2; }
+ctx=$(_plan_ctx "$plan")
+dagents_stores_init "$ctx"
+# A workspace file left from before amendments moved beside the ledger is
+# moved first, so the new entry is appended to it rather than shadowing it.
+plan_amendments_ready "$plan"
+dir=$(dagents_ledger_dir "$(basename "$plan" .md)" "$ctx")
+mkdir -p "$dir" || { echo "could not create $dir" >&2; exit 2; }
+amend="$dir/amendments.md"
+reject() { echo "rejected: $1"; exit 1; }
+
+TMP=$(mktemp -d)
+trap 'rm -rf "$TMP"' EXIT
+if [ -z "$report" ]; then
+  tr -d '\r' < "$block" > "$TMP/block"
+else
+  # The entry runs from its heading through the line that closes the fence
+  # after its "### New"; fences are tracked so a heading inside one is text.
+  # awk reads a file, not a pipe: its exit at the New fence would leave a
+  # writer on a closed pipe, and pipefail would report that as a failure.
+  tr -d '\r' < "$report" > "$TMP/report"
+  awk -v k="${id#A}" -v out="$TMP/block" "$_PLAN_AWK"'
+    BEGIN { head = "^## A" k " (—|-) (Task [0-9]+|Header)[ \t]*$" }
+    !found {
+      if (in_fence($0)) next
+      if ($0 ~ head) { found = 1; sub(/^## A[0-9]+ /, "## A? "); print > out }
+      next
+    }
+    mode != "" {
+      print > out
+      if (close_marker($0, open)) { if (mode == "new") { done = 1; exit } mode = "" }
+      next
+    }
+    /^## A[0-9]+ / { exit }
+    { print > out }
+    /^### Old[ \t]*$/ { sect = "old"; next }
+    /^### New[ \t]*$/ { sect = "new"; next }
+    sect != "" && match($0, /^(````+|~~~~+)/) { open = substr($0, RSTART, RLENGTH); mode = sect; sect = "" }
+    END { if (!found) exit 3; if (!done) exit 4 }' "$TMP/report"
+  case $? in
+    0) ;;
+    3) reject "no entry $id in $report" ;;
+    *) reject "entry $id in $report has no closed New fence" ;;
+  esac
+fi
+
+head_line=$(grep -m 1 -E '^## ' "$TMP/block" || true)
+if [[ "$head_line" =~ ^##\ (A\?\ (—|-)\ )?(Task\ ([0-9]+)|Header)[[:space:]]*$ ]]; then
+  if [ "${BASH_REMATCH[3]}" = Header ]; then target=Header n=""; else n=${BASH_REMATCH[4]} target="Task $n"; fi
+else
+  reject "heading must be '## A? — Task N' or '## A? — Header', got: ${head_line:-nothing}"
+fi
+grep -qE '^Reason: .+' "$TMP/block" || reject "missing 'Reason:' line"
+grep -qE '^Cost if wrong: .+' "$TMP/block" || reject "missing 'Cost if wrong:' line"
+
+# Split out the Old and New fence bodies; report which one is malformed.
+awk -v dir="$TMP" "$_PLAN_AWK"'
+  mode != "" { if (close_marker($0, open)) { done[mode] = 1; mode = "" } else print > (dir "/" mode); next }
+  /^### Old[ \t]*$/ { sect = "old"; next }
+  /^### New[ \t]*$/ { sect = "new"; next }
+  sect != "" && match($0, /^(````+|~~~~+)/) { open = substr($0, RSTART, RLENGTH); mode = sect; sect = ""; printf "" > (dir "/" mode); next }
+  END { if (!done["old"]) print "old" > (dir "/bad"); if (!done["new"]) print "new" >> (dir "/bad") }
+' "$TMP/block"
+[ ! -s "$TMP/bad" ] || reject "'### Old' and '### New' must each be followed by a closed fence of 4 or more backticks (bad: $(tr '\n' ' ' < "$TMP/bad"))"
+grep -q '[^[:space:]]' "$TMP/old" || reject "Old text is empty"
+protected='^(\*\*(Spec|Execution|Parallelism|Program|Plan review):\*\*|(\*\*)?(Host|Routing policy):)'
+if grep -qE "$protected" "$TMP/old"; then
+  reject "Old text touches a line that cannot be amended (Spec, Execution, Parallelism, Program, Plan review, Host, Routing policy)"
+fi
+if grep -qE "$protected" "$TMP/new"; then
+  reject "New text adds a line that cannot be amended (Spec, Execution, Parallelism, Program, Plan review, Host, Routing policy)"
+fi
+
+# Numbering, validation and the write happen under one lock, so two
+# amendments never both take A<k> and lose one.
+publish() {
+  [ -f "$amend" ] && tr -d '\r' < "$amend" > "$TMP/before" || : > "$TMP/before"
+  plan_apply_amendments "$plan" "$TMP/before" > "$TMP/current" 2>/dev/null \
+    || reject "the existing amendments no longer apply"
+  if [ -n "$n" ]; then
+    plan_task_text "$TMP/current" "$n" > /dev/null || reject "no Task $n in the plan"
+  fi
+
+  k=$(( $(sed -n 's/^## A\([0-9][0-9]*\) .*/\1/p' "$TMP/before" | sort -n | tail -n 1) + 0 + 1 ))
+  {
+    cat "$TMP/before"
+    [ -s "$TMP/before" ] && echo
+    echo "## A$k — $target"
+    awk 'seen { lines[++c] = $0; if (NF) last = c } /^## / && !seen { seen = 1 }
+         END { for (i = 1; i <= last; i++) print lines[i] }' "$TMP/block"
+  } > "$TMP/after"
+
+  plan_apply_amendments "$plan" "$TMP/after" > /dev/null 2>&1 \
+    || reject "Old text does not match exactly once in $target"
+
+  # plan-lint exits 1 when it found errors; any other failure means it could
+  # not check the plan, which is no clean lint.
+  local which st
+  for which in before after; do
+    bash "$HERE/plan-lint" "$plan" --amendments "$TMP/$which" --no-probe > "$TMP/lint-$which.out" 2>/dev/null
+    st=$?
+    [ "$st" -le 1 ] || reject "plan-lint could not check the plan (exit $st)"
+    { grep '^ERROR' "$TMP/lint-$which.out" || :; } | sort > "$TMP/lint-$which"
+  done
+  new_errors=$(comm -13 "$TMP/lint-before" "$TMP/lint-after")
+  [ -z "$new_errors" ] || { echo "rejected: the amendment introduces lint errors:"; printf '%s\n' "$new_errors"; exit 1; }
+
+  dr_replace "$amend" "$TMP/after" || { echo "could not write $amend" >&2; exit 2; }
+  echo "amended: A$k $target"
+}
+base=$(dr_lock_base "$amend") || { echo "cannot lock $amend" >&2; exit 2; }
+dr_locked "$base" publish

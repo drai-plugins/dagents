@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
+  "name": "dagents",
+  "description": "Writes a plan of scored tasks, gives each to an agent on a model that fits its score, and has another agent review the result.",
+  "version": "1.0.0",
+  "author": {
+    "name": "Darkraise"
+  },
+  "homepage": "https://github.com/drai-plugins/dagents",
+  "repository": "https://github.com/drai-plugins/dagents",
+  "license": "MIT",
+  "keywords": [
+    "skills",
+    "workflow",
+    "tdd",
+    "debugging",
+    "planning",
+    "spec-driven",
+    "effort",
+    "model-selection",
+    "verification",
+    "ui-ux",
+    "code-review",
+    "codex",
+    "external-executors",
+    "mod",
+    "context-window",
+    "handoff",
+    "rate-limits",
+    "discord"
+  ],
+  "engines": {
+    "claude-code": ">=2.1.353"
+  },
+  "types": "./types/index.d.ts"
+}

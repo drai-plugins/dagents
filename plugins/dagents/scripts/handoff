@@ -1,0 +1,279 @@
+#!/usr/bin/env bash
+# Usage: handoff claim FILE | handoff release FILE
+#        handoff question FILE QUESTION
+#        handoff list [--checkout] [--max-age SECONDS] [DIR]
+#
+# claim: record this session (Claude session or Codex thread ID) as the one resuming the
+# handoff FILE, in the repository-wide claim file
+# <primary>/<state>/handoff/claims/<key>, taken under claims/.lock. Exit 0
+# when claimed ("claimed <key>"), taken over from a gone session ("took over
+# the claim of <id8> (gone: <reason>)"), or not claimed because FILE is
+# missing; exit 6 when no session identity is set; exit 3 when a live session holds it ("held
+# by <id8> (live, claimed <age> ago)"), after stopping this session's auto run;
+# exit 4 for a superseded handoff path or when its plan or spec belongs to a feature
+# workspace this checkout is neither in nor a lane of; exit 2 for an invalid
+# key or usage. A claim that is had also prints "open questions: <n> — ask
+# each with a dialog before any other work" when FILE holds any.
+#
+# question: add "- QUESTION", flattened to one line, under FILE's
+# "## Open questions" section, which is made directly above "## Next session"
+# (at the end of a FILE that has no such block yet). Prints "question added
+# (<n> open)"; exit 2 for a missing FILE or an empty QUESTION.
+#
+# list: one tab-separated line per handoff file of every checkout (with
+# --checkout, DIR's checkout only): <path> <key> <kind> <age seconds> <claim>, the claim one of
+# unclaimed, "claimed <id8> live", "claimed <id8> gone". --max-age leaves out
+# a file SECONDS old or older before reading it, which session start's count
+# of open handoffs would drop anyway.
+set -uo pipefail
+
+HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+. "$HERE/lib/plan.sh"
+. "$HERE/lib/lock.sh"
+. "$HERE/lib/session-live.sh"
+
+usage() { echo "usage: handoff claim FILE | handoff release FILE | handoff question FILE QUESTION | handoff list [--checkout] [--max-age SECONDS] [DIR]" >&2; exit 2; }
+
+id8() { case $1 in codex-*) printf '%s' "${1: -8}" ;; *) printf '%s' "${1:0:8}" ;; esac; }
+
+# claims_dir DIR — the primary checkout's claims directory, for any checkout.
+claims_dir() {
+  local primary
+  primary=$(plan_primary_root "$1" | tr -d '\r') && [ -n "$primary" ] || return 1
+  printf '%s/handoff/claims\n' "$(dagents_dir state "$(dr_native_path "$primary")")"
+}
+
+claim_field() { tr -d '\r' < "$1" | sed -n "s/^$2=//p" | head -n 1; }
+
+mtime() { stat -c %Y "$1" 2>/dev/null || stat -f %m "$1" 2>/dev/null; }
+
+# claim_outside FILE — ws_outside's line when the plan or spec FILE's marker
+# names belongs to a workspace this checkout is not in.
+claim_outside() {
+  local m subject kind="" word
+  m=$(tr -d '\r' < "$1" | grep -E '^<!-- next-step: .* -->$' | tail -n 1)
+  [ -n "$m" ] || return 1
+  m=${m#<!-- next-step: }; m=${m% -->}; m=${m% at=*}
+  subject=${m#* subject=}
+  case $subject in *.md) ;; *) return 1 ;; esac
+  for word in ${m%% subject=*}; do case $word in kind=*) kind=${word#kind=} ;; esac; done
+  declare -F ws_outside >/dev/null || . "$HERE/lib/workspace.sh"
+  if [ "$kind" = draft ]; then ws_outside spec "$subject" 2>/dev/null; else ws_outside plan "$subject" 2>/dev/null; fi
+}
+
+# claims_of FILE — set CLAIMS to the directory that holds FILE's claim and
+# lock, made when missing.
+claims_of() {
+  CLAIMS=$(claims_dir "$(dirname "$1")") || CLAIMS=$(claims_dir "$PWD") ||
+    { echo "handoff: $1 is in no git repository" >&2; exit 2; }
+  mkdir -p "$CLAIMS" || { echo "handoff: cannot create $CLAIMS" >&2; exit 1; }
+  dagents_self_ignore "${CLAIMS%/handoff/claims}"
+}
+
+# take_claim CLAIM KEY SESSION — run under the claims lock.
+take_claim() {
+  local file=$1 key=$2 sid=$3 held at now reason
+  now=$(date +%s)
+  if [ -f "$file" ]; then
+    held=$(claim_field "$file" session)
+    if [ "$held" = "$sid" ]; then echo "claimed $key"; return 0; fi
+    if session_claim_gone "$held"; then
+      reason=$SESSION_GONE_REASON
+      printf 'session=%s\nat=%s\nprevious=%s %s\n' "$sid" "$now" "${held:--}" "$reason" > "$file.$$" &&
+        mv -f "$file.$$" "$file" || { rm -f "$file.$$"; echo "handoff: cannot write $file" >&2; return 1; }
+      echo "took over the claim of $(id8 "${held:--}") (gone: $reason)"
+      return 0
+    fi
+    at=$(claim_field "$file" at)
+    [[ $at =~ ^[0-9]+$ ]] || at=$now
+    echo "held by $(id8 "$held") (live, claimed $(session_age_text $(( now > at ? now - at : 0 ))) ago)"
+    return 3
+  fi
+  if ! (set -C; printf 'session=%s\nat=%s\n' "$sid" "$now" > "$file") 2>/dev/null; then
+    echo "handoff: cannot write $file" >&2
+    return 1
+  fi
+  echo "claimed $key"
+}
+
+# Release only this session's claim, under the same lock as claim/write.
+release_claim() {
+  local claim=$1 sid=$2
+  [ -f "$claim" ] || return 0
+  [ -n "$sid" ] && [ "$(claim_field "$claim" session)" = "$sid" ] || { echo "handoff: another session owns this claim" >&2; return 3; }
+  rm -f "$claim"
+}
+
+cmd_release() {
+  [ $# -eq 1 ] || usage
+  local key
+  key=$(basename "$1" .md)
+  [[ $key =~ ^[A-Za-z0-9._-]+$ ]] && [ "$key" != latest ] || usage
+  claims_of "$1"
+  dr_locked "$CLAIMS/" release_claim "$CLAIMS/$key" "$(session_current)"
+}
+
+# Check the actual file and take its claim under the same lock that next-step
+# holds while moving copies. An old first prompt may point at a superseded file.
+claim_handoff() {
+  local file=$1 key=$2 sid=$3 other outside open
+  if [ ! -f "$file" ]; then
+    while IFS= read -r other; do
+      if [ "${other##*/}" = "$key.md" ]; then
+        echo "handoff: resume from $other" >&2
+        return 4
+      fi
+    done < <(dagents_handoff_files "$CLAIMS")
+    if [ -f "$CLAIMS/$key" ]; then
+      echo "handoff: $key has a claim but no handoff at $file; check its owner's checkout" >&2
+      return 4
+    fi
+    echo "no handoff file at $file"
+    return 0
+  fi
+  if outside=$(claim_outside "$file"); then
+    echo "handoff: $outside" >&2
+    return 4
+  fi
+  if [ -z "$sid" ]; then
+    echo "no session identity; not claimed"
+    open=$(open_questions "$file")
+    [ "$open" -eq 0 ] || echo "open questions: $open — ask each before any other work"
+    return 6
+  fi
+  take_claim "$CLAIMS/$key" "$key" "$sid" || return $?
+  if open=$(open_questions "$file") && [ "$open" -gt 0 ]; then
+    echo "open questions: $open — ask each with a dialog before any other work"
+  fi
+}
+
+cmd_claim() {
+  [ $# -eq 1 ] || usage
+  local file=$1 key out status stop_rc
+  key=$(basename "$file" .md)
+  if [[ ! $key =~ ^[A-Za-z0-9._-]+$ ]] || [ "$key" = latest ]; then
+    echo "handoff: invalid key $key" >&2
+    exit 2
+  fi
+  claims_of "$file"
+  out=$(dr_locked "$CLAIMS/" claim_handoff "$file" "$key" "$(session_current)")
+  status=$?
+  [ -n "$out" ] && printf '%s\n' "$out"
+  ar_status=1
+  if [ "$status" -eq 3 ]; then
+    ar_err=$(bash "$HERE/auto-run" status 2>&1 >/dev/null)
+    ar_status=$?
+    # Without node auto-run cannot say whether a run is bound to stop.
+    if [ "$ar_status" -eq 2 ] && missing=$(grep -m 1 -E 'node (is required but not on PATH|[0-9]+ or newer is required)' <<<"$ar_err"); then
+      printf '%s\n' "$missing" >&2
+      exit 2
+    fi
+  fi
+  if [ "$ar_status" -eq 0 ]; then
+    stop_rc=0
+    bash "$HERE/auto-run" stop --reason "handoff $key is held by $(sed -n 's/^held by \([^ ]*\).*/\1/p' <<<"$out")" > /dev/null || stop_rc=$?
+    [ "$stop_rc" -eq 0 ] || echo "handoff: auto-run stop failed (status $stop_rc); the run is still active" >&2
+  fi
+  exit "$status"
+}
+
+# open_questions FILE — how many "- " bullets stand between "## Open
+# questions" and the next "## " heading.
+open_questions() {
+  tr -d '\r' < "$1" | awk '
+    /^## / { on = ($0 == "## Open questions"); next }
+    on && /^- / { n++ }
+    END { print n + 0 }'
+}
+
+# add_question FILE QUESTION — run under the claims lock. The question is read
+# from the environment: awk -v would expand its backslashes.
+add_question() {
+  local file=$1
+  Q=$2 awk '
+    { line[NR] = $0; t = $0; sub(/\r$/, "", t); text[NR] = t }
+    END {
+      for (i = 1; i <= NR; i++) {
+        if (!s && text[i] == "## Open questions") s = i
+        if (text[i] == "## Next session") n = i
+      }
+      if (s) {
+        e = NR + 1
+        for (i = s + 1; i <= NR; i++) if (text[i] ~ /^## /) { e = i; break }
+        for (i = s; i < e; i++) if (text[i] ~ /^- /) { last = i; bullets = 1 }
+        if (bullets) { while (last + 1 < e && text[last + 1] != "") last++ }
+        else { for (i = s; i < e; i++) if (text[i] != "") last = i }
+        for (i = 1; i <= last; i++) print line[i]
+        if (!bullets) print ""
+        print "- " ENVIRON["Q"]
+        if (last + 1 == e && e <= NR) print ""
+        for (i = last + 1; i <= NR; i++) print line[i]
+      } else {
+        at = n ? n : NR + 1
+        for (i = 1; i < at; i++) print line[i]
+        if (at > 1 && text[at - 1] != "") print ""
+        print "## Open questions"
+        print "Ask each of these with a dialog before any other work, and delete it once answered."
+        print ""
+        print "- " ENVIRON["Q"]
+        if (n) print ""
+        for (i = at; i <= NR; i++) print line[i]
+      }
+    }' "$file" > "$file.$$" && mv -f "$file.$$" "$file" ||
+    { rm -f "$file.$$"; echo "handoff: cannot write $file" >&2; return 1; }
+  echo "question added ($(open_questions "$file") open)"
+}
+
+cmd_question() {
+  [ $# -eq 2 ] || usage
+  local file=$1 q
+  [ -f "$file" ] || { echo "handoff: no handoff file at $file" >&2; exit 2; }
+  q=$(printf '%s' "$2" | tr '\r\n\t' '   ' | sed -e 's/  */ /g' -e 's/^ //' -e 's/ $//')
+  [ -n "$q" ] || { echo "handoff: the question is empty" >&2; exit 2; }
+  claims_of "$file"
+  dr_locked "$CLAIMS/" add_question "$file" "$q"
+}
+
+cmd_list() {
+  local checkout="" max_age="" dir="$PWD" top keep="" claims f key kind age claim held now
+  while [ $# -gt 0 ]; do
+    case $1 in
+      --checkout) checkout=1; shift ;;
+      --max-age) [[ ${2:-} =~ ^[0-9]+$ ]] || usage; max_age=$2; shift 2 ;;
+      -*) usage ;;
+      *) [ "$dir" = "$PWD" ] || usage; dir=$1; shift ;;
+    esac
+  done
+  dagents_stores_init "$dir"
+  claims=$(claims_dir "$dir") || claims=""
+  if [ -n "$checkout" ]; then
+    top=$(git -C "$(dr_native_path "$dir")" rev-parse --show-toplevel 2>/dev/null | tr -d '\r') || top=$dir
+    keep="$(dagents_dir state "$(_dagents_path "${top:-$dir}")")/handoff/"
+  fi
+  now=$(date +%s)
+  dagents_handoff_files "$dir" | while IFS= read -r f; do
+    if [ -n "$checkout" ]; then
+      case $f in "$keep"*) ;; *) continue ;; esac
+    fi
+    age=$(mtime "$f") && age=$(( now - age )) || age=0
+    [ "$age" -ge 0 ] || age=0
+    [ -z "$max_age" ] || [ "$age" -lt "$max_age" ] || continue
+    key=${f##*/} && key=${key%.md}
+    kind=$(tr -d '\r' < "$f" | sed -n '/^<!-- next-step: /{s/ subject=.*//;s/.* kind=\([^ ]*\).*/\1/p;}' | tail -n 1)
+    claim=unclaimed
+    if [ -n "$claims" ] && [ -f "$claims/$key" ]; then
+      held=$(claim_field "$claims/$key" session)
+      if session_claim_gone "$held"; then claim="claimed $(id8 "$held") gone"; else claim="claimed $(id8 "$held") live"; fi
+    fi
+    printf '%s\t%s\t%s\t%s\t%s\n' "$f" "$key" "${kind:-none}" "$age" "$claim"
+  done
+}
+
+[ $# -ge 1 ] || usage
+case $1 in
+  release) shift; cmd_release "$@" ;;
+  claim) shift; cmd_claim "$@" ;;
+  question) shift; cmd_question "$@" ;;
+  list) shift; cmd_list "$@" ;;
+  *) usage ;;
+esac

@@ -1,0 +1,36 @@
+#!/usr/bin/env bash
+# The ui-ux skill's proof tool: which files are UI files, their fingerprint, a
+# spec's contract items, stamping a proof report, and the gate that blocks the
+# final review, finishing and a "done" claim until the UI is proven.
+#
+# Usage: ui-proof paths | fingerprint | changed --base REF
+#        ui-proof contract SPEC [ID...]
+#        ui-proof stamp REPORT
+#        ui-proof check --base REF [--spec SPEC] [--active]
+# Run inside the checkout; paths print repository-relative.
+# check: exit 0 when the gate is off (no profile, no contract, no --active), no
+# UI file differs from REF, or a proof report passes every step; otherwise one
+# "ui-proof: FAIL <step>: <what>" line per failure and exit 1. Usage: exit 2.
+set -uo pipefail
+
+command -v node >/dev/null 2>&1 || { echo "ui-proof: node is required but not on PATH" >&2; exit 2; }
+_w_dir=.
+case ${BASH_SOURCE[0]} in */* | *\\*) _w_dir=${BASH_SOURCE[0]%[/\\]*} ;; esac
+_w_entry=
+case ${OSTYPE:-} in msys* | cygwin*)
+  # As in next-step: node gets its path arguments as the caller spelled
+  # them, and entry.mjs restores the caller's MSYS_NO_PATHCONV.
+  # Node also gets the root as pwd spells it: the spelling the shell prints.
+  if _w_root=$(CDPATH= cd -- "$_w_dir/.." 2>/dev/null && pwd && pwd -W 2>/dev/null); then
+    _w_entry=${_w_root#*$'\n'}/scripts/lib/core/entry.mjs
+    export DAGENTS_ROOT_SPELLED=$_w_root
+  fi
+  export DAGENTS_PATHCONV_WAS="${MSYS_NO_PATHCONV+set:}${MSYS_NO_PATHCONV-unset}" MSYS_NO_PATHCONV=1
+  ;;
+esac
+if [ -z "$_w_entry" ]; then
+  . "$_w_dir/lib/native-path.sh"
+  dr_native_path_to _w_entry "$_w_dir/lib/core/entry.mjs"
+fi
+export DAGENTS_WRAPPER_PID=$$
+exec node "$_w_entry" ui-proof "$@"

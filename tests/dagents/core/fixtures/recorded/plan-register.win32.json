@@ -1,0 +1,1522 @@
+{
+  "_dagents_handoff_key: _dagents_handoff_key '' in <TMP>/repo (HOME <HOME>)": {
+    "status": 1,
+    "stderr": "",
+    "stdout": ""
+  },
+  "_dagents_handoff_key: _dagents_handoff_key '2026-01-01-three' in <TMP>/repo (HOME <HOME>)": {
+    "status": 0,
+    "stderr": "",
+    "stdout": ""
+  },
+  "_dagents_handoff_key: _dagents_handoff_key 'a/b' in <TMP>/repo (HOME <HOME>)": {
+    "status": 1,
+    "stderr": "",
+    "stdout": ""
+  },
+  "_dagents_handoff_key: _dagents_handoff_key 'latest' in <TMP>/repo (HOME <HOME>)": {
+    "status": 1,
+    "stderr": "",
+    "stdout": ""
+  },
+  "_dagents_handoff_key: _dagents_handoff_key 'x.y_z-1' in <TMP>/repo (HOME <HOME>)": {
+    "status": 0,
+    "stderr": "",
+    "stdout": ""
+  },
+  "_dagents_handoff_listed: _dagents_handoff_listed '<TMP>/wt/.dagents/handoff/2026-01-01-alone.md' in <TMP>/repo (HOME <HOME>)": {
+    "status": 0,
+    "stderr": "",
+    "stdout": ""
+  },
+  "_dagents_handoff_listed: _dagents_handoff_listed '<TMP>/wt/.dagents/handoff/bad name.md' in <TMP>/repo (HOME <HOME>)": {
+    "status": 1,
+    "stderr": "",
+    "stdout": ""
+  },
+  "_dagents_handoff_listed: _dagents_handoff_listed '<TMP>/wt/.dagents/handoff/gone.md' in <TMP>/repo (HOME <HOME>)": {
+    "status": 1,
+    "stderr": "",
+    "stdout": ""
+  },
+  "_dagents_handoff_listed: _dagents_handoff_listed '<TMP>/wt/.dagents/handoff/latest.md' in <TMP>/repo (HOME <HOME>)": {
+    "status": 1,
+    "stderr": "",
+    "stdout": ""
+  },
+  "_dagents_long: _dagents_long '<TMP>/repo/missing/x' in <TMP>/repo (HOME <HOME>)": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "<TMP:long-fwd>/repo/missing/x\n"
+  },
+  "_dagents_name_of: dagents_stores_init '<TMP>/outside'; _dagents_name_of '<TMP>/repo/docs/dagents/x.md' in <TMP>/outside (HOME <HOME>)": {
+    "status": 1,
+    "stderr": "",
+    "stdout": ""
+  },
+  "_dagents_name_of: dagents_stores_init '<TMP>/outside'; _dagents_name_of '<TMP>/wt/code.txt' in <TMP>/outside (HOME <HOME>)": {
+    "status": 1,
+    "stderr": "",
+    "stdout": ""
+  },
+  "_dagents_name_of: dagents_stores_init '<TMP>/repo'; _dagents_name_of '<TMP>/repo/docs/dagents/x.md' in <TMP>/repo (HOME <HOME>)": {
+    "status": 1,
+    "stderr": "",
+    "stdout": ""
+  },
+  "_dagents_name_of: dagents_stores_init '<TMP>/repo'; _dagents_name_of '<TMP>/wt/code.txt' in <TMP>/repo (HOME <HOME>)": {
+    "status": 1,
+    "stderr": "",
+    "stdout": ""
+  },
+  "_dagents_name_of: dagents_stores_init '<TMP>/repo/docs'; _dagents_name_of '<TMP>/repo/docs/dagents/x.md' in <TMP>/repo/docs (HOME <HOME>)": {
+    "status": 1,
+    "stderr": "",
+    "stdout": ""
+  },
+  "_dagents_name_of: dagents_stores_init '<TMP>/repo/docs'; _dagents_name_of '<TMP>/wt/code.txt' in <TMP>/repo/docs (HOME <HOME>)": {
+    "status": 1,
+    "stderr": "",
+    "stdout": ""
+  },
+  "_dagents_name_of: dagents_stores_init '<TMP>/wt'; _dagents_name_of '<TMP>/repo/docs/dagents/x.md' in <TMP>/repo (HOME <HOME>)": {
+    "status": 1,
+    "stderr": "",
+    "stdout": ""
+  },
+  "_dagents_name_of: dagents_stores_init '<TMP>/wt'; _dagents_name_of '<TMP>/repo/docs/dagents/x.md' in <TMP>/wt (HOME <HOME>)": {
+    "status": 1,
+    "stderr": "",
+    "stdout": ""
+  },
+  "_dagents_name_of: dagents_stores_init '<TMP>/wt'; _dagents_name_of '<TMP>/wt/code.txt' in <TMP>/repo (HOME <HOME>)": {
+    "status": 1,
+    "stderr": "",
+    "stdout": ""
+  },
+  "_dagents_name_of: dagents_stores_init '<TMP>/wt'; _dagents_name_of '<TMP>/wt/code.txt' in <TMP>/wt (HOME <HOME>)": {
+    "status": 1,
+    "stderr": "",
+    "stdout": ""
+  },
+  "_dagents_path: _dagents_path /a/b in <TMP>/repo (HOME <HOME>)": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "A:/b\n"
+  },
+  "_plan_ctx: _plan_ctx '<TMP>/outside/note.md' in <TMP>/outside (HOME <HOME>)": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "<TMP>/outside\n"
+  },
+  "_plan_ctx: _plan_ctx '<TMP>/outside/note.md' in <TMP>/repo (HOME <HOME>)": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "<TMP>/repo\n"
+  },
+  "_plan_ctx: _plan_ctx '<TMP>/outside/note.md' in <TMP>/repo (HOME <HOME>) #2": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "<TMP>/repo\n"
+  },
+  "_plan_ctx: _plan_ctx '<TMP>/outside/note.md' in <TMP>/repo/docs (HOME <HOME>)": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "<TMP>/repo/docs\n"
+  },
+  "_plan_ctx: _plan_ctx '<TMP>/outside/note.md' in <TMP>/wt (HOME <HOME>)": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "<TMP>/wt\n"
+  },
+  "_plan_ctx: _plan_ctx '<TMP>/repo/docs/dagents/plans/2026-01-01-alone.md' in <TMP>/repo (HOME <HOME>)": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "<TMP>/repo/docs/dagents/plans\n"
+  },
+  "_plan_ctx: _plan_ctx '<TMP>/repo/docs/dagents/plans/2026-01-01-crlf.md' in <TMP>/repo (HOME <HOME>)": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "<TMP>/repo/docs/dagents/plans\n"
+  },
+  "_plan_ctx: _plan_ctx '<TMP>/repo/docs/dagents/plans/2026-01-01-three.md' in <TMP>/repo (HOME <HOME>)": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "<TMP>/repo/docs/dagents/plans\n"
+  },
+  "_plan_ctx: e=$(mktemp); out=$(_plan_ctx --latest 2>\"$e\"); rc=$?; printf '%s\\n' \"$out\"; sed -e '/^dirname: /d' -e \"/^Try 'dirname --help'/d\" -e '/^usage: dirname /d' -e \"/^error: unexpected argument '.*' found\\$/,/^For more information, try '--help'\\.\\$/d\" \"$e\" >&2; rm -f \"$e\"; (exit $rc) in <TMP>/outside (HOME <HOME>)": {
+    "status": 0,
+    "stderr": "cygpath: can't convert empty path\n",
+    "stdout": "<TMP>/outside\n"
+  },
+  "_plan_ctx: e=$(mktemp); out=$(_plan_ctx --latest 2>\"$e\"); rc=$?; printf '%s\\n' \"$out\"; sed -e '/^dirname: /d' -e \"/^Try 'dirname --help'/d\" -e '/^usage: dirname /d' -e \"/^error: unexpected argument '.*' found\\$/,/^For more information, try '--help'\\.\\$/d\" \"$e\" >&2; rm -f \"$e\"; (exit $rc) in <TMP>/repo (HOME <HOME>)": {
+    "status": 0,
+    "stderr": "cygpath: can't convert empty path\n",
+    "stdout": "\n"
+  },
+  "_plan_ctx: e=$(mktemp); out=$(_plan_ctx --latest 2>\"$e\"); rc=$?; printf '%s\\n' \"$out\"; sed -e '/^dirname: /d' -e \"/^Try 'dirname --help'/d\" -e '/^usage: dirname /d' -e \"/^error: unexpected argument '.*' found\\$/,/^For more information, try '--help'\\.\\$/d\" \"$e\" >&2; rm -f \"$e\"; (exit $rc) in <TMP>/repo (HOME <HOME>) #2": {
+    "status": 0,
+    "stderr": "cygpath: can't convert empty path\n",
+    "stdout": "\n"
+  },
+  "_plan_ctx: e=$(mktemp); out=$(_plan_ctx --latest 2>\"$e\"); rc=$?; printf '%s\\n' \"$out\"; sed -e '/^dirname: /d' -e \"/^Try 'dirname --help'/d\" -e '/^usage: dirname /d' -e \"/^error: unexpected argument '.*' found\\$/,/^For more information, try '--help'\\.\\$/d\" \"$e\" >&2; rm -f \"$e\"; (exit $rc) in <TMP>/repo/docs (HOME <HOME>)": {
+    "status": 0,
+    "stderr": "cygpath: can't convert empty path\n",
+    "stdout": "\n"
+  },
+  "_plan_ctx: e=$(mktemp); out=$(_plan_ctx --latest 2>\"$e\"); rc=$?; printf '%s\\n' \"$out\"; sed -e '/^dirname: /d' -e \"/^Try 'dirname --help'/d\" -e '/^usage: dirname /d' -e \"/^error: unexpected argument '.*' found\\$/,/^For more information, try '--help'\\.\\$/d\" \"$e\" >&2; rm -f \"$e\"; (exit $rc) in <TMP>/wt (HOME <HOME>)": {
+    "status": 0,
+    "stderr": "cygpath: can't convert empty path\n",
+    "stdout": "\n"
+  },
+  "_plan_ledger_names: dagents_stores_init '<TMP>/repo'; _plan_ledger_names '<TMP>/repo/.dagents/sdd/2026-01-01-three/progress.md' '<TMP>/repo' 'docs/dagents/plans/2026-01-01-alone.md' in <TMP>/repo (HOME <HOME>)": {
+    "status": 1,
+    "stderr": "",
+    "stdout": ""
+  },
+  "_plan_ledger_names: dagents_stores_init '<TMP>/repo'; _plan_ledger_names '<TMP>/repo/.dagents/sdd/2026-01-01-three/progress.md' '<TMP>/repo' 'docs/dagents/plans/2026-01-01-three.md' in <TMP>/repo (HOME <HOME>)": {
+    "status": 0,
+    "stderr": "",
+    "stdout": ""
+  },
+  "_plan_ledger_names: dagents_stores_init '<TMP>/repo'; _plan_ledger_names '<TMP>/repo/docs/dagents/registers/five.md' '<TMP>/repo' 'docs/dagents/plans/2026-01-01-alone.md' in <TMP>/repo (HOME <HOME>)": {
+    "status": 1,
+    "stderr": "",
+    "stdout": ""
+  },
+  "_plan_ledger_names: dagents_stores_init '<TMP>/repo'; _plan_ledger_names '<TMP>/repo/docs/dagents/registers/five.md' '<TMP>/repo' 'docs/dagents/plans/2026-01-01-three.md' in <TMP>/repo (HOME <HOME>)": {
+    "status": 1,
+    "stderr": "",
+    "stdout": ""
+  },
+  "_plan_ledger_names: dagents_stores_init '<TMP>/repo'; _plan_ledger_names '<TMP>/wt/.dagents/sdd/2026-01-01-alone/progress.md' '<TMP>/wt' 'docs/dagents/plans/2026-01-01-alone.md' in <TMP>/repo (HOME <HOME>)": {
+    "status": 0,
+    "stderr": "",
+    "stdout": ""
+  },
+  "_plan_ledger_names: dagents_stores_init '<TMP>/repo'; _plan_ledger_names '<TMP>/wt/.dagents/sdd/2026-01-01-alone/progress.md' '<TMP>/wt' 'docs/dagents/plans/2026-01-01-three.md' in <TMP>/repo (HOME <HOME>)": {
+    "status": 1,
+    "stderr": "",
+    "stdout": ""
+  },
+  "_plan_touches_code: _plan_touches_code '<TMP>/repo' 'docs/dagents/a.md\n\ndocs/dagents/b/c.md' in <TMP>/repo (HOME <HOME>)": {
+    "status": 1,
+    "stderr": "",
+    "stdout": ""
+  },
+  "_plan_touches_code: _plan_touches_code '<TMP>/repo' 'docs/dagents/a.md\ncode.txt' in <TMP>/repo (HOME <HOME>)": {
+    "status": 0,
+    "stderr": "",
+    "stdout": ""
+  },
+  "dagents_docs_root: dagents_docs_root '<TMP>/outside' in <TMP>/outside (HOME <HOME>)": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "<TMP>/outside/docs/dagents\n"
+  },
+  "dagents_docs_root: dagents_docs_root '<TMP>/repo' in <TMP>/repo (HOME <HOME>)": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "<TMP:long-fwd>/repo/docs/dagents\n"
+  },
+  "dagents_docs_root: dagents_docs_root '<TMP>/repo/docs' in <TMP>/repo/docs (HOME <HOME>)": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "<TMP:long-fwd>/repo/docs/dagents\n"
+  },
+  "dagents_docs_root: dagents_docs_root '<TMP>/wt' in <TMP>/repo (HOME <HOME>)": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "<TMP:long-fwd>/wt/docs/dagents\n"
+  },
+  "dagents_docs_root: dagents_docs_root '<TMP>/wt' in <TMP>/wt (HOME <HOME>)": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "<TMP:long-fwd>/wt/docs/dagents\n"
+  },
+  "dagents_handoff_file: dagents_handoff_file 'a b' in <TMP>/repo (HOME <HOME>)": {
+    "status": 2,
+    "stderr": "handoff: invalid key a b\n",
+    "stdout": ""
+  },
+  "dagents_handoff_file: dagents_handoff_file key-1 '<TMP>/outside' in <TMP>/outside (HOME <HOME>)": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "<TMP>/outside/.dagents/handoff/key-1.md\n"
+  },
+  "dagents_handoff_file: dagents_handoff_file key-1 '<TMP>/repo' in <TMP>/repo (HOME <HOME>)": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "<TMP:long-fwd>/repo/.dagents/handoff/key-1.md\n"
+  },
+  "dagents_handoff_file: dagents_handoff_file key-1 '<TMP>/repo/docs' in <TMP>/repo/docs (HOME <HOME>)": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "<TMP:long-fwd>/repo/.dagents/handoff/key-1.md\n"
+  },
+  "dagents_handoff_file: dagents_handoff_file key-1 '<TMP>/wt' in <TMP>/repo (HOME <HOME>)": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "<TMP:long-fwd>/wt/.dagents/handoff/key-1.md\n"
+  },
+  "dagents_handoff_file: dagents_handoff_file key-1 '<TMP>/wt' in <TMP>/wt (HOME <HOME>)": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "<TMP:long-fwd>/wt/.dagents/handoff/key-1.md\n"
+  },
+  "dagents_handoff_file: dagents_handoff_file latest in <TMP>/repo (HOME <HOME>)": {
+    "status": 2,
+    "stderr": "handoff: invalid key latest\n",
+    "stdout": ""
+  },
+  "dagents_handoff_files: dagents_handoff_files '<TMP>/outside' in <TMP>/outside (HOME <HOME>)": {
+    "status": 0,
+    "stderr": "",
+    "stdout": ""
+  },
+  "dagents_handoff_files: dagents_handoff_files '<TMP>/repo' in <TMP>/repo (HOME <HOME>)": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "<TMP:long-fwd>/repo/.dagents/handoff/adhoc-0123abcd.md\n<TMP:long-fwd>/wt/.dagents/handoff/2026-01-01-alone.md\n"
+  },
+  "dagents_handoff_files: dagents_handoff_files '<TMP>/repo/docs' in <TMP>/repo/docs (HOME <HOME>)": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "<TMP:long-fwd>/repo/.dagents/handoff/adhoc-0123abcd.md\n<TMP:long-fwd>/wt/.dagents/handoff/2026-01-01-alone.md\n"
+  },
+  "dagents_handoff_files: dagents_handoff_files '<TMP>/wt' in <TMP>/repo (HOME <HOME>)": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "<TMP:long-fwd>/repo/.dagents/handoff/adhoc-0123abcd.md\n<TMP:long-fwd>/wt/.dagents/handoff/2026-01-01-alone.md\n"
+  },
+  "dagents_handoff_files: dagents_handoff_files '<TMP>/wt' in <TMP>/wt (HOME <HOME>)": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "<TMP:long-fwd>/repo/.dagents/handoff/adhoc-0123abcd.md\n<TMP:long-fwd>/wt/.dagents/handoff/2026-01-01-alone.md\n"
+  },
+  "dagents_handoff_key_check: dagents_handoff_key_check adhoc 'adhoc-0123ABCD' in <TMP>/repo (HOME <HOME>)": {
+    "status": 2,
+    "stderr": "",
+    "stdout": ""
+  },
+  "dagents_handoff_key_check: dagents_handoff_key_check adhoc 'adhoc-0123abcd' in <TMP>/repo (HOME <HOME>)": {
+    "status": 0,
+    "stderr": "",
+    "stdout": ""
+  },
+  "dagents_handoff_key_check: dagents_handoff_key_check adhoc 'adhoc-legacy-x.y' in <TMP>/repo (HOME <HOME>)": {
+    "status": 0,
+    "stderr": "",
+    "stdout": ""
+  },
+  "dagents_handoff_key_check: dagents_handoff_key_check draft 'latest' in <TMP>/repo (HOME <HOME>)": {
+    "status": 2,
+    "stderr": "",
+    "stdout": ""
+  },
+  "dagents_handoff_key_check: dagents_handoff_key_check other 'x' in <TMP>/repo (HOME <HOME>)": {
+    "status": 2,
+    "stderr": "",
+    "stdout": ""
+  },
+  "dagents_handoff_key_check: dagents_handoff_key_check plan 'adhoc-1' in <TMP>/repo (HOME <HOME>)": {
+    "status": 2,
+    "stderr": "",
+    "stdout": ""
+  },
+  "dagents_handoff_key_check: dagents_handoff_key_check plan 'p' in <TMP>/repo (HOME <HOME>)": {
+    "status": 0,
+    "stderr": "",
+    "stdout": ""
+  },
+  "dagents_ledger_dir: dagents_ledger_dir slug '<TMP>/outside' in <TMP>/outside (HOME <HOME>)": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "<TMP>/outside/.dagents/sdd/slug\n"
+  },
+  "dagents_ledger_dir: dagents_ledger_dir slug '<TMP>/repo' in <TMP>/repo (HOME <HOME>)": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "<TMP:long-fwd>/repo/.dagents/sdd/slug\n"
+  },
+  "dagents_ledger_dir: dagents_ledger_dir slug '<TMP>/repo/docs' in <TMP>/repo/docs (HOME <HOME>)": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "<TMP:long-fwd>/repo/.dagents/sdd/slug\n"
+  },
+  "dagents_ledger_dir: dagents_ledger_dir slug '<TMP>/wt' in <TMP>/repo (HOME <HOME>)": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "<TMP:long-fwd>/wt/.dagents/sdd/slug\n"
+  },
+  "dagents_ledger_dir: dagents_ledger_dir slug '<TMP>/wt' in <TMP>/wt (HOME <HOME>)": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "<TMP:long-fwd>/wt/.dagents/sdd/slug\n"
+  },
+  "dagents_ledger_files: dagents_ledger_files '<TMP>/outside' in <TMP>/outside (HOME <HOME>)": {
+    "status": 0,
+    "stderr": "",
+    "stdout": ""
+  },
+  "dagents_ledger_files: dagents_ledger_files '<TMP>/repo' in <TMP>/repo (HOME <HOME>)": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "<TMP:long-fwd>/repo/.dagents/sdd/2026-01-01-three/progress.md\t<TMP:long-fwd>/repo\n<TMP:long-fwd>/wt/.dagents/sdd/2026-01-01-alone/progress.md\t<TMP:long-fwd>/wt\n"
+  },
+  "dagents_ledger_files: dagents_ledger_files '<TMP>/repo/docs' in <TMP>/repo/docs (HOME <HOME>)": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "<TMP:long-fwd>/repo/.dagents/sdd/2026-01-01-three/progress.md\t<TMP:long-fwd>/repo\n<TMP:long-fwd>/wt/.dagents/sdd/2026-01-01-alone/progress.md\t<TMP:long-fwd>/wt\n"
+  },
+  "dagents_ledger_files: dagents_ledger_files '<TMP>/wt' in <TMP>/repo (HOME <HOME>)": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "<TMP:long-fwd>/repo/.dagents/sdd/2026-01-01-three/progress.md\t<TMP:long-fwd>/repo\n<TMP:long-fwd>/wt/.dagents/sdd/2026-01-01-alone/progress.md\t<TMP:long-fwd>/wt\n"
+  },
+  "dagents_ledger_files: dagents_ledger_files '<TMP>/wt' in <TMP>/wt (HOME <HOME>)": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "<TMP:long-fwd>/repo/.dagents/sdd/2026-01-01-three/progress.md\t<TMP:long-fwd>/repo\n<TMP:long-fwd>/wt/.dagents/sdd/2026-01-01-alone/progress.md\t<TMP:long-fwd>/wt\n"
+  },
+  "dagents_name: dagents_name '<TMP>/link/docs/dagents/plans/2026-01-01-three.md' '<TMP>/repo' in <TMP>/outside (HOME <HOME>)": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "docs/dagents/plans/2026-01-01-three.md\n"
+  },
+  "dagents_name: dagents_name '<TMP>/link/docs/dagents/plans/2026-01-01-three.md' '<TMP>/repo' in <TMP>/repo (HOME <HOME>)": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "docs/dagents/plans/2026-01-01-three.md\n"
+  },
+  "dagents_name: dagents_name '<TMP>/link/docs/dagents/plans/2026-01-01-three.md' '<TMP>/repo' in <TMP>/repo (HOME <HOME>) #2": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "docs/dagents/plans/2026-01-01-three.md\n"
+  },
+  "dagents_name: dagents_name '<TMP>/link/docs/dagents/plans/2026-01-01-three.md' '<TMP>/repo' in <TMP>/repo/docs (HOME <HOME>)": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "docs/dagents/plans/2026-01-01-three.md\n"
+  },
+  "dagents_name: dagents_name '<TMP>/link/docs/dagents/plans/2026-01-01-three.md' '<TMP>/repo' in <TMP>/wt (HOME <HOME>)": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "docs/dagents/plans/2026-01-01-three.md\n"
+  },
+  "dagents_name: dagents_name '<TMP>/nowhere/x.md' in <TMP>/outside (HOME <HOME>)": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "<TMP>/nowhere/x.md\n"
+  },
+  "dagents_name: dagents_name '<TMP>/nowhere/x.md' in <TMP>/repo (HOME <HOME>)": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "<TMP>/nowhere/x.md\n"
+  },
+  "dagents_name: dagents_name '<TMP>/nowhere/x.md' in <TMP>/repo (HOME <HOME>) #2": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "<TMP>/nowhere/x.md\n"
+  },
+  "dagents_name: dagents_name '<TMP>/nowhere/x.md' in <TMP>/repo/docs (HOME <HOME>)": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "<TMP>/nowhere/x.md\n"
+  },
+  "dagents_name: dagents_name '<TMP>/nowhere/x.md' in <TMP>/wt (HOME <HOME>)": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "<TMP>/nowhere/x.md\n"
+  },
+  "dagents_name: dagents_name '<TMP>/outside/note.md' in <TMP>/outside (HOME <HOME>)": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "<TMP:long-fwd>/outside/note.md\n"
+  },
+  "dagents_name: dagents_name '<TMP>/outside/note.md' in <TMP>/repo (HOME <HOME>)": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "<TMP:long-fwd>/outside/note.md\n"
+  },
+  "dagents_name: dagents_name '<TMP>/outside/note.md' in <TMP>/repo (HOME <HOME>) #2": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "<TMP:long-fwd>/outside/note.md\n"
+  },
+  "dagents_name: dagents_name '<TMP>/outside/note.md' in <TMP>/repo/docs (HOME <HOME>)": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "<TMP:long-fwd>/outside/note.md\n"
+  },
+  "dagents_name: dagents_name '<TMP>/outside/note.md' in <TMP>/wt (HOME <HOME>)": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "<TMP:long-fwd>/outside/note.md\n"
+  },
+  "dagents_name: dagents_name '<TMP>/repo/docs/dagents/plans/2026-01-01-three.md' '<TMP>/outside' in <TMP>/outside (HOME <HOME>)": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "<TMP:long-fwd>/repo/docs/dagents/plans/2026-01-01-three.md\n"
+  },
+  "dagents_name: dagents_name '<TMP>/repo/docs/dagents/plans/2026-01-01-three.md' '<TMP>/repo' in <TMP>/repo (HOME <HOME>)": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "docs/dagents/plans/2026-01-01-three.md\n"
+  },
+  "dagents_name: dagents_name '<TMP>/repo/docs/dagents/plans/2026-01-01-three.md' '<TMP>/repo/docs' in <TMP>/repo/docs (HOME <HOME>)": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "docs/dagents/plans/2026-01-01-three.md\n"
+  },
+  "dagents_name: dagents_name '<TMP>/repo/docs/dagents/plans/2026-01-01-three.md' '<TMP>/wt' in <TMP>/repo (HOME <HOME>)": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "<TMP:long-fwd>/repo/docs/dagents/plans/2026-01-01-three.md\n"
+  },
+  "dagents_name: dagents_name '<TMP>/repo/docs/dagents/plans/2026-01-01-three.md' '<TMP>/wt' in <TMP>/wt (HOME <HOME>)": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "<TMP:long-fwd>/repo/docs/dagents/plans/2026-01-01-three.md\n"
+  },
+  "dagents_name: dagents_name dagents/plans/2026-01-01-three.md in <TMP>/outside (HOME <HOME>)": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "dagents/plans/2026-01-01-three.md\n"
+  },
+  "dagents_name: dagents_name dagents/plans/2026-01-01-three.md in <TMP>/repo (HOME <HOME>)": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "dagents/plans/2026-01-01-three.md\n"
+  },
+  "dagents_name: dagents_name dagents/plans/2026-01-01-three.md in <TMP>/repo (HOME <HOME>) #2": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "dagents/plans/2026-01-01-three.md\n"
+  },
+  "dagents_name: dagents_name dagents/plans/2026-01-01-three.md in <TMP>/repo/docs (HOME <HOME>)": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "docs/dagents/plans/2026-01-01-three.md\n"
+  },
+  "dagents_name: dagents_name dagents/plans/2026-01-01-three.md in <TMP>/wt (HOME <HOME>)": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "dagents/plans/2026-01-01-three.md\n"
+  },
+  "dagents_name: dagents_name docs/dagents/plans/2026-01-01-three.md in <TMP>/outside (HOME <HOME>)": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "docs/dagents/plans/2026-01-01-three.md\n"
+  },
+  "dagents_name: dagents_name docs/dagents/plans/2026-01-01-three.md in <TMP>/repo (HOME <HOME>)": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "docs/dagents/plans/2026-01-01-three.md\n"
+  },
+  "dagents_name: dagents_name docs/dagents/plans/2026-01-01-three.md in <TMP>/repo (HOME <HOME>) #2": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "docs/dagents/plans/2026-01-01-three.md\n"
+  },
+  "dagents_name: dagents_name docs/dagents/plans/2026-01-01-three.md in <TMP>/repo/docs (HOME <HOME>)": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "docs/dagents/plans/2026-01-01-three.md\n"
+  },
+  "dagents_name: dagents_name docs/dagents/plans/2026-01-01-three.md in <TMP>/wt (HOME <HOME>)": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "docs/dagents/plans/2026-01-01-three.md\n"
+  },
+  "dagents_name_key: dagents_name_key ./docs/superpowers/plans/x.md in <TMP>/repo (HOME <HOME>)": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "docs/dagents/plans/x.md\n"
+  },
+  "dagents_name_key: dagents_name_key / in <TMP>/repo (HOME <HOME>)": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "/\n"
+  },
+  "dagents_name_key: dagents_name_key docs/dforge/ in <TMP>/repo (HOME <HOME>)": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "docs/dagents\n"
+  },
+  "dagents_name_key: dagents_name_key docs/dforge/plans/x.md in <TMP>/repo (HOME <HOME>)": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "docs/dagents/plans/x.md\n"
+  },
+  "dagents_name_key: dagents_name_key docs/forge/ in <TMP>/repo (HOME <HOME>)": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "docs/dagents\n"
+  },
+  "dagents_name_key: dagents_name_key src/x in <TMP>/repo (HOME <HOME>)": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "src/x\n"
+  },
+  "dagents_name_spellings: dagents_name_spellings README.md in <TMP>/repo (HOME <HOME>)": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "README.md\n"
+  },
+  "dagents_name_spellings: dagents_name_spellings docs/dforge in <TMP>/repo (HOME <HOME>)": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "docs/dagents\ndocs/dforge\ndocs/forge\ndocs/superpowers\n"
+  },
+  "dagents_name_spellings: dagents_name_spellings docs/forge/specs/s.md in <TMP>/repo (HOME <HOME>)": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "docs/dagents/specs/s.md\ndocs/dforge/specs/s.md\ndocs/forge/specs/s.md\ndocs/superpowers/specs/s.md\n"
+  },
+  "dagents_name_spellings: dagents_name_spellings docs/superpowers in <TMP>/repo (HOME <HOME>)": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "docs/dagents\ndocs/dforge\ndocs/forge\ndocs/superpowers\n"
+  },
+  "dagents_resolve: dagents_resolve ./other/rel.md '<TMP>/outside' in <TMP>/outside (HOME <HOME>)": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "<TMP>/outside/other/rel.md\n"
+  },
+  "dagents_resolve: dagents_resolve ./other/rel.md '<TMP>/repo' in <TMP>/repo (HOME <HOME>)": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "<TMP:long-fwd>/repo/other/rel.md\n"
+  },
+  "dagents_resolve: dagents_resolve ./other/rel.md '<TMP>/repo/docs' in <TMP>/repo/docs (HOME <HOME>)": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "<TMP:long-fwd>/repo/other/rel.md\n"
+  },
+  "dagents_resolve: dagents_resolve ./other/rel.md '<TMP>/wt' in <TMP>/repo (HOME <HOME>)": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "<TMP:long-fwd>/wt/other/rel.md\n"
+  },
+  "dagents_resolve: dagents_resolve ./other/rel.md '<TMP>/wt' in <TMP>/wt (HOME <HOME>)": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "<TMP:long-fwd>/wt/other/rel.md\n"
+  },
+  "dagents_resolve: dagents_resolve /abs/x in <TMP>/repo (HOME <HOME>)": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "/abs/x\n"
+  },
+  "dagents_resolve: dagents_resolve C:/x in <TMP>/repo (HOME <HOME>)": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "C:/x\n"
+  },
+  "dagents_resolve: dagents_resolve docs/dforge in <TMP>/repo (HOME <HOME>)": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "<TMP:long-fwd>/repo/docs/dagents\n"
+  },
+  "dagents_resolve: dagents_resolve docs/dforge/specs/s.md in <TMP>/repo (HOME <HOME>)": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "<TMP:long-fwd>/repo/docs/dagents/specs/s.md\n"
+  },
+  "dagents_resolve: dagents_resolve docs/forge/plans/x.md '<TMP>/outside' in <TMP>/outside (HOME <HOME>)": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "<TMP>/outside/docs/dagents/plans/x.md\n"
+  },
+  "dagents_resolve: dagents_resolve docs/forge/plans/x.md '<TMP>/repo' in <TMP>/repo (HOME <HOME>)": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "<TMP:long-fwd>/repo/docs/dagents/plans/x.md\n"
+  },
+  "dagents_resolve: dagents_resolve docs/forge/plans/x.md '<TMP>/repo/docs' in <TMP>/repo/docs (HOME <HOME>)": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "<TMP:long-fwd>/repo/docs/dagents/plans/x.md\n"
+  },
+  "dagents_resolve: dagents_resolve docs/forge/plans/x.md '<TMP>/wt' in <TMP>/repo (HOME <HOME>)": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "<TMP:long-fwd>/wt/docs/dagents/plans/x.md\n"
+  },
+  "dagents_resolve: dagents_resolve docs/forge/plans/x.md '<TMP>/wt' in <TMP>/wt (HOME <HOME>)": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "<TMP:long-fwd>/wt/docs/dagents/plans/x.md\n"
+  },
+  "dagents_resolve: dagents_resolve docs/superpowers in <TMP>/repo (HOME <HOME>)": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "<TMP:long-fwd>/repo/docs/dagents\n"
+  },
+  "dagents_stores_init: dagents_stores_init '<TMP>/outside'; printf \"%s\\n\" \"$_DAGENTS_TOP\" \"$_DAGENTS_DOCS_ROOT\" \"$_DAGENTS_LEDGER_ROOT\" \"$_DAGENTS_HANDOFF_DIR\" in <TMP>/outside (HOME <HOME>)": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "\n<TMP>/outside/docs/dagents\n<TMP>/outside/.dagents/sdd\n<TMP>/outside/.dagents/handoff\n"
+  },
+  "dagents_stores_init: dagents_stores_init '<TMP>/repo'; printf \"%s\\n\" \"$_DAGENTS_TOP\" \"$_DAGENTS_DOCS_ROOT\" \"$_DAGENTS_LEDGER_ROOT\" \"$_DAGENTS_HANDOFF_DIR\" in <TMP>/repo (HOME <HOME>)": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "<TMP:long-fwd>/repo\n<TMP:long-fwd>/repo/docs/dagents\n<TMP:long-fwd>/repo/.dagents/sdd\n<TMP:long-fwd>/repo/.dagents/handoff\n"
+  },
+  "dagents_stores_init: dagents_stores_init '<TMP>/repo/docs'; printf \"%s\\n\" \"$_DAGENTS_TOP\" \"$_DAGENTS_DOCS_ROOT\" \"$_DAGENTS_LEDGER_ROOT\" \"$_DAGENTS_HANDOFF_DIR\" in <TMP>/repo/docs (HOME <HOME>)": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "<TMP:long-fwd>/repo\n<TMP:long-fwd>/repo/docs/dagents\n<TMP:long-fwd>/repo/.dagents/sdd\n<TMP:long-fwd>/repo/.dagents/handoff\n"
+  },
+  "dagents_stores_init: dagents_stores_init '<TMP>/wt'; printf \"%s\\n\" \"$_DAGENTS_TOP\" \"$_DAGENTS_DOCS_ROOT\" \"$_DAGENTS_LEDGER_ROOT\" \"$_DAGENTS_HANDOFF_DIR\" in <TMP>/repo (HOME <HOME>)": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "<TMP:long-fwd>/wt\n<TMP:long-fwd>/wt/docs/dagents\n<TMP:long-fwd>/wt/.dagents/sdd\n<TMP:long-fwd>/wt/.dagents/handoff\n"
+  },
+  "dagents_stores_init: dagents_stores_init '<TMP>/wt'; printf \"%s\\n\" \"$_DAGENTS_TOP\" \"$_DAGENTS_DOCS_ROOT\" \"$_DAGENTS_LEDGER_ROOT\" \"$_DAGENTS_HANDOFF_DIR\" in <TMP>/wt (HOME <HOME>)": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "<TMP:long-fwd>/wt\n<TMP:long-fwd>/wt/docs/dagents\n<TMP:long-fwd>/wt/.dagents/sdd\n<TMP:long-fwd>/wt/.dagents/handoff\n"
+  },
+  "dagents_stores_init: dagents_stores_init; printf \"%s\\n\" \"$_DAGENTS_TOP\" \"$_DAGENTS_DOCS_ROOT\" \"$_DAGENTS_LEDGER_ROOT\" \"$_DAGENTS_HANDOFF_DIR\" in <TMP>/outside (HOME <HOME>)": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "\n<TMP>/outside/docs/dagents\n<TMP>/outside/.dagents/sdd\n<TMP>/outside/.dagents/handoff\n"
+  },
+  "dagents_stores_init: dagents_stores_init; printf \"%s\\n\" \"$_DAGENTS_TOP\" \"$_DAGENTS_DOCS_ROOT\" \"$_DAGENTS_LEDGER_ROOT\" \"$_DAGENTS_HANDOFF_DIR\" in <TMP>/repo (HOME <HOME>)": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "<TMP:long-fwd>/repo\n<TMP:long-fwd>/repo/docs/dagents\n<TMP:long-fwd>/repo/.dagents/sdd\n<TMP:long-fwd>/repo/.dagents/handoff\n"
+  },
+  "dagents_stores_init: dagents_stores_init; printf \"%s\\n\" \"$_DAGENTS_TOP\" \"$_DAGENTS_DOCS_ROOT\" \"$_DAGENTS_LEDGER_ROOT\" \"$_DAGENTS_HANDOFF_DIR\" in <TMP>/repo (HOME <HOME>) #2": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "<TMP:long-fwd>/repo\n<TMP:long-fwd>/repo/docs/dagents\n<TMP:long-fwd>/repo/.dagents/sdd\n<TMP:long-fwd>/repo/.dagents/handoff\n"
+  },
+  "dagents_stores_init: dagents_stores_init; printf \"%s\\n\" \"$_DAGENTS_TOP\" \"$_DAGENTS_DOCS_ROOT\" \"$_DAGENTS_LEDGER_ROOT\" \"$_DAGENTS_HANDOFF_DIR\" in <TMP>/repo/docs (HOME <HOME>)": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "<TMP:long-fwd>/repo\n<TMP:long-fwd>/repo/docs/dagents\n<TMP:long-fwd>/repo/.dagents/sdd\n<TMP:long-fwd>/repo/.dagents/handoff\n"
+  },
+  "dagents_stores_init: dagents_stores_init; printf \"%s\\n\" \"$_DAGENTS_TOP\" \"$_DAGENTS_DOCS_ROOT\" \"$_DAGENTS_LEDGER_ROOT\" \"$_DAGENTS_HANDOFF_DIR\" in <TMP>/wt (HOME <HOME>)": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "<TMP:long-fwd>/wt\n<TMP:long-fwd>/wt/docs/dagents\n<TMP:long-fwd>/wt/.dagents/sdd\n<TMP:long-fwd>/wt/.dagents/handoff\n"
+  },
+  "dagents_workspace: dagents_workspace slug '<TMP>/outside' in <TMP>/outside (HOME <HOME>)": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "<TMP>/outside/.dagents/sdd/slug\n"
+  },
+  "dagents_workspace: dagents_workspace slug '<TMP>/repo' in <TMP>/repo (HOME <HOME>)": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "<TMP:long-fwd>/repo/.dagents/sdd/slug\n"
+  },
+  "dagents_workspace: dagents_workspace slug '<TMP>/repo/docs' in <TMP>/repo/docs (HOME <HOME>)": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "<TMP:long-fwd>/repo/.dagents/sdd/slug\n"
+  },
+  "dagents_workspace: dagents_workspace slug '<TMP>/wt' in <TMP>/repo (HOME <HOME>)": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "<TMP:long-fwd>/wt/.dagents/sdd/slug\n"
+  },
+  "dagents_workspace: dagents_workspace slug '<TMP>/wt' in <TMP>/wt (HOME <HOME>)": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "<TMP:long-fwd>/wt/.dagents/sdd/slug\n"
+  },
+  "dagents_workspace: dagents_workspace slug in <TMP>/outside (HOME <HOME>)": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "<TMP>/outside/.dagents/sdd/slug\n"
+  },
+  "dagents_workspace: dagents_workspace slug in <TMP>/repo (HOME <HOME>)": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "<TMP:long-fwd>/repo/.dagents/sdd/slug\n"
+  },
+  "dagents_workspace: dagents_workspace slug in <TMP>/repo (HOME <HOME>) #2": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "<TMP:long-fwd>/repo/.dagents/sdd/slug\n"
+  },
+  "dagents_workspace: dagents_workspace slug in <TMP>/repo/docs (HOME <HOME>)": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "<TMP:long-fwd>/repo/.dagents/sdd/slug\n"
+  },
+  "dagents_workspace: dagents_workspace slug in <TMP>/wt (HOME <HOME>)": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "<TMP:long-fwd>/wt/.dagents/sdd/slug\n"
+  },
+  "ledger_blocked: ledger_blocked '<TMP>/repo/.dagents/sdd/2026-01-01-three/progress.md' in <TMP>/repo (HOME <HOME>)": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "2\n"
+  },
+  "ledger_blocked: ledger_blocked '<TMP>/repo/docs/dagents/registers/five.md' in <TMP>/repo (HOME <HOME>)": {
+    "status": 0,
+    "stderr": "",
+    "stdout": ""
+  },
+  "ledger_blocked: ledger_blocked '<TMP>/wt/.dagents/sdd/2026-01-01-alone/progress.md' in <TMP>/repo (HOME <HOME>)": {
+    "status": 0,
+    "stderr": "",
+    "stdout": ""
+  },
+  "ledger_done: ledger_done '<TMP>/repo/.dagents/sdd/2026-01-01-three/progress.md' in <TMP>/repo (HOME <HOME>)": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "1\n3\n10\n"
+  },
+  "ledger_done: ledger_done '<TMP>/repo/docs/dagents/registers/five.md' in <TMP>/repo (HOME <HOME>)": {
+    "status": 0,
+    "stderr": "",
+    "stdout": ""
+  },
+  "ledger_done: ledger_done '<TMP>/wt/.dagents/sdd/2026-01-01-alone/progress.md' in <TMP>/repo (HOME <HOME>)": {
+    "status": 0,
+    "stderr": "",
+    "stdout": ""
+  },
+  "ledger_left_inline: ledger_left_inline '<TMP>/repo/.dagents/sdd/2026-01-01-three/progress.md' in <TMP>/repo (HOME <HOME>)": {
+    "status": 0,
+    "stderr": "",
+    "stdout": ""
+  },
+  "ledger_left_inline: ledger_left_inline '<TMP>/repo/docs/dagents/registers/five.md' in <TMP>/repo (HOME <HOME>)": {
+    "status": 0,
+    "stderr": "",
+    "stdout": ""
+  },
+  "ledger_left_inline: ledger_left_inline '<TMP>/wt/.dagents/sdd/2026-01-01-alone/progress.md' in <TMP>/repo (HOME <HOME>)": {
+    "status": 0,
+    "stderr": "",
+    "stdout": ""
+  },
+  "ledger_plan: ledger_plan '<TMP>/repo/.dagents/sdd/2026-01-01-three/progress.md' in <TMP>/repo (HOME <HOME>)": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "docs/dagents/plans/2026-01-01-three.md\n"
+  },
+  "ledger_plan: ledger_plan '<TMP>/repo/docs/dagents/registers/five.md' in <TMP>/repo (HOME <HOME>)": {
+    "status": 0,
+    "stderr": "",
+    "stdout": ""
+  },
+  "ledger_plan: ledger_plan '<TMP>/wt/.dagents/sdd/2026-01-01-alone/progress.md' in <TMP>/repo (HOME <HOME>)": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "docs/dagents/plans/2026-01-01-alone.md\n"
+  },
+  "plan_amendments_file: plan_amendments_file '<TMP>/repo/docs/dagents/plans/2026-01-01-alone.md' in <TMP>/repo (HOME <HOME>)": {
+    "status": 0,
+    "stderr": "",
+    "stdout": ""
+  },
+  "plan_amendments_file: plan_amendments_file '<TMP>/repo/docs/dagents/plans/2026-01-01-crlf.md' in <TMP>/repo (HOME <HOME>)": {
+    "status": 0,
+    "stderr": "",
+    "stdout": ""
+  },
+  "plan_amendments_file: plan_amendments_file '<TMP>/repo/docs/dagents/plans/2026-01-01-three.md' in <TMP>/repo (HOME <HOME>)": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "<TMP:long-fwd>/repo/.dagents/sdd/2026-01-01-three/amendments.md\n"
+  },
+  "plan_amendments_ready: plan_amendments_ready '<TMP>/repo/docs/dagents/plans/2026-01-01-alone.md' in <TMP>/repo (HOME <HOME>)": {
+    "status": 0,
+    "stderr": "",
+    "stdout": ""
+  },
+  "plan_amendments_ready: plan_amendments_ready '<TMP>/repo/docs/dagents/plans/2026-01-01-crlf.md' in <TMP>/repo (HOME <HOME>)": {
+    "status": 0,
+    "stderr": "",
+    "stdout": ""
+  },
+  "plan_amendments_ready: plan_amendments_ready '<TMP>/repo/docs/dagents/plans/2026-01-01-three.md' in <TMP>/repo (HOME <HOME>)": {
+    "status": 2,
+    "stderr": "_: the ledger cites amendment A7, which <TMP:long-fwd>/repo/.dagents/sdd/2026-01-01-three/amendments.md lacks\n",
+    "stdout": ""
+  },
+  "plan_apply_amendments: plan_apply_amendments '<TMP>/repo/docs/dagents/plans/2026-01-01-alone.md' '' in <TMP>/repo (HOME <HOME>)": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "# Alone\n\n**Spec:** docs/forge/specs/s.md\n\n### Task 1: Only\n"
+  },
+  "plan_apply_amendments: plan_apply_amendments '<TMP>/repo/docs/dagents/plans/2026-01-01-alone.md' '<TMP>/repo/.dagents/sdd/2026-01-01-three/amendments.md' in <TMP>/repo (HOME <HOME>)": {
+    "status": 1,
+    "stderr": "amendment A1 does not apply\n",
+    "stdout": ""
+  },
+  "plan_apply_amendments: plan_apply_amendments '<TMP>/repo/docs/dagents/plans/2026-01-01-crlf.md' '' in <TMP>/repo (HOME <HOME>)": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "# Three Plan\n\n**Goal:** g\n**Spec:** `docs/dagents/specs/s.md`\n**Host:** codex\n\n```text\n### Task 9: fenced, not a task\n**Goal:** fenced\n```\n\n### Task A1: lettered\n\n### Task 1: First\n\n**Items:** five#1, docs/dagents/registers/five.md#2, 3 and 4\n**Items:** none here\n**Evaluation:** files 1 - spec 2 - coupling 2 - risk 2 = 7\n\n### Task 2. Second\ntext two\n**Evaluation:** files 1 - spec 1 - coupling 1 - risk 1 = 4\n#### Part A: first half\n**Evaluation:** files 1 — spec 2 — coupling 2 — risk 3 = 8\n```\n#### Part B: fenced\n```\n#### Part B: second half\n**Evaluation:** files 1 -- spec 1 -- coupling 1 -- risk 02 = 05\n### Task 003 - Third\n**Evaluation:** not scored\n````md\n```\n### Task 4: inside a four-backtick fence\n```\n````\nend\n"
+  },
+  "plan_apply_amendments: plan_apply_amendments '<TMP>/repo/docs/dagents/plans/2026-01-01-crlf.md' '<TMP>/repo/.dagents/sdd/2026-01-01-three/amendments.md' in <TMP>/repo (HOME <HOME>)": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "# Three Plan\n\n**Goal:** amended\n**Spec:** `docs/dagents/specs/s.md`\n**Host:** codex\n\n```text\n### Task 9: fenced, not a task\n**Goal:** fenced\n```\n\n### Task A1: lettered\n\n### Task 1: First\n\n**Items:** five#1, docs/dagents/registers/five.md#2, 3 and 4\n**Items:** none here\n**Evaluation:** files 1 - spec 2 - coupling 2 - risk 2 = 7\n\n### Task 2. Second\ntext two amended\nmore\n**Evaluation:** files 1 - spec 1 - coupling 1 - risk 1 = 4\n#### Part A: first half\n**Evaluation:** files 1 — spec 2 — coupling 2 — risk 3 = 8\n```\n#### Part B: fenced\n```\n#### Part B: second half\n**Evaluation:** files 1 -- spec 1 -- coupling 1 -- risk 02 = 05\n### Task 003 - Third\n**Evaluation:** not scored\n````md\n```\n### Task 4: inside a four-backtick fence\n```\n````\nend\n"
+  },
+  "plan_apply_amendments: plan_apply_amendments '<TMP>/repo/docs/dagents/plans/2026-01-01-three.md' '' in <TMP>/repo (HOME <HOME>)": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "# Three Plan\n\n**Goal:** g\n**Spec:** `docs/dagents/specs/s.md`\n**Host:** codex\n\n```text\n### Task 9: fenced, not a task\n**Goal:** fenced\n```\n\n### Task A1: lettered\n\n### Task 1: First\n\n**Items:** five#1, docs/dagents/registers/five.md#2, 3 and 4\n**Items:** none here\n**Evaluation:** files 1 - spec 2 - coupling 2 - risk 2 = 7\n\n### Task 2. Second\ntext two\n**Evaluation:** files 1 - spec 1 - coupling 1 - risk 1 = 4\n#### Part A: first half\n**Evaluation:** files 1 — spec 2 — coupling 2 — risk 3 = 8\n```\n#### Part B: fenced\n```\n#### Part B: second half\n**Evaluation:** files 1 -- spec 1 -- coupling 1 -- risk 02 = 05\n### Task 003 - Third\n**Evaluation:** not scored\n````md\n```\n### Task 4: inside a four-backtick fence\n```\n````\nend\n"
+  },
+  "plan_apply_amendments: plan_apply_amendments '<TMP>/repo/docs/dagents/plans/2026-01-01-three.md' '<TMP>/amend/crlf.md' in <TMP>/repo (HOME <HOME>)": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "# Three Plan\n\n**Goal:** amended\n**Spec:** `docs/dagents/specs/s.md`\n**Host:** codex\n\n```text\n### Task 9: fenced, not a task\n**Goal:** fenced\n```\n\n### Task A1: lettered\n\n### Task 1: First\n\n**Items:** five#1, docs/dagents/registers/five.md#2, 3 and 4\n**Items:** none here\n**Evaluation:** files 1 - spec 2 - coupling 2 - risk 2 = 7\n\n### Task 2. Second\ntext two amended\nmore\n**Evaluation:** files 1 - spec 1 - coupling 1 - risk 1 = 4\n#### Part A: first half\n**Evaluation:** files 1 — spec 2 — coupling 2 — risk 3 = 8\n```\n#### Part B: fenced\n```\n#### Part B: second half\n**Evaluation:** files 1 -- spec 1 -- coupling 1 -- risk 02 = 05\n### Task 003 - Third\n**Evaluation:** not scored\n````md\n```\n### Task 4: inside a four-backtick fence\n```\n````\nend\n"
+  },
+  "plan_apply_amendments: plan_apply_amendments '<TMP>/repo/docs/dagents/plans/2026-01-01-three.md' '<TMP>/amend/incomplete.md' in <TMP>/repo (HOME <HOME>)": {
+    "status": 1,
+    "stderr": "amendment A1 is not complete: it needs a closed Old and a closed New block\n",
+    "stdout": ""
+  },
+  "plan_apply_amendments: plan_apply_amendments '<TMP>/repo/docs/dagents/plans/2026-01-01-three.md' '<TMP>/amend/missing.md' in <TMP>/repo (HOME <HOME>)": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "# Three Plan\n\n**Goal:** g\n**Spec:** `docs/dagents/specs/s.md`\n**Host:** codex\n\n```text\n### Task 9: fenced, not a task\n**Goal:** fenced\n```\n\n### Task A1: lettered\n\n### Task 1: First\n\n**Items:** five#1, docs/dagents/registers/five.md#2, 3 and 4\n**Items:** none here\n**Evaluation:** files 1 - spec 2 - coupling 2 - risk 2 = 7\n\n### Task 2. Second\ntext two\n**Evaluation:** files 1 - spec 1 - coupling 1 - risk 1 = 4\n#### Part A: first half\n**Evaluation:** files 1 — spec 2 — coupling 2 — risk 3 = 8\n```\n#### Part B: fenced\n```\n#### Part B: second half\n**Evaluation:** files 1 -- spec 1 -- coupling 1 -- risk 02 = 05\n### Task 003 - Third\n**Evaluation:** not scored\n````md\n```\n### Task 4: inside a four-backtick fence\n```\n````\nend\n"
+  },
+  "plan_apply_amendments: plan_apply_amendments '<TMP>/repo/docs/dagents/plans/2026-01-01-three.md' '<TMP>/amend/stray.md' in <TMP>/repo (HOME <HOME>)": {
+    "status": 1,
+    "stderr": "amendment A3 does not apply\n",
+    "stdout": ""
+  },
+  "plan_apply_amendments: plan_apply_amendments '<TMP>/repo/docs/dagents/plans/2026-01-01-three.md' '<TMP>/amend/twice.md' in <TMP>/repo (HOME <HOME>)": {
+    "status": 1,
+    "stderr": "amendment A4 does not apply\n",
+    "stdout": ""
+  },
+  "plan_apply_amendments: plan_apply_amendments '<TMP>/repo/docs/dagents/plans/2026-01-01-three.md' '<TMP>/repo/.dagents/sdd/2026-01-01-three/amendments.md' in <TMP>/repo (HOME <HOME>)": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "# Three Plan\n\n**Goal:** amended\n**Spec:** `docs/dagents/specs/s.md`\n**Host:** codex\n\n```text\n### Task 9: fenced, not a task\n**Goal:** fenced\n```\n\n### Task A1: lettered\n\n### Task 1: First\n\n**Items:** five#1, docs/dagents/registers/five.md#2, 3 and 4\n**Items:** none here\n**Evaluation:** files 1 - spec 2 - coupling 2 - risk 2 = 7\n\n### Task 2. Second\ntext two amended\nmore\n**Evaluation:** files 1 - spec 1 - coupling 1 - risk 1 = 4\n#### Part A: first half\n**Evaluation:** files 1 — spec 2 — coupling 2 — risk 3 = 8\n```\n#### Part B: fenced\n```\n#### Part B: second half\n**Evaluation:** files 1 -- spec 1 -- coupling 1 -- risk 02 = 05\n### Task 003 - Third\n**Evaluation:** not scored\n````md\n```\n### Task 4: inside a four-backtick fence\n```\n````\nend\n"
+  },
+  "plan_checkout: plan_checkout '<TMP>/repo' '<TMP>/repo/docs/dagents/plans/2026-01-01-alone.md' in <TMP>/repo (HOME <HOME>)": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "<TMP:long-fwd>/wt\n"
+  },
+  "plan_checkout: plan_checkout '<TMP>/repo' '<TMP>/repo/docs/dagents/plans/2026-01-01-crlf.md' in <TMP>/repo (HOME <HOME>)": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "<TMP:long-fwd>/wt\n"
+  },
+  "plan_checkout: plan_checkout '<TMP>/repo' '<TMP>/repo/docs/dagents/plans/2026-01-01-three.md' in <TMP>/repo (HOME <HOME>)": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "<TMP>/repo\n"
+  },
+  "plan_eval_lines: plan_eval_lines <<<'### Task 2. Second\ntext two\n**Evaluation:** files 1 - spec 1 - coupling 1 - risk 1 = 4\n#### Part A: first half\n**Evaluation:** files 1 — spec 2 — coupling 2 — risk 3 = 8\n```\n#### Part B: fenced\n```\n#### Part B: second half\n**Evaluation:** files 1 -- spec 1 -- coupling 1 -- risk 02 = 05\n' in <TMP>/repo (HOME <HOME>)": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "**Evaluation:** files 1 — spec 2 — coupling 2 — risk 3 = 8\n**Evaluation:** files 1 -- spec 1 -- coupling 1 -- risk 02 = 05\n"
+  },
+  "plan_eval_lines: plan_eval_lines <<<'**Evaluation:** a\n```\n**Evaluation:** fenced\n```\n#### Part A: x\n' in <TMP>/repo (HOME <HOME>)": {
+    "status": 0,
+    "stderr": "",
+    "stdout": ""
+  },
+  "plan_final_review_state: plan_final_review_state '<TMP>/ledgers/bogus.md' in <TMP>/repo (HOME <HOME>)": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "current\n"
+  },
+  "plan_final_review_state: plan_final_review_state '<TMP>/ledgers/docs.md' in <TMP>/repo (HOME <HOME>)": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "current\n"
+  },
+  "plan_final_review_state: plan_final_review_state '<TMP>/ledgers/head.md' in <TMP>/repo (HOME <HOME>)": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "current\n"
+  },
+  "plan_final_review_state: plan_final_review_state '<TMP>/ledgers/merged.md' in <TMP>/repo (HOME <HOME>)": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "stale 303d662\n"
+  },
+  "plan_final_review_state: plan_final_review_state '<TMP>/ledgers/nocommits.md' in <TMP>/repo (HOME <HOME>)": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "current\n"
+  },
+  "plan_final_review_state: plan_final_review_state '<TMP>/ledgers/none.md' in <TMP>/repo (HOME <HOME>)": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "none\n"
+  },
+  "plan_final_review_state: plan_final_review_state '<TMP>/ledgers/stale.md' '<TMP>/outside' in <TMP>/repo (HOME <HOME>)": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "current\n"
+  },
+  "plan_final_review_state: plan_final_review_state '<TMP>/ledgers/stale.md' in <TMP>/repo (HOME <HOME>)": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "stale 64ead3c\n"
+  },
+  "plan_header: plan_header '<TMP>/repo/docs/dagents/plans/2026-01-01-alone.md' in <TMP>/repo (HOME <HOME>)": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "# Alone\n\n**Spec:** docs/forge/specs/s.md\n\n"
+  },
+  "plan_header: plan_header '<TMP>/repo/docs/dagents/plans/2026-01-01-crlf.md' in <TMP>/repo (HOME <HOME>)": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "# Three Plan\n\n**Goal:** g\n**Spec:** `docs/dagents/specs/s.md`\n**Host:** codex\n\n```text\n### Task 9: fenced, not a task\n**Goal:** fenced\n```\n\n### Task A1: lettered\n\n"
+  },
+  "plan_header: plan_header '<TMP>/repo/docs/dagents/plans/2026-01-01-three.md' in <TMP>/repo (HOME <HOME>)": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "# Three Plan\n\n**Goal:** g\n**Spec:** `docs/dagents/specs/s.md`\n**Host:** codex\n\n```text\n### Task 9: fenced, not a task\n**Goal:** fenced\n```\n\n### Task A1: lettered\n\n"
+  },
+  "plan_header_line: plan_header_line '<TMP>/repo/docs/dagents/plans/2026-01-01-alone.md' Items in <TMP>/repo (HOME <HOME>)": {
+    "status": 0,
+    "stderr": "",
+    "stdout": ""
+  },
+  "plan_header_line: plan_header_line '<TMP>/repo/docs/dagents/plans/2026-01-01-alone.md' Spec in <TMP>/repo (HOME <HOME>)": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "**Spec:** docs/forge/specs/s.md\n"
+  },
+  "plan_header_line: plan_header_line '<TMP>/repo/docs/dagents/plans/2026-01-01-crlf.md' Items in <TMP>/repo (HOME <HOME>)": {
+    "status": 0,
+    "stderr": "",
+    "stdout": ""
+  },
+  "plan_header_line: plan_header_line '<TMP>/repo/docs/dagents/plans/2026-01-01-crlf.md' Spec in <TMP>/repo (HOME <HOME>)": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "**Spec:** `docs/dagents/specs/s.md`\n"
+  },
+  "plan_header_line: plan_header_line '<TMP>/repo/docs/dagents/plans/2026-01-01-three.md' Items in <TMP>/repo (HOME <HOME>)": {
+    "status": 0,
+    "stderr": "",
+    "stdout": ""
+  },
+  "plan_header_line: plan_header_line '<TMP>/repo/docs/dagents/plans/2026-01-01-three.md' Spec in <TMP>/repo (HOME <HOME>)": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "**Spec:** `docs/dagents/specs/s.md`\n"
+  },
+  "plan_item_citations: plan_item_citations '<TMP>/repo/docs/dagents/plans/2026-01-01-alone.md' in <TMP>/repo (HOME <HOME>)": {
+    "status": 0,
+    "stderr": "",
+    "stdout": ""
+  },
+  "plan_item_citations: plan_item_citations '<TMP>/repo/docs/dagents/plans/2026-01-01-crlf.md' in <TMP>/repo (HOME <HOME>)": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "\u001f3\n\u001f4\nfive\u001f1\nfive\u001f2\n"
+  },
+  "plan_item_citations: plan_item_citations '<TMP>/repo/docs/dagents/plans/2026-01-01-three.md' in <TMP>/repo (HOME <HOME>)": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "\u001f3\n\u001f4\nfive\u001f1\nfive\u001f2\n"
+  },
+  "plan_ledger: plan_ledger '<TMP>/repo/docs/dagents/plans/2026-01-01-alone.md' in <TMP>/repo (HOME <HOME>)": {
+    "status": 0,
+    "stderr": "",
+    "stdout": ""
+  },
+  "plan_ledger: plan_ledger '<TMP>/repo/docs/dagents/plans/2026-01-01-crlf.md' in <TMP>/repo (HOME <HOME>)": {
+    "status": 0,
+    "stderr": "",
+    "stdout": ""
+  },
+  "plan_ledger: plan_ledger '<TMP>/repo/docs/dagents/plans/2026-01-01-three.md' in <TMP>/outside (HOME <HOME>)": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "<TMP:long-fwd>/repo/.dagents/sdd/2026-01-01-three/progress.md\n"
+  },
+  "plan_ledger: plan_ledger '<TMP>/repo/docs/dagents/plans/2026-01-01-three.md' in <TMP>/repo (HOME <HOME>)": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "<TMP:long-fwd>/repo/.dagents/sdd/2026-01-01-three/progress.md\n"
+  },
+  "plan_ledger: plan_ledger '<TMP>/repo/docs/dagents/plans/2026-01-01-three.md' in <TMP>/repo (HOME <HOME>) #2": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "<TMP:long-fwd>/repo/.dagents/sdd/2026-01-01-three/progress.md\n"
+  },
+  "plan_ledger: plan_ledger '<TMP>/repo/docs/dagents/plans/2026-01-01-three.md' in <TMP>/repo (HOME <HOME>) #3": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "<TMP:long-fwd>/repo/.dagents/sdd/2026-01-01-three/progress.md\n"
+  },
+  "plan_ledger: plan_ledger '<TMP>/repo/docs/dagents/plans/2026-01-01-three.md' in <TMP>/repo/docs (HOME <HOME>)": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "<TMP:long-fwd>/repo/.dagents/sdd/2026-01-01-three/progress.md\n"
+  },
+  "plan_ledger: plan_ledger '<TMP>/repo/docs/dagents/plans/2026-01-01-three.md' in <TMP>/wt (HOME <HOME>)": {
+    "status": 0,
+    "stderr": "",
+    "stdout": ""
+  },
+  "plan_ledger: plan_ledger '<TMP>/wt/docs/dagents/plans/2026-01-01-alone.md' in <TMP>/outside (HOME <HOME>)": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "<TMP:long-fwd>/wt/.dagents/sdd/2026-01-01-alone/progress.md\n"
+  },
+  "plan_ledger: plan_ledger '<TMP>/wt/docs/dagents/plans/2026-01-01-alone.md' in <TMP>/repo (HOME <HOME>)": {
+    "status": 0,
+    "stderr": "",
+    "stdout": ""
+  },
+  "plan_ledger: plan_ledger '<TMP>/wt/docs/dagents/plans/2026-01-01-alone.md' in <TMP>/repo (HOME <HOME>) #2": {
+    "status": 0,
+    "stderr": "",
+    "stdout": ""
+  },
+  "plan_ledger: plan_ledger '<TMP>/wt/docs/dagents/plans/2026-01-01-alone.md' in <TMP>/repo/docs (HOME <HOME>)": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "<TMP:long-fwd>/wt/.dagents/sdd/2026-01-01-alone/progress.md\n"
+  },
+  "plan_ledger: plan_ledger '<TMP>/wt/docs/dagents/plans/2026-01-01-alone.md' in <TMP>/wt (HOME <HOME>)": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "<TMP:long-fwd>/wt/.dagents/sdd/2026-01-01-alone/progress.md\n"
+  },
+  "plan_ledger_any: plan_ledger_any '<TMP>/repo' '<TMP>/repo/docs/dagents/plans/2026-01-01-alone.md' in <TMP>/repo (HOME <HOME>)": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "<TMP:long-fwd>/wt/.dagents/sdd/2026-01-01-alone/progress.md\t<TMP:long-fwd>/wt\n"
+  },
+  "plan_ledger_any: plan_ledger_any '<TMP>/repo' '<TMP>/repo/docs/dagents/plans/2026-01-01-crlf.md' in <TMP>/repo (HOME <HOME>)": {
+    "status": 1,
+    "stderr": "",
+    "stdout": ""
+  },
+  "plan_ledger_any: plan_ledger_any '<TMP>/repo' '<TMP>/repo/docs/dagents/plans/2026-01-01-three.md' in <TMP>/repo (HOME <HOME>)": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "<TMP:long-fwd>/repo/.dagents/sdd/2026-01-01-three/progress.md\t<TMP>/repo\n"
+  },
+  "plan_lettered: plan_lettered '<TMP>/repo/docs/dagents/plans/2026-01-01-alone.md' in <TMP>/repo (HOME <HOME>)": {
+    "status": 0,
+    "stderr": "",
+    "stdout": ""
+  },
+  "plan_lettered: plan_lettered '<TMP>/repo/docs/dagents/plans/2026-01-01-crlf.md' in <TMP>/repo (HOME <HOME>)": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "### Task A1: lettered\n"
+  },
+  "plan_lettered: plan_lettered '<TMP>/repo/docs/dagents/plans/2026-01-01-three.md' in <TMP>/repo (HOME <HOME>)": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "### Task A1: lettered\n"
+  },
+  "plan_lines: plan_lines Evaluation <<<'### Task 2. Second\ntext two\n**Evaluation:** files 1 - spec 1 - coupling 1 - risk 1 = 4\n#### Part A: first half\n**Evaluation:** files 1 — spec 2 — coupling 2 — risk 3 = 8\n```\n#### Part B: fenced\n```\n#### Part B: second half\n**Evaluation:** files 1 -- spec 1 -- coupling 1 -- risk 02 = 05\n' in <TMP>/repo (HOME <HOME>)": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "**Evaluation:** files 1 - spec 1 - coupling 1 - risk 1 = 4\n**Evaluation:** files 1 — spec 2 — coupling 2 — risk 3 = 8\n**Evaluation:** files 1 -- spec 1 -- coupling 1 -- risk 02 = 05\n"
+  },
+  "plan_lines: plan_lines Evaluation <<<'**Evaluation:** a\n```\n**Evaluation:** fenced\n```\n#### Part A: x\n' in <TMP>/repo (HOME <HOME>)": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "**Evaluation:** a\n"
+  },
+  "plan_locate: plan_locate docs/dagents/plans/2026-01-01-three.md in <TMP>/outside (HOME <HOME>)": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "docs/dagents/plans/2026-01-01-three.md\n"
+  },
+  "plan_locate: plan_locate docs/dagents/plans/2026-01-01-three.md in <TMP>/repo (HOME <HOME>)": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "docs/dagents/plans/2026-01-01-three.md\n"
+  },
+  "plan_locate: plan_locate docs/dagents/plans/2026-01-01-three.md in <TMP>/repo (HOME <HOME>) #2": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "docs/dagents/plans/2026-01-01-three.md\n"
+  },
+  "plan_locate: plan_locate docs/dagents/plans/2026-01-01-three.md in <TMP>/repo/docs (HOME <HOME>)": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "<TMP:long-fwd>/repo/docs/dagents/plans/2026-01-01-three.md\n"
+  },
+  "plan_locate: plan_locate docs/dagents/plans/2026-01-01-three.md in <TMP>/wt (HOME <HOME>)": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "docs/dagents/plans/2026-01-01-three.md\n"
+  },
+  "plan_locate: plan_locate docs/forge/plans/2026-01-01-three.md in <TMP>/outside (HOME <HOME>)": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "docs/forge/plans/2026-01-01-three.md\n"
+  },
+  "plan_locate: plan_locate docs/forge/plans/2026-01-01-three.md in <TMP>/repo (HOME <HOME>)": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "<TMP:long-fwd>/repo/docs/dagents/plans/2026-01-01-three.md\n"
+  },
+  "plan_locate: plan_locate docs/forge/plans/2026-01-01-three.md in <TMP>/repo (HOME <HOME>) #2": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "<TMP:long-fwd>/repo/docs/dagents/plans/2026-01-01-three.md\n"
+  },
+  "plan_locate: plan_locate docs/forge/plans/2026-01-01-three.md in <TMP>/repo/docs (HOME <HOME>)": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "<TMP:long-fwd>/repo/docs/dagents/plans/2026-01-01-three.md\n"
+  },
+  "plan_locate: plan_locate docs/forge/plans/2026-01-01-three.md in <TMP>/wt (HOME <HOME>)": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "<TMP:long-fwd>/wt/docs/dagents/plans/2026-01-01-three.md\n"
+  },
+  "plan_part_text: plan_part_text A <<<'### Task 2. Second\ntext two\n**Evaluation:** files 1 - spec 1 - coupling 1 - risk 1 = 4\n#### Part A: first half\n**Evaluation:** files 1 — spec 2 — coupling 2 — risk 3 = 8\n```\n#### Part B: fenced\n```\n#### Part B: second half\n**Evaluation:** files 1 -- spec 1 -- coupling 1 -- risk 02 = 05\n' in <TMP>/repo (HOME <HOME>)": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "#### Part A: first half\n**Evaluation:** files 1 — spec 2 — coupling 2 — risk 3 = 8\n```\n#### Part B: fenced\n```\n"
+  },
+  "plan_part_text: plan_part_text A <<<'**Evaluation:** a\n```\n**Evaluation:** fenced\n```\n#### Part A: x\n' in <TMP>/repo (HOME <HOME>)": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "#### Part A: x\n\n"
+  },
+  "plan_part_text: plan_part_text B <<<'### Task 2. Second\ntext two\n**Evaluation:** files 1 - spec 1 - coupling 1 - risk 1 = 4\n#### Part A: first half\n**Evaluation:** files 1 — spec 2 — coupling 2 — risk 3 = 8\n```\n#### Part B: fenced\n```\n#### Part B: second half\n**Evaluation:** files 1 -- spec 1 -- coupling 1 -- risk 02 = 05\n' in <TMP>/repo (HOME <HOME>)": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "#### Part B: second half\n**Evaluation:** files 1 -- spec 1 -- coupling 1 -- risk 02 = 05\n\n"
+  },
+  "plan_part_text: plan_part_text B <<<'**Evaluation:** a\n```\n**Evaluation:** fenced\n```\n#### Part A: x\n' in <TMP>/repo (HOME <HOME>)": {
+    "status": 0,
+    "stderr": "",
+    "stdout": ""
+  },
+  "plan_require_same_project: plan_require_same_project '<TMP>/outside/note.md' in <TMP>/outside (HOME <HOME>)": {
+    "status": 2,
+    "stderr": "_: not inside a git repository\n",
+    "stdout": ""
+  },
+  "plan_require_same_project: plan_require_same_project '<TMP>/outside/note.md' in <TMP>/repo (HOME <HOME>)": {
+    "status": 2,
+    "stderr": "_: <TMP>/outside/note.md is in no git repository, but the working directory is in <TMP:long-fwd>/repo; run from inside the plan's worktree\n",
+    "stdout": ""
+  },
+  "plan_require_same_project: plan_require_same_project '<TMP>/outside/note.md' in <TMP>/repo (HOME <HOME>) #2": {
+    "status": 2,
+    "stderr": "_: <TMP>/outside/note.md is in no git repository, but the working directory is in <TMP:long-fwd>/repo; run from inside the plan's worktree\n",
+    "stdout": ""
+  },
+  "plan_require_same_project: plan_require_same_project '<TMP>/outside/note.md' in <TMP>/repo/docs (HOME <HOME>)": {
+    "status": 2,
+    "stderr": "_: <TMP>/outside/note.md is in no git repository, but the working directory is in <TMP:long-fwd>/repo; run from inside the plan's worktree\n",
+    "stdout": ""
+  },
+  "plan_require_same_project: plan_require_same_project '<TMP>/outside/note.md' in <TMP>/wt (HOME <HOME>)": {
+    "status": 2,
+    "stderr": "_: <TMP>/outside/note.md is in no git repository, but the working directory is in <TMP:long-fwd>/wt; run from inside the plan's worktree\n",
+    "stdout": ""
+  },
+  "plan_require_same_project: plan_require_same_project '<TMP>/repo/docs/dagents/plans/2026-01-01-three.md' in <TMP>/outside (HOME <HOME>)": {
+    "status": 2,
+    "stderr": "_: not inside a git repository\n",
+    "stdout": ""
+  },
+  "plan_require_same_project: plan_require_same_project '<TMP>/repo/docs/dagents/plans/2026-01-01-three.md' in <TMP>/repo (HOME <HOME>)": {
+    "status": 0,
+    "stderr": "",
+    "stdout": ""
+  },
+  "plan_require_same_project: plan_require_same_project '<TMP>/repo/docs/dagents/plans/2026-01-01-three.md' in <TMP>/repo (HOME <HOME>) #2": {
+    "status": 0,
+    "stderr": "",
+    "stdout": ""
+  },
+  "plan_require_same_project: plan_require_same_project '<TMP>/repo/docs/dagents/plans/2026-01-01-three.md' in <TMP>/repo/docs (HOME <HOME>)": {
+    "status": 0,
+    "stderr": "",
+    "stdout": ""
+  },
+  "plan_require_same_project: plan_require_same_project '<TMP>/repo/docs/dagents/plans/2026-01-01-three.md' in <TMP>/wt (HOME <HOME>)": {
+    "status": 2,
+    "stderr": "_: <TMP>/repo/docs/dagents/plans/2026-01-01-three.md is in <TMP:long-fwd>/repo, but the working directory is in <TMP:long-fwd>/wt; run from inside the plan's worktree\n",
+    "stdout": ""
+  },
+  "plan_require_same_project: plan_require_same_project '<TMP>/wt/x.md' in <TMP>/outside (HOME <HOME>)": {
+    "status": 2,
+    "stderr": "_: not inside a git repository\n",
+    "stdout": ""
+  },
+  "plan_require_same_project: plan_require_same_project '<TMP>/wt/x.md' in <TMP>/repo (HOME <HOME>)": {
+    "status": 2,
+    "stderr": "_: <TMP>/wt/x.md is in <TMP:long-fwd>/wt, but the working directory is in <TMP:long-fwd>/repo; run from inside the plan's worktree\n",
+    "stdout": ""
+  },
+  "plan_require_same_project: plan_require_same_project '<TMP>/wt/x.md' in <TMP>/repo (HOME <HOME>) #2": {
+    "status": 2,
+    "stderr": "_: <TMP>/wt/x.md is in <TMP:long-fwd>/wt, but the working directory is in <TMP:long-fwd>/repo; run from inside the plan's worktree\n",
+    "stdout": ""
+  },
+  "plan_require_same_project: plan_require_same_project '<TMP>/wt/x.md' in <TMP>/repo/docs (HOME <HOME>)": {
+    "status": 2,
+    "stderr": "_: <TMP>/wt/x.md is in <TMP:long-fwd>/wt, but the working directory is in <TMP:long-fwd>/repo; run from inside the plan's worktree\n",
+    "stdout": ""
+  },
+  "plan_require_same_project: plan_require_same_project '<TMP>/wt/x.md' in <TMP>/wt (HOME <HOME>)": {
+    "status": 0,
+    "stderr": "",
+    "stdout": ""
+  },
+  "plan_scores: plan_scores '<TMP>/repo/docs/dagents/plans/2026-01-01-alone.md' in <TMP>/repo (HOME <HOME>)": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "1\t-\t-\n"
+  },
+  "plan_scores: plan_scores '<TMP>/repo/docs/dagents/plans/2026-01-01-crlf.md' in <TMP>/repo (HOME <HOME>)": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "1\t7\t2\n2\t8\t3\n003\t?\t?\n"
+  },
+  "plan_scores: plan_scores '<TMP>/repo/docs/dagents/plans/2026-01-01-three.md' in <TMP>/repo (HOME <HOME>)": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "1\t7\t2\n2\t8\t3\n003\t?\t?\n"
+  },
+  "plan_task_text: plan_task_text '<TMP>/repo/docs/dagents/plans/2026-01-01-three.md' 003 in <TMP>/repo (HOME <HOME>)": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "### Task 003 - Third\n**Evaluation:** not scored\n````md\n```\n### Task 4: inside a four-backtick fence\n```\n````\nend\n"
+  },
+  "plan_task_text: plan_task_text '<TMP>/repo/docs/dagents/plans/2026-01-01-three.md' 1 in <TMP>/repo (HOME <HOME>)": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "### Task 1: First\n\n**Items:** five#1, docs/dagents/registers/five.md#2, 3 and 4\n**Items:** none here\n**Evaluation:** files 1 - spec 2 - coupling 2 - risk 2 = 7\n\n"
+  },
+  "plan_task_text: plan_task_text '<TMP>/repo/docs/dagents/plans/2026-01-01-three.md' 2 in <TMP>/repo (HOME <HOME>)": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "### Task 2. Second\ntext two\n**Evaluation:** files 1 - spec 1 - coupling 1 - risk 1 = 4\n#### Part A: first half\n**Evaluation:** files 1 — spec 2 — coupling 2 — risk 3 = 8\n```\n#### Part B: fenced\n```\n#### Part B: second half\n**Evaluation:** files 1 -- spec 1 -- coupling 1 -- risk 02 = 05\n"
+  },
+  "plan_task_text: plan_task_text '<TMP>/repo/docs/dagents/plans/2026-01-01-three.md' 4 in <TMP>/repo (HOME <HOME>)": {
+    "status": 3,
+    "stderr": "",
+    "stdout": ""
+  },
+  "plan_task_text: plan_task_text '<TMP>/repo/docs/dagents/plans/2026-01-01-three.md' 9 in <TMP>/repo (HOME <HOME>)": {
+    "status": 3,
+    "stderr": "",
+    "stdout": ""
+  },
+  "plan_tasks: plan_tasks '<TMP>/repo/docs/dagents/plans/2026-01-01-alone.md' in <TMP>/repo (HOME <HOME>)": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "1\tOnly\n"
+  },
+  "plan_tasks: plan_tasks '<TMP>/repo/docs/dagents/plans/2026-01-01-crlf.md' in <TMP>/repo (HOME <HOME>)": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "1\tFirst\n2\tSecond\n003\tThird\n"
+  },
+  "plan_tasks: plan_tasks '<TMP>/repo/docs/dagents/plans/2026-01-01-three.md' in <TMP>/repo (HOME <HOME>)": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "1\tFirst\n2\tSecond\n003\tThird\n"
+  },
+  "plan_worktree_kind: plan_worktree_kind '<TMP>/badrec' '<TMP>/repo' in <TMP>/repo (HOME <HOME>)": {
+    "status": 2,
+    "stderr": "",
+    "stdout": ""
+  },
+  "plan_worktree_kind: plan_worktree_kind '<TMP>/repo' '<TMP>/repo' in <TMP>/repo (HOME <HOME>)": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "none\n"
+  },
+  "plan_worktree_kind: plan_worktree_kind '<TMP>/repo/.worktrees/x' '<TMP>/repo' in <TMP>/repo (HOME <HOME>)": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "made\n"
+  },
+  "plan_worktree_kind: plan_worktree_kind '<TMP>/repo/worktrees/y' '<TMP>/repo' in <TMP>/repo (HOME <HOME>)": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "made\n"
+  },
+  "plan_worktree_kind: plan_worktree_kind '<TMP>/wt' '<TMP>/repo' in <TMP>/repo (HOME <HOME>)": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "borrowed\n"
+  },
+  "register_cells: register_rows '<TMP>/reg/five-crlf.md' | register_cells in <TMP>/repo (HOME <HOME>)": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "1\u001fone\u001f`docs/dagents/plans/2026-01-01-three.md`\u001fa\u001fopen\u001f-\n2\u001ftwo | pipe\u001f-\u001fb\u001fdone\u001fn\n3\u001fthree\u001f-\u001fc\u001fdeferred\u001fwhy\n4\u001ffour\u001f-\u001fd\u001fbogus\u001f-\n5\u001ffive\u001f-\u001fe\u001fverify\u001fcheck\n"
+  },
+  "register_cells: register_rows '<TMP>/repo/docs/dagents/plans/2026-01-01-three.md' | register_cells in <TMP>/repo (HOME <HOME>)": {
+    "status": 0,
+    "stderr": "",
+    "stdout": ""
+  },
+  "register_cells: register_rows '<TMP>/repo/docs/dagents/registers/empty.md' | register_cells in <TMP>/repo (HOME <HOME>)": {
+    "status": 0,
+    "stderr": "",
+    "stdout": ""
+  },
+  "register_cells: register_rows '<TMP>/repo/docs/dagents/registers/five.md' | register_cells in <TMP>/repo (HOME <HOME>)": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "1\u001fone\u001f`docs/dagents/plans/2026-01-01-three.md`\u001fa\u001fopen\u001f-\n2\u001ftwo | pipe\u001f-\u001fb\u001fdone\u001fn\n3\u001fthree\u001f-\u001fc\u001fdeferred\u001fwhy\n4\u001ffour\u001f-\u001fd\u001fbogus\u001f-\n5\u001ffive\u001f-\u001fe\u001fverify\u001fcheck\n"
+  },
+  "register_covers: register_covers '<TMP>/reg/five-crlf.md' in <TMP>/repo (HOME <HOME>)": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "docs/dagents/specs/s.md\ndocs/forge/specs/t.md\n"
+  },
+  "register_covers: register_covers '<TMP>/repo/docs/dagents/plans/2026-01-01-three.md' in <TMP>/repo (HOME <HOME>)": {
+    "status": 0,
+    "stderr": "",
+    "stdout": ""
+  },
+  "register_covers: register_covers '<TMP>/repo/docs/dagents/registers/empty.md' in <TMP>/repo (HOME <HOME>)": {
+    "status": 0,
+    "stderr": "",
+    "stdout": ""
+  },
+  "register_covers: register_covers '<TMP>/repo/docs/dagents/registers/five.md' in <TMP>/repo (HOME <HOME>)": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "docs/dagents/specs/s.md\ndocs/forge/specs/t.md\n"
+  },
+  "register_field: register_field '<TMP>/reg/five-crlf.md' Covers in <TMP>/repo (HOME <HOME>)": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "`docs/dagents/specs/s.md`, docs/forge/specs/t.md ,\n"
+  },
+  "register_field: register_field '<TMP>/reg/five-crlf.md' Goal in <TMP>/repo (HOME <HOME>)": {
+    "status": 0,
+    "stderr": "",
+    "stdout": ""
+  },
+  "register_field: register_field '<TMP>/repo/docs/dagents/plans/2026-01-01-three.md' Covers in <TMP>/repo (HOME <HOME>)": {
+    "status": 0,
+    "stderr": "",
+    "stdout": ""
+  },
+  "register_field: register_field '<TMP>/repo/docs/dagents/plans/2026-01-01-three.md' Goal in <TMP>/repo (HOME <HOME>)": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "g\n"
+  },
+  "register_field: register_field '<TMP>/repo/docs/dagents/registers/empty.md' Covers in <TMP>/repo (HOME <HOME>)": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "-\n"
+  },
+  "register_field: register_field '<TMP>/repo/docs/dagents/registers/empty.md' Goal in <TMP>/repo (HOME <HOME>)": {
+    "status": 0,
+    "stderr": "",
+    "stdout": ""
+  },
+  "register_field: register_field '<TMP>/repo/docs/dagents/registers/five.md' Covers in <TMP>/repo (HOME <HOME>)": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "`docs/dagents/specs/s.md`, docs/forge/specs/t.md ,\n"
+  },
+  "register_field: register_field '<TMP>/repo/docs/dagents/registers/five.md' Goal in <TMP>/repo (HOME <HOME>)": {
+    "status": 0,
+    "stderr": "",
+    "stdout": ""
+  },
+  "register_files: register_files '<TMP>/outside' in <TMP>/repo (HOME <HOME>)": {
+    "status": 0,
+    "stderr": "",
+    "stdout": ""
+  },
+  "register_files: register_files '<TMP>/repo' in <TMP>/repo (HOME <HOME>)": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "<TMP:long-fwd>/repo/docs/dagents/registers/empty.md\n<TMP:long-fwd>/repo/docs/dagents/registers/five.md\n"
+  },
+  "register_for_spec: register_for_spec '<TMP>/repo' docs/dagents/specs/none.md docs/dagents/specs/t.md in <TMP>/repo (HOME <HOME>)": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "<TMP:long-fwd>/repo/docs/dagents/registers/five.md\n"
+  },
+  "register_for_spec: register_for_spec '<TMP>/repo' docs/superpowers/specs/s.md in <TMP>/repo (HOME <HOME>)": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "<TMP:long-fwd>/repo/docs/dagents/registers/five.md\n"
+  },
+  "register_for_spec: register_for_spec '<TMP>/repo' in <TMP>/repo (HOME <HOME>)": {
+    "status": 0,
+    "stderr": "",
+    "stdout": ""
+  },
+  "register_open: register_open '<TMP>/reg/five-crlf.md' in <TMP>/repo (HOME <HOME>)": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "1\tone\t`docs/dagents/plans/2026-01-01-three.md`\ta\topen\t-\n4\tfour\t-\td\tbogus\t-\n5\tfive\t-\te\tverify\tcheck\n"
+  },
+  "register_open: register_open '<TMP>/repo/docs/dagents/plans/2026-01-01-three.md' in <TMP>/repo (HOME <HOME>)": {
+    "status": 0,
+    "stderr": "",
+    "stdout": ""
+  },
+  "register_open: register_open '<TMP>/repo/docs/dagents/registers/empty.md' in <TMP>/repo (HOME <HOME>)": {
+    "status": 0,
+    "stderr": "",
+    "stdout": ""
+  },
+  "register_open: register_open '<TMP>/repo/docs/dagents/registers/five.md' in <TMP>/repo (HOME <HOME>)": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "1\tone\t`docs/dagents/plans/2026-01-01-three.md`\ta\topen\t-\n4\tfour\t-\td\tbogus\t-\n5\tfive\t-\te\tverify\tcheck\n"
+  },
+  "register_rows: register_rows '<TMP>/reg/five-crlf.md' in <TMP>/repo (HOME <HOME>)": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "1\tone\t`docs/dagents/plans/2026-01-01-three.md`\ta\topen\t-\n2\ttwo | pipe\t-\tb\tdone\tn\n3\tthree\t-\tc\tdeferred\twhy\n4\tfour\t-\td\tbogus\t-\n5\tfive\t-\te\tverify\tcheck\n"
+  },
+  "register_rows: register_rows '<TMP>/repo/docs/dagents/plans/2026-01-01-three.md' in <TMP>/repo (HOME <HOME>)": {
+    "status": 0,
+    "stderr": "",
+    "stdout": ""
+  },
+  "register_rows: register_rows '<TMP>/repo/docs/dagents/registers/empty.md' in <TMP>/repo (HOME <HOME>)": {
+    "status": 0,
+    "stderr": "",
+    "stdout": ""
+  },
+  "register_rows: register_rows '<TMP>/repo/docs/dagents/registers/five.md' in <TMP>/repo (HOME <HOME>)": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "1\tone\t`docs/dagents/plans/2026-01-01-three.md`\ta\topen\t-\n2\ttwo | pipe\t-\tb\tdone\tn\n3\tthree\t-\tc\tdeferred\twhy\n4\tfour\t-\td\tbogus\t-\n5\tfive\t-\te\tverify\tcheck\n"
+  },
+  "register_scan: register_scan '<TMP>/reg/five-crlf.md' in <TMP>/repo (HOME <HOME>)": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "8\t8\t1\tone\t`docs/dagents/plans/2026-01-01-three.md`\ta\topen\t-\n9\t8\t2\ttwo | pipe\t-\tb\tdone\tn\n10\t8\t3\tthree\t-\tc\tdeferred\twhy\n11\t8\t4\tfour\t-\td\tbogus\t-\n12\t8\t5\tfive\t-\te\tverify\tcheck\n13\t8\tx\tnot numeric\t-\tf\topen\t-\n14\t4\t6\tshort row\t\t\t\t\n"
+  },
+  "register_scan: register_scan '<TMP>/repo/docs/dagents/plans/2026-01-01-three.md' in <TMP>/repo (HOME <HOME>)": {
+    "status": 0,
+    "stderr": "",
+    "stdout": ""
+  },
+  "register_scan: register_scan '<TMP>/repo/docs/dagents/registers/empty.md' in <TMP>/repo (HOME <HOME>)": {
+    "status": 0,
+    "stderr": "",
+    "stdout": ""
+  },
+  "register_scan: register_scan '<TMP>/repo/docs/dagents/registers/five.md' in <TMP>/repo (HOME <HOME>)": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "8\t8\t1\tone\t`docs/dagents/plans/2026-01-01-three.md`\ta\topen\t-\n9\t8\t2\ttwo | pipe\t-\tb\tdone\tn\n10\t8\t3\tthree\t-\tc\tdeferred\twhy\n11\t8\t4\tfour\t-\td\tbogus\t-\n12\t8\t5\tfive\t-\te\tverify\tcheck\n13\t8\tx\tnot numeric\t-\tf\topen\t-\n14\t4\t6\tshort row\t\t\t\t\n"
+  }
+}

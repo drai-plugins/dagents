@@ -1,0 +1,153 @@
+#!/usr/bin/env bash
+# usage-report [--plan PLAN] [--repo DIR …] [--from-archive DIR] [--format md|json] [--save]
+# The per-task usage report (lib/usage-report.mjs), reading only dagents stores:
+# each repository's primary-checkout task markers and the Claude project
+# directories of its checkouts (the current repository unless --repo names
+# others), and for --plan its ledger, workspace, register, review record and
+# the report finishing saved. The suite record (suites.tsv) of each
+# repository's primary checkout, and for --plan of the checkout this runs in,
+# gives the check-time line. Without --plan it reports every plan with
+# markers. --save writes the --format json report of --plan to
+# <primary>/<state>/sdd/usage-report-<plan>.json and prints nothing.
+# When the report cannot be made (no node; for --plan without --from-archive,
+# no marker row for the plan, or no transcript its rows resolve to; for
+# --save, a report holding no plan) it prints `usage summary missing:
+# <reason>` on stderr, nothing on stdout, saves nothing (a report saved
+# earlier stays) and exits 0.
+# Exit: 0 printed, saved or missing, 2 usage, else the core's status (1 when
+# --save got no report).
+set -uo pipefail
+HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+. "$HERE/lib/plan.sh"
+. "$HERE/lib/register.sh"
+
+usage() {
+  echo "usage: usage-report [--plan PLAN] [--repo DIR …] [--from-archive DIR] [--format md|json] [--save]" >&2
+  exit 2
+}
+
+plan="" archive="" format=md save=0
+repos=()
+while [ $# -gt 0 ]; do
+  case $1 in
+    --plan) [ $# -ge 2 ] || usage; plan=$2; shift 2 ;;
+    --repo)
+      shift
+      [ $# -ge 1 ] && [[ $1 != --* ]] || usage
+      while [ $# -gt 0 ] && [[ $1 != --* ]]; do repos+=("$1"); shift; done
+      ;;
+    --from-archive) [ $# -ge 2 ] || usage; archive=$2; shift 2 ;;
+    --format) [ $# -ge 2 ] || usage; format=$2; shift 2 ;;
+    --save) save=1; shift ;;
+    *) usage ;;
+  esac
+done
+case $format in md|json) ;; *) usage ;; esac
+[ "$save" -eq 0 ] || [ -n "$plan" ] || usage
+
+missing() { printf 'usage summary missing: %s\n' "$1" >&2; exit 0; }
+# The summary is made in node: without it, say so before any work.
+command -v node >/dev/null 2>&1 || missing "node not found"
+
+top=$(git rev-parse --show-toplevel 2>/dev/null) || top=""
+[ ${#repos[@]} -gt 0 ] || [ -z "$top" ] || repos=("$top")
+
+# Claude names a project directory after the session's working directory,
+# every character other than a letter or digit replaced by a dash.
+projects="${CLAUDE_CONFIG_DIR:-$HOME/.claude}/projects"
+markers=() transcripts=() repo_args=() suites=()
+# add_suites CHECKOUT — that checkout's suite record, once.
+add_suites() {
+  local f s
+  f="$(dagents_dir state "$1")/suites.tsv"
+  [ -f "$f" ] || return 0
+  for s in ${suites[@]+"${suites[@]}"}; do [ ! "$s" -ef "$f" ] || return 0; done
+  suites+=("$(dr_native_path "$f")")
+}
+for r in ${repos[@]+"${repos[@]}"}; do
+  primary=$(plan_primary_root "$(dr_native_path "$r")") \
+    || { printf 'usage-report: not a git repository: %s\n' "$r" >&2; exit 2; }
+  repo_args+=("$(dr_native_path "$primary")")
+  f="$(dagents_dir state "$primary")/sdd/usage-markers.tsv"
+  [ -f "$f" ] && markers+=("$(dr_native_path "$f")")
+  add_suites "$primary"
+  while IFS= read -r wt; do
+    [ -n "$wt" ] || continue
+    d="$projects/$(printf '%s' "$(dr_native_path "$wt")" | tr -c 'A-Za-z0-9' '-')"
+    [ -d "$d" ] && transcripts+=("$(dr_native_path "$d")")
+  done < <(git -C "$(dr_native_path "$primary")" worktree list --porcelain 2>/dev/null | tr -d '\r' | sed -n 's/^worktree //p')
+done
+
+args=()
+[ ${#markers[@]} -eq 0 ] || args+=(--markers "${markers[@]}")
+[ ${#transcripts[@]} -eq 0 ] || args+=(--transcripts "${transcripts[@]}")
+[ ${#repo_args[@]} -eq 0 ] || args+=(--repo "${repo_args[@]}")
+[ -z "$archive" ] || args+=(--from-archive "$(dr_native_path "$archive")")
+
+saved=""
+if [ -n "$plan" ]; then
+  [ -n "$top" ] || { echo "usage-report: --plan needs a git checkout" >&2; exit 2; }
+  plan_file=$(plan_locate "$plan")
+  slug=$(basename "$plan_file" .md)
+  dagents_stores_init "$top"
+  if found=$(plan_ledger_any "$top" "$plan_file"); then
+    ledger=${found%%$'\t'*}
+    ws=$(dagents_workspace "$slug" "${found#*$'\t'}")
+  else
+    ledger="$(dagents_ledger_dir "$slug" "$top")/progress.md"
+    ws=$(dagents_workspace "$slug" "$top")
+  fi
+  add_suites "$top"
+  args+=(--plan "$(dr_native_path "$plan_file")" --ledger "$(dr_native_path "$ledger")" --workspace "$(dr_native_path "$ws")")
+  if [ -f "$plan_file" ]; then
+    spec=$(sed -E 's/^\*\*Spec:\*\*[[:blank:]]*(`([^`]+)`|([^[:blank:]]+)).*/\2\3/' <<<"$(plan_header_line "$plan_file" Spec)")
+    if [ -n "$spec" ]; then
+      register=$(register_for_spec "$top" "$spec")
+      register=${register%%$'\n'*}
+      [ -z "$register" ] || args+=(--register "$(dr_native_path "$register")")
+    fi
+  fi
+  record="$(dagents_docs_root "$top")/reviews/$slug.md"
+  # A worktree does not hold a record the primary checkout keeps uncommitted.
+  [ -f "$record" ] || record="$(dagents_docs_root "$(plan_primary_root "$top")")/reviews/$slug.md"
+  [ ! -f "$record" ] || args+=(--review-record "$(dr_native_path "$record")")
+  saved="$(dagents_dir state "$(plan_primary_root "$top")")/sdd/usage-report-$slug.json"
+  [ ! -f "$saved" ] || args+=(--saved "$(dr_native_path "$saved")")
+fi
+[ ${#suites[@]} -eq 0 ] || args+=(--suites "${suites[@]}")
+
+if [ -n "$plan" ] && [ -z "$archive" ]; then
+  # A row's transcript resolves as the core's resolveTranscript does: the
+  # named file, else <session>.jsonl in a project directory or one below it.
+  rows=$(for f in ${markers[@]+"${markers[@]}"}; do tr -d '\r' < "$f"; done \
+    | WANT="$(basename "$plan_file")" awk -F'\t' 'NF >= 9 { n = split($6, p, "/"); if (p[n] == ENVIRON["WANT"]) print $9 "|" $8 }')
+  [ -n "$rows" ] || missing "no markers"
+  resolved=0
+  while IFS='|' read -r tp sid; do
+    if [ -n "$tp" ] && [ -f "$tp" ]; then resolved=1; break; fi
+    [ -n "$sid" ] || continue
+    for d in ${transcripts[@]+"${transcripts[@]}"}; do
+      if [ -f "$d/$sid.jsonl" ] || compgen -G "$d/*/$sid.jsonl" >/dev/null; then resolved=1; break 2; fi
+    done
+  done <<<"$rows"
+  [ "$resolved" -eq 1 ] || missing "no transcript"
+fi
+
+core=(node "$(dr_native_path "$HERE/lib/usage-report.mjs")" ${args[@]+"${args[@]}"})
+[ "$save" -eq 1 ] || exec "${core[@]}" --format "$format"
+
+dir=$(dirname "$saved")
+mkdir -p "$dir" || exit 1
+dagents_self_ignore "$dir"
+tmp=$(mktemp "$dir/.usage-report-$slug.json.XXXXXX") || exit 1
+"${core[@]}" --format json > "$tmp"
+rc=$?
+# A report holding no plan would replace the one finishing saved.
+if [ "$rc" -eq 0 ] && grep -Eq '^  "plans": \[\],?$' "$tmp"; then
+  rm -f "$tmp"
+  missing "no plan in the report"
+fi
+if [ "$rc" -eq 0 ] && [ -s "$tmp" ] && mv -f "$tmp" "$saved"; then exit 0; fi
+rm -f "$tmp"
+[ "$rc" -ne 0 ] || rc=1
+exit "$rc"

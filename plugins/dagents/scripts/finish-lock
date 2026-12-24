@@ -1,0 +1,208 @@
+#!/usr/bin/env bash
+# One finish at a time in the primary checkout: the finish lock serialises
+# local merges, spec and plan commits there, and the creation of a run's
+# worktree (reference/auto-run.md).
+set -uo pipefail
+
+HERE="$(cd "$(dirname "$0")" && pwd)"
+
+usage() {
+  cat >&2 <<'EOF'
+usage: finish-lock [--session ID] take [--wait S] [--plan P] [--base B]
+         [--checkout DIR] | release | fail [--head SHA] | clear | status
+         | settle [--dry-run] | with [--wait S] -- COMMAND…
+take records the caller (its active run, else its session) as the holder:
+      at once when the lock is free, already the caller's, or held by a
+      holder that is gone and can be freed. It polls every 2 seconds for up
+      to S seconds (default 0) while another holder has the lock or the
+      primary is another live run's workspace, then exits 4; it exits 5 at
+      once on a failed lock. --plan and --base default to the caller's run.
+      take --checkout DIR names the checkout the finish merges in (default
+      the primary); only the primary is refused as another run's workspace.
+      A re-take naming another checkout moves the caller's lock to it.
+release removes the caller's held lock. fail marks it failed at --head
+      (the HEAD of the lock's checkout by default). clear removes a failed
+      lock, from any session. status prints the lock.
+settle frees or fails a held lock whose holder is surely dead (session_dead),
+      as take does for a gone one, and prints fixed: or left: lines for the
+      doctor; --dry-run prints what it would do and writes nothing. Exit 0
+      nothing left, 1 a left: line.
+with runs COMMAND at once in a linked worktree, when the caller holds the
+      lock, or on a failed lock the primary's branch has not left; otherwise
+      it takes the lock as take does, runs COMMAND and releases it, on
+      EXIT, INT and TERM too. Its exit is COMMAND's, or 4 when the lock
+      stayed held.
+With no session id (no --session, CLAUDE_CODE_SESSION_ID unset) another
+      holder's lock is honoured and none is recorded.
+Exit: 0 done; 1 failed (jq, git or the run directory's lock); 2 usage;
+      4 refused; 5 the lock is failed.
+EOF
+  exit 2
+}
+
+command -v "${DAGENTS_JQ:-jq}" >/dev/null 2>&1 || { echo "finish-lock: jq is required" >&2; exit 2; }
+
+AR_SESSION=${CLAUDE_CODE_SESSION_ID:-}
+if [ "${1:-}" = --session ]; then
+  [ $# -ge 2 ] && [ -n "$2" ] || usage
+  AR_SESSION=$2
+  shift 2
+fi
+export AR_SESSION
+[ $# -ge 1 ] || usage
+cmd=$1
+shift
+. "$HERE/lib/context.sh"
+. "$HERE/lib/auto-run.sh"
+
+AR_LOCK_PRIMARY=$(ar_primary_root) || { echo "finish-lock: not inside a git repository" >&2; exit 2; }
+export AR_LOCK_PRIMARY
+
+# checkout_arg DIR — sets checkout to DIR's top as a native path; DIR must be
+# a checkout of this repository.
+checkout_arg() {
+  local top common
+  top=$(git -C "$1" rev-parse --show-toplevel 2>/dev/null | tr -d '\r')
+  common=$(git -C "$1" rev-parse --path-format=absolute --git-common-dir 2>/dev/null | tr -d '\r')
+  if [ -z "$top" ] || [ -z "$common" ] || ! [ "$common" -ef "$(git -C "$AR_LOCK_PRIMARY" rev-parse --path-format=absolute --git-common-dir 2>/dev/null | tr -d '\r')" ]; then
+    echo "finish-lock: --checkout $1 is not a checkout of $AR_LOCK_PRIMARY" >&2
+    exit 2
+  fi
+  checkout=$(dr_native_path "$top")
+}
+
+wait_arg() { # wait_arg S — sets wait
+  [[ ${1:-} =~ ^[0-9]+$ ]] || { echo "finish-lock: --wait takes a number of seconds" >&2; exit 2; }
+  wait=$1
+}
+
+# take_loop MODE WAIT PLAN BASE — _fl_take_once until it is not refused or
+# WAIT seconds have passed, sleeping outside the run directory's lock. Sets
+# FL_OUT to its output; returns its status.
+take_loop() {
+  local mode=$1 wait=$2 plan=$3 base=$4 checkout=${5:-} deadline left rc
+  deadline=$((SECONDS + wait))
+  while :; do
+    FL_OUT=$(ar_dir_locked _fl_take_once "$mode" "$plan" "$base" "$checkout")
+    rc=$?
+    [ "$rc" -eq 4 ] || break
+    left=$((deadline - SECONDS))
+    [ "$left" -gt 0 ] || break
+    sleep $((left < 2 ? left : 2))
+  done
+  return "$rc"
+}
+
+case $cmd in
+  take)
+    wait=0 plan="" base="" checkout=""
+    while [ $# -gt 0 ]; do
+      case $1 in
+        --wait) [ $# -ge 2 ] || usage; wait_arg "$2"; shift 2 ;;
+        --plan) [ $# -ge 2 ] || usage; plan=$2; shift 2 ;;
+        --base) [ $# -ge 2 ] || usage; base=$2; shift 2 ;;
+        --checkout) [ $# -ge 2 ] || usage; checkout_arg "$2"; shift 2 ;;
+        *) usage ;;
+      esac
+    done
+    take_loop take "$wait" "$plan" "$base" "$checkout"
+    rc=$?
+    case $rc in
+      4 | 5) printf '%s\n' "${FL_OUT#*$'\n'}" >&2 ;;
+    esac
+    [ "$rc" -eq 4 ] || [ "$rc" -eq 5 ] || [ "$rc" -eq 0 ] || rc=1
+    exit "$rc"
+    ;;
+  release)
+    [ $# -eq 0 ] || usage
+    ar_dir_locked _fl_release >/dev/null || exit 1
+    exit 0
+    ;;
+  fail)
+    head=""
+    if [ $# -gt 0 ]; then
+      [ $# -eq 2 ] && [ "$1" = --head ] && [ -n "$2" ] || usage
+      head=$2
+    fi
+    ar_dir_locked _fl_fail "$head" >/dev/null
+    ;;
+  clear)
+    [ $# -eq 0 ] || usage
+    ar_dir_locked _fl_clear
+    ;;
+  status)
+    [ $# -eq 0 ] || usage
+    fl_status
+    ;;
+  settle)
+    [ $# -eq 0 ] || { [ $# -eq 1 ] && [ "$1" = --dry-run ]; } || usage
+    # A free lock needs no look under the lock, which would create the run directory.
+    file=$(fl_file) && [ ! -f "$file" ] && exit 0
+    out=$(ar_dir_locked fl_settle_report "$@")
+    rc=$?
+    # Exit 1 promises a left line: say so when the run directory's lock failed,
+    # or a failure printed none.
+    if [ "$rc" -ne 0 ]; then
+      if [ -z "$out" ]; then out="left: finish lock could not run: the run directory's lock could not be taken"
+      elif ! grep -q '^left: ' <<<"$out"; then out="$out
+left: finish lock could not run: settle exited $rc"; fi
+      rc=1
+    fi
+    [ -z "$out" ] || printf '%s\n' "$out"
+    exit "$rc"
+    ;;
+  with)
+    wait=0
+    if [ "${1:-}" = --wait ]; then
+      [ $# -ge 2 ] || usage
+      wait_arg "$2"
+      shift 2
+    fi
+    [ "${1:-}" = -- ] && [ $# -ge 2 ] || usage
+    shift
+    if ! ar_in_primary; then "$@"; exit; fi
+    take_loop with "$wait" "" ""
+    rc=$?
+    case $rc in
+      3) "$@"; exit ;;
+      4) echo "finish-lock: held by ${FL_OUT%%$'\n'*}; COMMAND was not run" >&2; exit 4 ;;
+      0) ;;
+      *) exit 1 ;;
+    esac
+    # COMMAND runs as a background child that the shell waits for: bash runs a
+    # trap only after a foreground child exits, so a TERM would wait for it.
+    # Without job control a background command reads /dev/null unless its
+    # stdin is redirected, so the caller's stdin is passed on explicitly.
+    child=""
+    # A COMMAND that forks (bash -c 'git add … && git commit …') leaves its
+    # children running once it is gone: they are signalled with it, and the
+    # lock is given back once they have exited (5 s at most).
+    give_back() {
+      local kids k i alive
+      if [ -n "$child" ]; then
+        kids=$(pgrep -P "$child" 2>/dev/null | tr '\n' ' ')
+        # shellcheck disable=SC2086
+        kill -TERM $kids "$child" 2>/dev/null
+        wait "$child" 2>/dev/null
+        child=""
+        for i in $(seq 50); do
+          alive=""
+          for k in $kids; do kill -0 "$k" 2>/dev/null && alive=1; done
+          [ -n "$alive" ] || break
+          sleep 0.1
+        done
+      fi
+      ar_dir_locked _fl_release_with || true
+    }
+    trap give_back EXIT
+    trap 'give_back; trap - EXIT; exit 130' INT
+    trap 'give_back; trap - EXIT; exit 143' TERM
+    "$@" <&0 &
+    child=$!
+    wait "$child"
+    rc=$?
+    child=""
+    exit "$rc"
+    ;;
+  *) usage ;;
+esac

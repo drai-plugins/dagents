@@ -1,0 +1,115 @@
+#!/usr/bin/env bash
+# Print the seat a review is dispatched to, never below the session's model.
+#
+# A reviewer weaker than the session that wrote the work finds little the
+# session did not, so a seat below the session's model is skipped where the
+# review is one a session can go without, and raised to the session's own
+# judge where the review must run. The rule lives here rather than in prose
+# for the reason review-route gives: a rule a seat must follow is only
+# reachable when a test can reach it.
+#
+# Usage: seat-floor --kind KIND [--plan PLAN_FILE] SEAT
+# SEAT is dagents:<agent name>. KIND, skipped when below: plan-round, critic,
+# rereview; raised when below: task-review, requested, ruling, ui-proof,
+# milestone, distillation, test-simplifier, approach, read-only.
+# A model's family is the first of haiku, sonnet, opus, fable its id holds,
+# ranked in that order. The session's model is its transcript's (dagents
+# keeps no session state file); a seat's is the model: line of
+# agents/<agent name>.md.
+# Output: seat=<SEAT>
+#           the seat is at or above the session, either model is unknown, or
+#           the host is Codex (SEAT_FLOOR_HOST=codex, or PLAN_FILE's header
+#           holds Host: codex)
+#         seat=dagents:judge-<sonnet-high|opus|fable> raised-from=<SEAT> model=<family>
+#         skip reason=below-session model=<family>
+#         Review skipped: <KIND> — <SEAT> is below the session's model (<family>)
+#           the last two together, for a skipped kind
+# Exit: 0 answered; 2 usage error, an unknown kind or a missing plan file.
+set -uo pipefail
+
+HERE="$(cd "$(dirname "$0")" && pwd)"
+. "$HERE/lib/dagents-dir.sh"
+. "$HERE/lib/context.sh"
+. "$HERE/lib/plan.sh"
+
+die() { printf 'seat-floor: %s\n' "$1" >&2; exit 2; }
+usage() { die "usage: seat-floor --kind KIND [--plan PLAN_FILE] SEAT"; }
+
+# family_of ID — the first of the four families the lowercased id holds.
+family_of() {
+  local id f
+  id=$(printf '%s' "$1" | tr '[:upper:]' '[:lower:]')
+  for f in haiku sonnet opus fable; do
+    case $id in *"$f"*) printf '%s' "$f"; return 0 ;; esac
+  done
+}
+
+rank_of() {
+  case $1 in
+    haiku) printf 1 ;;
+    sonnet) printf 2 ;;
+    opus) printf 3 ;;
+    fable) printf 4 ;;
+  esac
+}
+
+# session_model — the running session's model id, or nothing.
+session_model() {
+  local model=""
+  if ctx_find_transcript 2>/dev/null && [ -n "$CTX_TRANSCRIPT" ]; then
+    model=$(ctx_model "$CTX_TRANSCRIPT" 2>/dev/null) || model=""
+  fi
+  printf '%s' "$model"
+}
+
+# seat_model SEAT — the model: line of the seat's agent file, or nothing for a
+# seat of another plugin, a built-in seat or a name with no file.
+seat_model() {
+  local name
+  case $1 in dagents:*) name=${1#dagents:} ;; *) return 0 ;; esac
+  case $name in ''|*/*|*\\*) return 0 ;; esac
+  [ -f "$HERE/../agents/$name.md" ] || return 0
+  tr -d '\r' < "$HERE/../agents/$name.md" | awk '/^model:/ { sub(/^model:[ \t]*/, ""); sub(/[ \t]+$/, ""); print; exit }'
+}
+
+kind="" plan="" seat=""
+while [ $# -gt 0 ]; do
+  case $1 in
+    --kind) [ $# -ge 2 ] || usage; kind=$2; shift 2 ;;
+    --plan) [ $# -ge 2 ] || usage; plan=$2; shift 2 ;;
+    -*) usage ;;
+    *) [ -z "$seat" ] || usage; seat=$1; shift ;;
+  esac
+done
+[ -n "$seat" ] || usage
+case $kind in
+  plan-round|critic|rereview) treatment=skip ;;
+  task-review|requested|ruling|ui-proof|milestone|distillation|test-simplifier|approach|read-only) treatment=raise ;;
+  *) usage ;;
+esac
+if [ -n "$plan" ]; then
+  [ -f "$plan" ] || plan=$(plan_locate "$plan")
+  [ -f "$plan" ] || die "no such plan file: $plan"
+fi
+
+unchanged() { printf 'seat=%s\n' "$seat"; exit 0; }
+
+[ "${SEAT_FLOOR_HOST:-}" != codex ] || unchanged
+seat_rank=$(rank_of "$(family_of "$(seat_model "$seat")")")
+[ -n "$seat_rank" ] || unchanged
+family=$(family_of "$(session_model)")
+session_rank=$(rank_of "$family")
+[ -n "$session_rank" ] || unchanged
+[ "$seat_rank" -lt "$session_rank" ] || unchanged
+if [ -n "$plan" ] && plan_is_codex "$(plan_header "$plan")"; then unchanged; fi
+
+if [ "$treatment" = skip ]; then
+  printf 'skip reason=below-session model=%s\n' "$family"
+  printf "Review skipped: %s — %s is below the session's model (%s)\n" "$kind" "$seat" "$family"
+  exit 0
+fi
+case $family in
+  sonnet) judge=judge-sonnet-high ;;
+  *) judge=judge-$family ;;
+esac
+printf 'seat=dagents:%s raised-from=%s model=%s\n' "$judge" "$seat" "$family"

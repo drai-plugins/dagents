@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+# dagents's settings: dagents-config get KEY | get --json | set KEY VALUE | unset KEY | claude-restore JSON | drop-snapshot SESSION | workflow | repair [--auto] [--dry-run] [--report FILE]
+# The schema is config/schema.mjs; values live in ~/.dagents/config.json.
+set -uo pipefail
+HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+# Every session start runs repair --auto: with no settings file there is
+# nothing to repair, so it starts no node.
+[ "${1:-}" = repair ] && [ "${2:-}" = --auto ] && [ ! -e "${HOME:-}/.dagents/config.json" ] && exit 0
+command -v node > /dev/null 2>&1 || { echo "dagents-config: node is required but not on PATH" >&2; exit 2; }
+. "$HERE/lib/native-path.sh"
+# With path conversion off (MSYS_NO_PATHCONV=1, as the budget tests export), Git
+# Bash would hand node a POSIX module path that Windows cannot resolve.
+exec node "$(dr_native_path "$HERE/lib/dagents-config.mjs")" "$@"

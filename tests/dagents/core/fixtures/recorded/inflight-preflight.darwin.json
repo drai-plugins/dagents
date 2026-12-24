@@ -1,0 +1,127 @@
+{
+  "inflight_idle: inflight_idle 'agent' 'a5' '-' ''": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "idle -"
+  },
+  "inflight_idle: inflight_idle 'agent' 'a5' '-' '<TMP>/s-flight'": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "idle 2m"
+  },
+  "inflight_idle: inflight_idle 'agent' 'a5' '-' '<TMP>/s-flight.jsonl'": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "idle 2m"
+  },
+  "inflight_idle: inflight_idle 'agent' 'a5' '<TMP>/none' '<TMP>/s-flight.jsonl'": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "idle 2m"
+  },
+  "inflight_idle: inflight_idle 'agent' 'a9' '-' '<TMP>/s-flight.jsonl'": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "idle -"
+  },
+  "inflight_idle: inflight_idle 'shell' 'b9' '' '<TMP>/s-flight.jsonl'": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "idle -"
+  },
+  "inflight_idle: inflight_idle 'shell' 'b9' '<TMP>/out/b9.output' '<TMP>/s-flight.jsonl'": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "idle 10m"
+  },
+  "inflight_idle: inflight_idle 'shell' 'f' '<TMP>/out/future.output' '<TMP>/s-flight.jsonl'": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "idle 0m"
+  },
+  "inflight_mtime: inflight_mtime ''": {
+    "status": 1,
+    "stderr": "",
+    "stdout": ""
+  },
+  "inflight_mtime: inflight_mtime '<TMP>/none'": {
+    "status": 1,
+    "stderr": "",
+    "stdout": ""
+  },
+  "inflight_mtime: inflight_mtime '<TMP>/out'": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "1796000000"
+  },
+  "inflight_mtime: inflight_mtime '<TMP>/out/b9.output'": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "1795999400"
+  },
+  "inflight_mtime: inflight_mtime '<TMP>/out/dangling.output'": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "1796000000"
+  },
+  "inflight_mtime: inflight_mtime '<TMP>/out/link.output'": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "1795999400"
+  },
+  "inflight_scan: inflight_scan '' ''": {
+    "status": 0,
+    "stderr": "",
+    "stdout": ""
+  },
+  "inflight_scan: inflight_scan '<TMP>/none.jsonl' ''": {
+    "status": 1,
+    "stderr": "",
+    "stdout": ""
+  },
+  "inflight_scan: inflight_scan '<TMP>/out' ''": {
+    "status": 1,
+    "stderr": "",
+    "stdout": ""
+  },
+  "inflight_scan: inflight_scan '<TMP>/s-flight.jsonl' ''": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "shell\tb9\t22:04\tidle 10m\tRun\nagent\ta5\t-\tidle 2m\tAgent\nshell\tb8\t21:00\tidle -\tOld\n"
+  },
+  "inflight_scan: inflight_scan '<TMP>/s-flight.jsonl' '2026-01-05T03:00:00Z'": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "shell\tb9\t22:04\tidle 10m\tRun\nagent\ta5\t-\tidle 2m\tAgent\n"
+  },
+  "inflight_since: printf '%s\\n' \"$(inflight_since '')\"": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "\n"
+  },
+  "inflight_since: printf '%s\\n' \"$(inflight_since 'a/b é')\"": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "\n"
+  },
+  "inflight_since: printf '%s\\n' \"$(inflight_since 'a/b é')\" #2": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "\n"
+  },
+  "inflight_since: printf '%s\\n' \"$(inflight_since 'none')\"": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "\n"
+  },
+  "inflight_since: printf '%s\\n' \"$(inflight_since 's-flight')\"": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "2026-01-05T03:00:00Z\n"
+  },
+  "inflight_text: inflight_text <<<'shell\tb9\t-\tidle -\tRun\tservice\nagent\ta\t-\tidle 0m\tX\twork\nshell\tb\t-\tidle -\tW\ttimer\na\tb\n\na\t\t\t\t\t\tservice\na\tb\tc\td\te\tf\tg'": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "shell b9 - idle - Run service\nagent a - idle 0m X work\nshell b - idle - W timer\na b\n\na      service\na b c d e f g\n"
+  }
+}

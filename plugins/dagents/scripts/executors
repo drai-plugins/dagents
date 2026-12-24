@@ -1,0 +1,147 @@
+#!/usr/bin/env bash
+# Read the executor registry. Every other script reaches an executor's
+# description through this one, so there is a single parser and a single
+# definition of what makes an entry valid.
+#
+# An invalid entry is skipped rather than fatal. One malformed file must not
+# empty the roster: a reader that sees no executors concludes no lane is
+# available, which is the silent downgrade the roster was written to avoid.
+#
+# Usage: executors list
+#        executors ranked
+#        executors fields <dotted.key> ...
+#        executors get  <id> <dotted.key>
+#        executors path <id> <dotted.key>
+# Exit: 0 answered; 1 unknown id or key; 2 usage error or missing jq.
+set -uo pipefail
+
+HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+ROOT="$(cd "$HERE/.." && pwd)"
+# Entries go to jq on stdin: under MSYS_NO_PATHCONV, jq.exe cannot open the
+# /d/... form pwd gives on Git Bash.
+DIR="${DAGENTS_EXECUTORS_DIR:-$ROOT/reference/executors}"
+
+die() { printf 'executors: %s\n' "$1" >&2; exit 2; }
+
+command -v jq >/dev/null 2>&1 || die "jq is required but not on PATH"
+[ $# -ge 1 ] || die "usage: executors list | ranked | fields <key> ... | get <id> <key> | path <id> <key>"
+
+# An entry is valid when it parses, carries every required field, its id
+# matches the pattern, and its id matches its filename stem. The stem check is
+# what lets `get` find an entry by id without scanning every file.
+#
+# valid_entry <file> <stem> [<key> ...] — sets ENTRY_PRIORITY to the priority,
+# `absent` or `invalid`, and ENTRY_FIELDS to one `<key><TAB><value>` line for
+# each key the entry has, an array giving one line per element. All of it comes
+# from one start of jq.
+valid_entry() {
+  local file="$1" stem="$2" out rc id
+  shift 2
+  # Captured, then tested: under `set -o pipefail` a `|| return 1` on this
+  # assignment would fire on jq's own failure, before the diagnostic below ever
+  # runs, and a malformed entry would be skipped in silence.
+  out=$(jq -r --arg keys "$*" '
+    if (.id | type) != "string" then empty
+    elif (.locator | type) != "string" then empty
+    elif (.probe.command | type) != "string" then empty
+    elif (.probe.op | type) != "string" then empty
+    elif (.wrapper | type) != "string" then empty
+    elif (.session_dir | type) != "string" then empty
+    elif (.surfaces | type) != "array" then empty
+    elif (.blocks.gate | type) != "string" then empty
+    else .id,
+      (if has("priority") | not then "absent"
+       elif (.priority | type) == "number" and .priority >= 0
+         and .priority == (.priority | floor) then .priority | floor
+       else "invalid" end),
+      (. as $entry | $keys | split(" ") | .[] | . as $key
+        | $entry | try getpath($key | split(".")) catch null | values
+        | if type == "array" then .[] else . end | "\($key)\t\(.)") end' < "$file" 2>/dev/null)
+  rc=$?
+  out=${out//$'\r'/}
+  id=${out%%$'\n'*}
+  { [ "$rc" -eq 0 ] && [ -n "$id" ]; } || { printf 'executors: %s: missing or malformed required fields\n' "$stem" >&2; return 1; }
+  [[ "$id" =~ ^[a-z][a-z0-9-]*$ ]] || { printf 'executors: %s: id is not [a-z][a-z0-9-]*\n' "$id" >&2; return 1; }
+  [ "$id" = "$stem" ] || { printf 'executors: %s.json: id is %s\n' "$stem" "$id" >&2; return 1; }
+  out=${out#*$'\n'}$'\n'
+  ENTRY_PRIORITY=${out%%$'\n'*}
+  ENTRY_FIELDS=${out#*$'\n'}
+}
+
+each_entry() { # each_entry <function> [<key> ...]: calls <function> <id> for every valid entry
+  local file stem call=$1
+  shift
+  [ -d "$DIR" ] || return 0
+  for file in "$DIR"/*.json; do
+    [ -e "$file" ] || continue
+    # Parameter expansion, not basename: tests/detect.test.sh seals PATH, and a
+    # shell builtin cannot go missing from it.
+    stem=${file##*/}; stem=${stem%.json}
+    valid_entry "$file" "$stem" ${1+"$@"} || continue
+    "$call" "$stem"
+  done
+}
+
+print_id() { printf '%s\n' "$1"; }
+
+# Each line gets a sort key: 0 and the priority when the entry has a valid one,
+# 1 when it has none, so every prioritised entry ranks first.
+print_ranked() {
+  local key line
+  case "$ENTRY_PRIORITY" in
+    absent) key='1 0' ;;
+    invalid|'') key='1 0'; printf 'executors: %s: priority is not a non-negative integer\n' "$1" >&2 ;;
+    *) key="0 $ENTRY_PRIORITY" ;;
+  esac
+  while IFS= read -r line; do
+    [ -z "$line" ] || printf '%s %s\t%s\n' "$key" "$1" "$line"
+  done <<< "$ENTRY_FIELDS"
+}
+
+# ranked_fields <key> ... — `<id><TAB><key><TAB><value>` lines in ranked order.
+# The sort is stable, so an entry's keys stay in the order asked for; its keys
+# are stripped by the shell rather than cut: tests/detect.test.sh seals PATH.
+ranked_fields() {
+  local line
+  each_entry print_ranked "$@" | LC_ALL=C sort -s -k1,1n -k2,2g -k3,3 \
+    | while IFS= read -r line; do line=${line#* }; printf '%s\n' "${line#* }"; done
+}
+
+entry_file() { # entry_file <id>; prints the path when the id is valid
+  local file="$DIR/$1.json"
+  [ -f "$file" ] || return 1
+  valid_entry "$file" "$1" || return 1
+  printf '%s' "$file"
+}
+
+case "$1" in
+  list)
+    [ $# -eq 1 ] || die "usage: executors list"
+    each_entry print_id | sort
+    ;;
+  ranked)
+    [ $# -eq 1 ] || die "usage: executors ranked"
+    ranked_fields id | while IFS=$'\t' read -r id _; do printf '%s\n' "$id"; done
+    ;;
+  fields)
+    [ $# -ge 2 ] || die "usage: executors fields <key> ..."
+    shift
+    ranked_fields "$@"
+    ;;
+  get|path)
+    [ $# -eq 3 ] || die "usage: executors $1 <id> <key>"
+    file=$(entry_file "$2") || exit 1
+    # getpath with a split key, so a dotted key reaches a nested field and a
+    # plain key still works. `values` drops null, which is how an absent key
+    # becomes exit 1 rather than the string "null".
+    value=$(jq -r --arg k "$3" 'getpath($k | split(".")) | values
+      | if type == "array" then .[] else . end' < "$file" 2>/dev/null | tr -d '\r')
+    [ -n "$value" ] || exit 1
+    if [ "$1" = path ]; then
+      case "$value" in /*|[A-Za-z]:*) printf '%s\n' "$value" ;; *) printf '%s/%s\n' "$ROOT" "$value" ;; esac
+    else
+      printf '%s\n' "$value"
+    fi
+    ;;
+  *) die "unknown subcommand: $1" ;;
+esac

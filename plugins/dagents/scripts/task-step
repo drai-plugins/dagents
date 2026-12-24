@@ -1,0 +1,1956 @@
+#!/usr/bin/env bash
+# One command per mechanical phase of the delegated task loop
+# (reference/delegated-task.md): each wraps today's scripts, writes the filled
+# prompt to a file in the plan workspace and prints a digest: start, review,
+# hold and rereview print at most 15 lines; verdict prints at most 20 lines
+# besides one line per Critical or Important finding. State for a task, or a batch named after its first task, lives in
+# <workspace>/task-<N>-step.json; a group review's in
+# <workspace>/group-<list>-step.json.
+#
+# Usage: task-step start  PLAN_FILE N [M ...] [--wave K] [--reset] [--suite COMMAND] [--on-default-branch]
+#        task-step start  PLAN_FILE N --inline [--reset] [--suite COMMAND] [--on-default-branch]
+#        task-step review PLAN_FILE N [M ...] [--base SHA] [--head REF] [--cwd DIR] [--suite COMMAND] [--suite-base SHA]
+#        task-step hold   PLAN_FILE N [--head REF] [--cwd DIR]
+#        task-step review --group PLAN_FILE N M ... [--cwd DIR] [--suite COMMAND] [--suite-base SHA]
+#        task-step rereview PLAN_FILE N [M ...] [--base SHA] [--head REF] [--covered]
+#        task-step verdict PLAN_FILE N [M ...] [--group] [--rereview R] [--cwd DIR]
+# A start that finds the task's state file keeps it (and writes no second
+# assigned line) unless --reset is given. --inline starts the session's own
+# review loop for a task it implements: step state and the ledger's identity
+# line, but no dispatch file and no task line, since the session writes its own
+# `implementer inline` assigned line. An executor task never takes it.
+# Without --suite, a start whose step file names no suite yet records the
+# task checks selected for its tasks' files (lib/plan.sh plan_selected_suite)
+# as the step's suite; with none selected it records none.
+# On the repository's default branch a start is refused, naming the command
+# that makes the plan's branch; that command also writes down the branch it
+# came from. --on-default-branch goes on there and records in the ledger that
+# the owner said so, so later starts of the plan need no flag.
+# Exit: 0 ok; 2 usage, or any subcommand on a Host: codex plan; 3 no such task;
+# 4 an amendment does not apply, start was given a plan a feature workspace's
+# programme owns outside that workspace and its lanes, or is on the default
+# branch, hold was refused
+# because review-route reviews the task alone, or review --group was given a task with no awaiting group
+# review line or one already in a group's review rounds; 5 (verdict) the seat
+# wrote no report, or one outside the grammar; 6 a required earlier step has
+# not run, a task has no commit since its base to review, or (verdict) a
+# tracked file changed during the review; 7 the fix
+# loop is at its two-round cap (rereview), or (verdict) the step file names a
+# suite command with no record at the review head; 8 (verdict) a base run
+# found the heavy-run slot busy: it prints "suite: busy" and writes no fix
+# file, base cache or timeout marker, so the same call is run again.
+set -uo pipefail
+
+HERE="$(cd "$(dirname "$0")" && pwd)"
+. "$HERE/lib/plan.sh"
+. "$HERE/lib/timeout.sh"
+. "$HERE/lib/lock.sh"
+. "$HERE/lib/gates.sh"
+
+die() { printf 'task-step: %s\n' "$1" >&2; exit "${2:-2}"; }
+# plan_budget_line SCRIPTS CALLER PLAN_SRC LEDGER — the session budget line,
+# naming the plan's tail or final phase as the brief does.
+plan_budget_line() {
+  local mode=()
+  read -r -a mode <<<"$(. "$1/lib/context.sh" && ctx_plan_mode "$3" "$4" 2>/dev/null)" || mode=()
+  DAGENTS_BUDGET_CALLER=$2 bash "$1/context-size" ${mode[@]+"${mode[@]}"} 2>/dev/null
+}
+usage() { die "usage: task-step start PLAN_FILE N [M ...] [--wave K] [--reset] [--suite COMMAND] [--on-default-branch] | start PLAN_FILE N --inline [--reset] [--suite COMMAND] [--on-default-branch] | review PLAN_FILE N [M ...] [--base SHA] [--head REF] [--cwd DIR] [--suite COMMAND] [--suite-base SHA] | hold PLAN_FILE N [--head REF] [--cwd DIR] | review --group PLAN_FILE N M ... [--cwd DIR] [--suite COMMAND] [--suite-base SHA] | rereview PLAN_FILE N [M ...] [--base SHA] [--head REF] [--covered] | verdict PLAN_FILE N [M ...] [--group] [--rereview R] [--cwd DIR]"; }
+
+# dirty_list DIR [-w]: a JSON array of {path, hash, mode}, sorted by path, one
+# entry for each tracked path that differs from HEAD: hash is the work tree's
+# content hash, or "deleted", and mode the work-tree mode git sees
+# (core.fileMode honoured). Paths come NUL-separated from the raw diff, so a
+# name git would quote, or one holding a tab or a newline, is kept whole.
+# Fails, printing nothing, when git cannot list or hash them: an empty array
+# must mean a clean tree. -w also writes each content to the object store, so
+# a later restore can read it back.
+dirty_list() {
+  local root write=${2:-} meta p h dmode raw out
+  root=$(git -C "$1" rev-parse --show-toplevel 2>/dev/null | tr -d '\r')
+  [ -n "$root" ] || return 1
+  raw=$(mktemp) && out=$(mktemp) || return 1
+  if ! git -C "$1" -c core.quotepath=off diff --raw -z --no-renames HEAD > "$raw"; then
+    rm -f "$raw" "$out"; return 1
+  fi
+  while IFS= read -r -d '' meta && IFS= read -r -d '' p; do
+    dmode=${meta#:* }; dmode=${dmode%% *}
+    if [ "$dmode" != 000000 ] && [ -f "$root/$p" ]; then
+      h=$(git -C "$root" hash-object ${write:+"$write"} -- "$p" | tr -d '\r')
+      [ -n "$h" ] || { rm -f "$raw" "$out"; return 1; }
+    else
+      h=deleted
+    fi
+    printf '%s\0%s\0%s\0' "$p" "$h" "$dmode" >> "$out"
+  done < "$raw"
+  jq -R -s -c '[split("\u0000") | . as $f | range(0; (length / 3 | floor)) | {path: $f[3 * .], hash: $f[3 * . + 1], mode: $f[3 * . + 2]}] | sort_by(.path)' < "$out"
+  local st=$?
+  rm -f "$raw" "$out"
+  return "$st"
+}
+
+# tracked_snapshot DIR: what a later verdict compares, as one JSON object
+# {cwd, head, dirty: [{path, hash, mode}]}. Fails, printing nothing, when DIR is not
+# inside a git work tree or its tracked files cannot be listed.
+tracked_snapshot() {
+  local head dirty
+  [ "$(git -C "$1" rev-parse --is-inside-work-tree 2>/dev/null | tr -d '\r')" = true ] || return 1
+  head=$(git -C "$1" rev-parse HEAD 2>/dev/null | tr -d '\r')
+  [ -n "$head" ] || return 1
+  dirty=$(dirty_list "$1" -w) || return 1
+  jq -n -c --arg cwd "$1" --arg head "$head" --argjson dirty "$dirty" \
+    '{cwd: $cwd, head: $head, dirty: $dirty}'
+}
+
+# suite_key COMMAND: the key suite-run records for `suite-run -- bash -c COMMAND`
+# run from the top level: column 3 of suites.tsv.
+suite_key() {
+  local k
+  k=$(printf '%q ' bash -c "$1")
+  printf '%s\n' "${k% }"
+}
+
+# suite_row STEP_FILE SHA [DIR]: the last suites.tsv row whose HEAD is SHA and
+# whose command is the step file's `suite`, from the state directory of DIR
+# (default: the current directory). Prints nothing without a row or a suite.
+suite_row() {
+  local cmd sdir key
+  cmd=$(jq -r '.suite // empty' "$1" 2>/dev/null | tr -d '\r')
+  [ -n "$cmd" ] || return 0
+  sdir=$(cd "${3:-.}" && bash "$HERE/dagents-path" state | tr -d '\r') || return 0
+  [ -f "$sdir/suites.tsv" ] || return 0
+  key=$(suite_key "$cmd")
+  tr -d '\r' < "$sdir/suites.tsv" | RH=$2 K=$key awk -F'\t' '
+    $1 == ENVIRON["RH"] && $3 == ENVIRON["K"] { row = $0 }
+    END { if (row != "") print row }'
+}
+
+# suite_failing_lines LOG: the failing lines of a suite log, numbers dropped
+# from TAP "not ok" lines so the same test reads the same at two commits.
+suite_failing_lines() {
+  [ -f "$1" ] || return 0
+  LC_ALL=C tr -d '\r' < "$1" | LC_ALL=C grep -E '^[[:space:]]*(not ok|\(fail\)|FAIL)' | LC_ALL=C sed -E 's/^([[:space:]]*not ok) [0-9]+/\1/'
+}
+
+# suite_fail_set LOG CODE: the failing lines of a failed run's log, one per
+# line, or "command exit CODE (unnamed <epoch>-<pid>)" when the log holds none.
+# A failure no test line names cannot be shown to be the same failure at the
+# base and the head, so the marker makes the two lines differ: an unnamed head
+# failure is never excused by an unnamed base failure. Each call runs in its
+# own $(…) subshell, whose process id differs; it is read as the parent of a
+# child sh, since bash 3.2 has no variable for it.
+suite_fail_set() {
+  local lines
+  lines=$(suite_failing_lines "$1" || true)
+  if [ -n "$lines" ]; then printf '%s\n' "$lines"
+  else printf 'command exit %s (unnamed %s-%s)\n' "$2" "$(date +%s)" "$(sh -c 'echo "$PPID"')"; fi
+}
+
+# header_command TEXT: the command a header value names, as task-brief's
+# check_command reads it: its first `…` code span, so a trailing note is never
+# run; "none" for a value that begins with none; the trimmed value when it has
+# no span.
+header_command() {
+  local v
+  v=$(printf '%s' "$1" | sed -E 's/^[[:blank:]]+//; s/[[:blank:]]+$//')
+  if [[ $v == none* ]]; then printf 'none'
+  elif [[ $v =~ \`([^\`]+)\` ]]; then printf '%s' "${BASH_REMATCH[1]}"
+  else printf '%s' "$v"
+  fi
+}
+
+# suite_unfinished CODE: succeeds for an exit that says the run was cut short
+# (124 timed out or was killed) or could not start or was signalled (126 and
+# up), whatever its partial log shows.
+suite_unfinished() {
+  [ "$1" = 124 ] || { [[ $1 =~ ^[0-9]+$ ]] && [ "$1" -ge 126 ]; }
+}
+
+# suite_base_sha STEP_FILE: the commit a step file's suite is compared with.
+# A suiteBase recorded by review wins. Otherwise a member of a sequential
+# group (its step file names the group and has no head ref) starts at the
+# previous member's head, so the group is compared with its first member's
+# base; anything else uses its own.
+suite_base_sha() {
+  local group first fstep base
+  base=$(jq -r '.suiteBase // empty' "$1" | tr -d '\r')
+  if [ -n "$base" ]; then printf '%s\n' "$base"; return 0; fi
+  base=$(jq -r '.base // empty' "$1" | tr -d '\r')
+  group=$(jq -r '.group // empty' "$1" | tr -d '\r')
+  if [ -n "$group" ] && [ -z "$(jq -r '.head // empty' "$1" | tr -d '\r')" ]; then
+    first=${group%%,*}
+    fstep=$(dirname "$1")/task-$first-step.json
+    if [ -f "$fstep" ]; then
+      first=$(jq -r '.base // empty' "$fstep" | tr -d '\r')
+      [ -z "$first" ] || base=$first
+    fi
+  fi
+  printf '%s\n' "$base"
+}
+
+# require_step_file FILE: exits 6 unless FILE is valid JSON. Call it from the
+# shell that reads the step file: an exit inside $(…) leaves only that subshell.
+require_step_file() {
+  jq -e . "$1" >/dev/null 2>&1 || die "cannot read $1" 6
+}
+
+# run_at_base BASE_SHA COMMAND OUT_LOG [SECONDS]: runs COMMAND once at
+# BASE_SHA in a temporary detached worktree, after the plan header's
+# **Worktree setup:** command when it names one, through suite-run --timeout
+# SECONDS (default 600). The setup is bounded by the same SECONDS and its
+# output is kept in OUT_LOG.setup.log, which is removed when no setup runs.
+# Copies the run's log to OUT_LOG and prints the command's exit code; a setup
+# that times out prints 124 and returns 0, with the setup log as OUT_LOG. A
+# run that suite-run answers with the line "suite: busy" prints busy and
+# returns 0, with no OUT_LOG: the line decides, never exit 75, which COMMAND
+# may return itself. The setup takes no heavy-run slot.
+# Prints nothing, and returns 1, when the worktree cannot be made, the setup
+# fails or the run's log is missing. The header is read from $src, the amended
+# plan, when the caller has one.
+base_cleanup() { # base_cleanup DIR: also prunes a base worktree made in DIR
+  local pruned=0
+  [ ! -e "$1/base-worktree" ] || pruned=1
+  rm -rf "$1"
+  [ "$pruned" -eq 0 ] || git worktree prune >/dev/null 2>&1
+}
+
+run_at_base() {
+  local sha=$1 cmd=$2 out=$3 secs=${4:-600} wt line setup="" run log code scode=0 rc=1
+  if [ -n "${src:-}" ] && [ -f "$src" ]; then
+    line=$(plan_header_line "$src" 'Worktree setup')
+    setup=$(header_command "${line#\*\*Worktree setup:\*\*}")
+    [ "$setup" != none ] || setup=""
+  fi
+  if [[ $setup =~ worktree[[:space:]]+add ]]; then
+    printf 'task-step: the **Worktree setup:** line runs git worktree add, so it is not run: %s\n' "$line" >&2
+    return 1
+  fi
+  # Under BASE_TMP, so a run killed mid-suite (a foreground call past its cap)
+  # still loses the checkout to the EXIT trap, which then prunes its entry.
+  wt=$(mktemp -d "$BASE_TMP/base.XXXXXX") || return 1
+  : > "$BASE_TMP/base-worktree"
+  if command -v cygpath >/dev/null 2>&1; then wt=$(cygpath -m "$wt"); fi
+  if ! git worktree add --detach "$wt" "$sha" >/dev/null 2>&1; then
+    rm -rf "$wt"
+    echo "task-step: cannot create a worktree at ${sha:0:7}" >&2
+    return 1
+  fi
+  if [ -n "$setup" ]; then
+    (cd "$wt" && dagents_timeout && "$DAGENTS_TIMEOUT" -k "${SUITE_RUN_KILL_AFTER:-10}" "$secs" bash -c "$setup" < /dev/null) > "$out.setup.log" 2>&1
+    scode=$?
+    [ "$scode" -ne 137 ] || scode=124
+  else
+    rm -f "$out.setup.log"
+  fi
+  if [ "$scode" -eq 124 ]; then
+    if cp "$out.setup.log" "$out"; then
+      printf '124\n'
+      rc=0
+    fi
+  elif [ "$scode" -ne 0 ]; then
+    echo "task-step: the worktree setup failed at ${sha:0:7} (log $out.setup.log)" >&2
+  else
+    run=$(cd "$wt" && bash "$HERE/suite-run" --timeout "$secs" -- bash -c "$cmd")
+    code=$?
+    log=$(printf '%s\n' "$run" | LC_ALL=C tr -d '\r' | LC_ALL=C sed -n 's/^log: //p' | tail -n 1)
+    if [ "$(printf '%s\n' "$run" | LC_ALL=C tr -d '\r' | LC_ALL=C grep -cxF 'suite: busy')" -gt 0 ]; then
+      printf 'busy\n'
+      rc=0
+    elif [ -n "$log" ] && [ -f "$log" ] && cp "$log" "$out"; then
+      printf '%s\n' "$code"
+      rc=0
+    fi
+  fi
+  git worktree remove --force "$wt" >/dev/null 2>&1 || rm -rf "$wt"
+  git worktree prune >/dev/null 2>&1
+  return $rc
+}
+
+# suite_base_lines STEP_FILE N [DIR]: the base commit's failing lines for the
+# step file's suite command, one per line, nothing for a passing base. The
+# base is suite_base_sha's. It reuses a suites.tsv row at the base in the
+# checkout's state (then DIR's), then <workspace>/task-N-base-failures.txt, and
+# only then runs the suite at the base, for TASK_STEP_BASE_TIMEOUT seconds
+# (default 3600). A base run that cannot start writes no file, so a later call
+# tries again; one that timed out leaves task-N-base-timeout, so a later call
+# does not run it again. Every failing line counts as new meanwhile. A base
+# run the heavy-run slot kept waiting (run_at_base printed busy) writes
+# neither file and returns 8.
+# STEP_FILE has passed require_step_file in the caller.
+suite_base_lines() {
+  local step=$1 n=$2 dir=${3:-} cmd base ws file marker row code log
+  cmd=$(jq -r '.suite // empty' "$step" | tr -d '\r')
+  base=$(suite_base_sha "$step")
+  [ -n "$cmd" ] && [ -n "$base" ] || return 0
+  ws=$(dirname "$step")
+  file=$ws/task-$n-base-failures.txt
+  marker=$ws/task-$n-base-timeout
+  row=$(suite_row "$step" "$base")
+  [ -n "$row" ] || [ -z "$dir" ] || row=$(suite_row "$step" "$base" "$dir")
+  if [ -n "$row" ]; then
+    code=$(cut -f4 <<<"$row")
+    log=$(cut -f5 <<<"$row")
+    [ "$code" != 0 ] || return 0
+    if [ "$code" != 124 ] && [ -f "$log" ]; then
+      suite_fail_set "$log" "$code"
+      return 0
+    fi
+  fi
+  if [ -f "$file" ]; then cat "$file"; return 0; fi
+  if [ -f "$marker" ]; then
+    echo "task-step: the base run at ${base:0:7} timed out earlier; every failing line counts as new" >&2
+    return 0
+  fi
+  if ! code=$(run_at_base "$base" "$cmd" "$ws/task-$n-base.log" "${TASK_STEP_BASE_TIMEOUT:-3600}"); then
+    echo "task-step: no base run at ${base:0:7}; every failing line counts as new" >&2
+    return 0
+  fi
+  [ "$code" != busy ] || return 8
+  if [ "$code" = 124 ]; then
+    : > "$marker"
+    echo "task-step: the base run at ${base:0:7} timed out; every failing line counts as new" >&2
+    return 0
+  fi
+  if [ "$code" = 0 ]; then
+    : > "$file"
+  else
+    suite_fail_set "$ws/task-$n-base.log" "$code" > "$file"
+  fi
+  cat "$file"
+}
+
+# drop_base_cache STEP_FILE N OLD_BASE OLD_SUITE: removes task N's cached base
+# run when the step file's suite base (suite_base_sha) is no longer OLD_BASE or
+# its suite command no longer OLD_SUITE, both read before the step file was
+# rewritten. The cache is keyed by task, not by
+# commit, so it would otherwise answer for a base it was not run at.
+drop_base_cache() {
+  local ws
+  [ "$(suite_base_sha "$1")" != "$3" ] || [ "$(jq -r '.suite // empty' "$1" | tr -d '\r')" != "${4:-}" ] || return 0
+  ws=$(dirname "$1")
+  rm -f "$ws/task-$2-base-failures.txt" "$ws/task-$2-base-timeout" "$ws/task-$2-base.log" "$ws/task-$2-base.log.setup.log"
+}
+
+# require_suite_base BASE_SHA N: exits 2 unless --suite-base is BASE_SHA, task
+# N's base, or an ancestor of it. A commit inside the task's own range, such
+# as its earlier head, would excuse the task's regressions as base failures.
+require_suite_base() {
+  [ -n "$suite_base_sha_arg" ] || return 0
+  git merge-base --is-ancestor "$suite_base_sha_arg" "$1" 2>/dev/null \
+    || die "--suite-base ${suite_base_sha_arg:0:7} is not Task $2's base ${1:0:7} or an ancestor of it"
+}
+
+# suite_gap STEP_FILE N SHA [DIR]: nothing when the step file records no suite
+# or SHA's suite row passes or fails with baseline lines only; otherwise "not
+# run" (no row) or "red". STEP_FILE has passed require_step_file in the caller.
+suite_gap() {
+  local step=$1 n=$2 sha=$3 dir=${4:-.} row code log base_lines line
+  [ -n "$(jq -r '.suite // empty' "$step" | tr -d '\r')" ] || return 0
+  row=$(suite_row "$step" "$sha" "$dir")
+  if [ -z "$row" ]; then echo "not run"; return 0; fi
+  code=$(cut -f4 <<<"$row")
+  [ "$code" != 0 ] || return 0
+  log=$(cut -f5 <<<"$row")
+  if [ ! -f "$log" ] || suite_unfinished "$code"; then echo red; return 0; fi
+  base_lines=$(suite_base_lines "$step" "$n" "$dir")
+  while IFS= read -r line; do
+    [ -n "$line" ] || continue
+    if ! grep -qxF -- "$line" <<<"$base_lines"; then echo red; return 0; fi
+  done < <(suite_fail_set "$log" "$code")
+}
+
+rr_usage() {
+  echo "usage: task-step rereview PLAN_FILE N [M ...] [--base SHA] [--head REF] [--covered]" >&2
+  exit 2
+}
+
+rr_render() { # rr_render TEMPLATE FINDINGS_FILE — the fenced prompt body, de-indented, placeholders filled from RR_*
+  awk -v findings="$2" '
+    function rep(s, key, val,   out, i) {
+      out = ""
+      while ((i = index(s, key)) > 0) { out = out substr(s, 1, i - 1) val; s = substr(s, i + length(key)) }
+      return out s
+    }
+    BEGIN { while ((getline line < findings) > 0) fl = fl (fl == "" ? "" : "\n") line }
+    { sub(/\r$/, "") }
+    !fenced { if ($0 == "```") fenced = 1; next }
+    !body { if ($0 ~ /^[ ]+prompt: \|$/) body = 1; next }
+    $0 == "```" { exit }
+    {
+      sub(/^    /, "")
+      if ($0 == "[FINDINGS]") { print fl; next }
+      $0 = rep($0, "[BRIEF_FILE]", ENVIRON["RR_BRIEF"])
+      $0 = rep($0, "[IMPLEMENTER_REPORT_FILE]", ENVIRON["RR_REPORT"])
+      $0 = rep($0, "[REPORT_FILE]", ENVIRON["RR_JUDGE_REPORT"])
+      $0 = rep($0, "[FIX_BASE_SHA]", ENVIRON["RR_FIX_BASE"])
+      $0 = rep($0, "[HEAD_SHA]", ENVIRON["RR_HEAD"])
+      $0 = rep($0, "[DIFF_FILE]", ENVIRON["RR_DIFF"])
+      print
+    }
+  ' "$1"
+}
+
+# A subshell body: every exit below leaves only the subshell, so the
+# dispatch branch passes the status on.
+# rereview_transition: cmd_rereview from its round read to its state write
+# and printed lines, run by dr_locked under the step file's lock. dr_locked
+# runs it in a subshell, so nothing it sets reaches cmd_rereview, which exits
+# with its status once the lock is released.
+rereview_transition() {
+  round=$(jq -r '.round // 0' "$state" | tr -d '\r')
+  # A repeat before the round's report is in reprints the round: a second
+  # call must not spend the next fix round.
+  if [ "$round" -ge 1 ] && [ ! -f "$ws/task-$first-fix-$((round + 1)).md" ] \
+    && [ -f "$ws/task-$first-rereview-$round-prompt.md" ] && [ ! -f "$ws/task-$first-rereview-$round-report.md" ]; then
+    printf 'task %s: re-review round %s: prompt already written, no report yet\n' "$first" "$round"
+    printf 'seat: dagents:judge-sonnet-high prompt: %s\n' "$ws/task-$first-rereview-$round-prompt.md"
+    printf 'state: base %s review-head %s round %s t0 %s\n' \
+      "$(jq -r '.base' "$state" | tr -d '\r' | cut -c1-7)" "$(jq -r '.reviewHead' "$state" | tr -d '\r' | cut -c1-7)" "$round" "$(jq -r '.t0 // empty' "$state" | tr -d '\r')"
+    return 0
+  fi
+  new_round=$((round + 1))
+  if [ "$new_round" -gt 2 ]; then
+    echo "task-step: fix round $new_round is past the cap of 2; send the open findings to the breaker (reference/delegated-task.md §4)" >&2
+    return 7
+  fi
+
+  fix=$ws/task-$first-fix-$new_round.md
+  if [ ! -f "$fix" ]; then
+    echo "task-step: no fix message $fix; write it before rereview" >&2
+    return 6
+  fi
+  bullets=$(awk '{ sub(/\r$/, "") } /^- / { print; next } { exit }' "$fix")
+  nopen=$(printf '%s\n' "$bullets" | awk 'NF { n++ } END { print n + 0 }')
+  if [ "$nopen" -lt 1 ]; then
+    echo "task-step: $fix must start with one '- <file>: <finding>' bullet per open finding" >&2
+    return 2
+  fi
+  file=${bullets%%$'\n'*}
+  file=${file#- }
+  file=${file%%: *}
+  file=$(printf '%s' "$file" | tr -d '`' | sed -E 's/:[0-9][0-9,-]*$//; s#^\./##')
+
+  head_ref=$head_arg
+  [ -n "$head_ref" ] || head_ref=$(jq -r '.head // empty' "$state" | tr -d '\r')
+  [ -n "$head_ref" ] || head_ref=HEAD
+  head_sha=$(git rev-parse --verify --quiet "$head_ref^{commit}") || { echo "bad HEAD: $head_ref" >&2; return 2; }
+  # A sequential group member's fixes run one after another in one checkout,
+  # so its fix diff starts where the group's last review ended. A wave member
+  # (one with a head ref) keeps its own review head.
+  group=$(jq -r '.group // empty' "$state" | tr -d '\r')
+  gstate=""
+  if [ -n "$group" ] && [ -z "$(jq -r '.head // empty' "$state" | tr -d '\r')" ] && [ -f "$ws/group-$group-step.json" ]; then
+    gstate=$ws/group-$group-step.json
+  fi
+  fix_base=$base_arg
+  [ -n "$fix_base" ] || [ -z "$gstate" ] || fix_base=$(jq -r '.reviewHead // empty' "$gstate" | tr -d '\r')
+  [ -n "$fix_base" ] || fix_base=$review_head
+  fix_base_sha=$(git rev-parse --verify --quiet "$fix_base^{commit}") || { echo "bad BASE: $fix_base" >&2; return 2; }
+  if [ "$fix_base_sha" = "$head_sha" ]; then
+    echo "task-step: no commit since the reviewed head ${head_sha:0:7}; commit the fix before rereview" >&2
+    return 6
+  fi
+
+  scores=$(plan_scores "$src")
+  risk3=0
+  for t in "${tasks[@]}"; do
+    row=$(awk -F'\t' -v n="$t" '$1 == n' <<<"$scores")
+    risk=$(cut -f3 <<<"$row")
+    case $risk in 0|1|2) ;; *) risk3=1 ;; esac
+  done
+
+  lines=0 over=0 touched=0
+  numstat=$(git -c core.quotepath=off diff --numstat --no-renames "$fix_base_sha..$head_sha")
+  while IFS=$'\t' read -r a d f; do
+    [ -n "$f" ] || continue
+    f=${f%$'\r'}
+    if [ "$a" = "-" ] || [ "$d" = "-" ]; then over=1; else lines=$((lines + a + d)); fi
+    [ "$f" != "$file" ] || touched=1
+  done <<<"$numstat"
+
+  skip=0 why=""
+  if [ "$nopen" -ne 1 ]; then why="$nopen findings open"
+  elif [ "$risk3" -eq 1 ]; then why="risk 3 or unscored"
+  elif [ "$covered" -ne 1 ]; then why="--covered not given"
+  elif [ "$over" -eq 1 ]; then why="binary file in the fix"
+  elif [ "$lines" -gt 3 ]; then why="$lines changed lines"
+  elif [ "$touched" -ne 1 ]; then why="the fix does not touch $file"
+  else skip=1
+  fi
+  suite_why=""
+  if [ "$skip" -eq 1 ]; then
+    suite_dir=$(jq -r '.reviewCheck.cwd // .heldCwd // empty' "$state" | tr -d '\r')
+    require_step_file "$state"
+    suite_why=$(suite_gap "$state" "$first" "$head_sha" "$suite_dir")
+    if [ -n "$suite_why" ]; then skip=0 why="suite $suite_why"; fi
+  fi
+
+  pkg=$(bash "$here/review-package" "$plan" "$fix_base_sha" "$head_sha") || {
+    rc=$?
+    [ -z "$pkg" ] || printf '%s\n' "$pkg" >&2
+    [ "$rc" -ne 3 ] || return 6
+    return 2
+  }
+  diff_file=$(printf '%s\n' "$pkg" | sed -n -E '/^wrote /{s/^wrote (.*): [0-9]+ commit\(s\), [0-9]+ bytes$/\1/;p;q;}')
+
+  prompt=$ws/task-$first-rereview-$new_round-prompt.md
+  if [ "$skip" -eq 0 ]; then
+    tpl=$here/../skills/subagent-driven-development/references/re-review-prompt.md
+    [ -f "$tpl" ] || { echo "task-step: missing template $tpl" >&2; return 2; }
+    printf '%s\n\nThe fix message holds each finding'"'"'s detail: %s\n' "$bullets" "$fix" > "$tmp/findings"
+    judge_report=$ws/task-$first-rereview-$new_round-report.md
+    RR_BRIEF=$ws/task-$first-brief.md RR_REPORT=$ws/task-$first-report.md RR_JUDGE_REPORT=$judge_report \
+      RR_FIX_BASE=$fix_base_sha RR_HEAD=$head_sha RR_DIFF=$diff_file rr_render "$tpl" "$tmp/findings" > "$tmp/prompt"
+    if grep -qE '\[(BRIEF_FILE|FINDINGS|IMPLEMENTER_REPORT_FILE|REPORT_FILE|FIX_BASE_SHA|HEAD_SHA|DIFF_FILE|MODEL)\]' "$tmp/prompt"; then
+      echo "task-step: $tpl holds a placeholder rereview does not fill" >&2
+      return 2
+    fi
+    rm -f "$judge_report"
+    cp "$tmp/prompt" "$prompt"
+  fi
+
+  check_dir=$(jq -r '.reviewCheck.cwd // .heldCwd // empty' "$state" | tr -d '\r')
+  [ -n "$check_dir" ] || check_dir=$(git rev-parse --show-toplevel | tr -d '\r')
+  snap=$(tracked_snapshot "$check_dir") || {
+    echo "task-step: cannot record the tracked files of $check_dir for the verdict check" >&2
+    return 2
+  }
+  now=$(date +%s)
+  old_base=$(suite_base_sha "$state")
+  old_suite=$(jq -r '.suite // empty' "$state" | tr -d '\r')
+  jq --arg rh "$head_sha" --argjson r "$new_round" --argjson t "$now" \
+    --arg base "$base_arg" --arg bsha "$fix_base_sha" --arg head "$head_arg" --argjson chk "$snap" \
+    '.reviewHead = $rh | .round = $r | .t0 = $t | (if $base == "" then . else .base = $bsha end) | (if $head == "" then . else .head = $head end)
+     | .reviewCheck = $chk' \
+    "$state" > "$tmp/state.new" && dr_replace "$state" "$tmp/state.new" \
+    || { echo "task-step: cannot update $state" >&2; return 2; }
+  drop_base_cache "$state" "$first" "$old_base" "$old_suite"
+  if [ -n "$gstate" ]; then
+    jq --arg rh "$head_sha" '.reviewHead = $rh' "$gstate" > "$tmp/group.new" && dr_replace "$gstate" "$tmp/group.new" \
+      || { echo "task-step: cannot update $gstate" >&2; return 2; }
+  fi
+
+  if [ "$skip" -eq 1 ]; then
+    printf 'task %s: re-review round %s: packaged %s..%s, skipped\n' "$ids" "$new_round" "${fix_base_sha:0:7}" "${head_sha:0:7}"
+    printf 're-review: skipped (%s changed lines, 1 finding, %s)\n' "$lines" "$file"
+  else
+    printf 'task %s: re-review round %s: packaged %s..%s, prompt written (not skipped: %s)\n' "$ids" "$new_round" "${fix_base_sha:0:7}" "${head_sha:0:7}" "$why"
+    printf 'seat: dagents:judge-sonnet-high prompt: %s\n' "$prompt"
+    [ -z "$suite_why" ] || printf 're-review: not skipped (suite %s)\n' "$suite_why"
+  fi
+  printf 'state: base %s review-head %s round %s t0 %s\n' \
+    "$(jq -r '.base' "$state" | tr -d '\r' | cut -c1-7)" "${head_sha:0:7}" "$new_round" "$now"
+  plan_budget_line "$here" task-step:rereview "$src" "$(dagents_ledger_dir "$(basename "$plan" .md)" "$(_plan_ctx "$plan")")/progress.md" || true
+}
+
+cmd_rereview() (
+  local here plan_arg plan tmp src header ws state first t scores row risk
+  local fix bullets nopen file review_head round new_round head_ref head_sha fix_base fix_base_sha
+  local pkg diff_file numstat a d f lines over touched risk3 skip why now prompt tpl ids group gstate check_dir snap suite_why suite_dir old_base old_suite lock
+  local tasks=() base_arg="" head_arg="" covered=0
+  here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
+  . "$here/lib/plan.sh"
+  [ $# -ge 2 ] || rr_usage
+  plan_arg=$1; shift
+  while [ $# -gt 0 ]; do
+    case $1 in
+      --base) [ $# -ge 2 ] && [ -n "$2" ] || rr_usage; base_arg=$2; shift 2 ;;
+      --head) [ $# -ge 2 ] && [ -n "$2" ] || rr_usage; head_arg=$2; shift 2 ;;
+      --covered) covered=1; shift ;;
+      *) [[ $1 =~ ^[0-9]+$ ]] || rr_usage; tasks+=("$((10#$1))"); shift ;;
+    esac
+  done
+  [ "${#tasks[@]}" -ge 1 ] || rr_usage
+
+  plan=$(plan_locate "$plan_arg")
+  [ -f "$plan" ] || { echo "no such plan file: $plan" >&2; exit 2; }
+  plan_require_same_project "$plan"
+  dagents_stores_init "$(_plan_ctx "$plan")"
+  tmp=$(mktemp -d)
+  BASE_TMP=$tmp
+  trap 'base_cleanup "$tmp"' EXIT
+  src=$tmp/plan.md
+  plan_amendments_ready "$plan"
+  if ! plan_apply_amendments "$plan" "$(plan_amendments_file "$plan")" > "$src" 2> "$tmp/err"; then
+    cat "$tmp/err" >&2
+    exit 4
+  fi
+  header=$(plan_header "$src")
+  if plan_is_codex "$header"; then
+    echo "task-step: a Host: codex plan runs the Codex loop; task-step does not apply" >&2
+    exit 2
+  fi
+  for t in "${tasks[@]}"; do
+    plan_task_text "$src" "$t" >/dev/null || { echo "task $t not found in $plan" >&2; exit 3; }
+  done
+
+  first=${tasks[0]}
+  ids=$(IFS=,; echo "${tasks[*]}")
+  ws=$(dagents_workspace "$(basename "$plan" .md)" "$(_plan_ctx "$plan")")
+  state=$ws/task-$first-step.json
+  review_head=""
+  [ ! -f "$state" ] || review_head=$(jq -r '.reviewHead // empty' "$state" | tr -d '\r')
+  if [ -z "$review_head" ]; then
+    echo "task-step: rereview before review: run task-step review for task $first first" >&2
+    exit 6
+  fi
+  if [ -n "$base_arg" ] && [ -n "$(jq -r '.group // empty' "$state" | tr -d '\r')" ] && [ -z "$(jq -r '.head // empty' "$state" | tr -d '\r')" ]; then
+    echo "task-step: --base does not apply to a group member; see delegated-task.md §3a" >&2
+    exit 2
+  fi
+  lock=$(dr_lock_base "$state") || { echo "task-step: cannot lock $state" >&2; exit 2; }
+  dr_locked "$lock" rereview_transition
+  exit $?
+)
+
+# One version check per call (lib/auto-run.sh); the task-brief, auto-run and
+# context-size calls it makes stay silent.
+(AR_SESSION=${AR_SESSION:-${CLAUDE_CODE_SESSION_ID:-}}; . "$HERE/lib/auto-run.sh" && ar_version_check)
+export AR_VERSION_CHECKED=1
+
+if [ "${1:-}" = rereview ]; then
+  shift
+  cmd_rereview "$@"
+  exit $?
+fi
+[ $# -ge 3 ] || usage
+sub=$1; shift
+case $sub in start|review|hold|verdict) ;; *) usage ;; esac
+if [ "$sub" = review ] && [ "$1" = --group ]; then
+  sub=group; shift
+  [ $# -ge 2 ] || usage
+fi
+plan_arg=$1; shift
+
+ids=() wave="" reset=0 inline=0 on_default=0 base_arg="" head_arg="" cwd_arg="" vgroup=0 rereview_arg="" suite_arg="" suite_base_arg="" suite_base_sha_arg=""
+while [ $# -gt 0 ]; do
+  case $1 in
+    --wave) [ "$sub" = start ] && [ $# -ge 2 ] && [[ $2 =~ ^[1-9][0-9]*$ ]] || usage; wave=$2; shift 2 ;;
+    --reset) [ "$sub" = start ] || usage; reset=1; shift ;;
+    --inline) [ "$sub" = start ] || usage; inline=1; shift ;;
+    --on-default-branch) [ "$sub" = start ] || usage; on_default=1; shift ;;
+    --suite)
+      [[ $sub =~ ^(start|review|group)$ ]] && [ $# -ge 2 ] && [ -n "$2" ] || usage
+      # The command is written into a ledger line: a line break would add a false one.
+      [[ $2 != *$'\n'* && $2 != *$'\r'* ]] || usage
+      suite_arg=$2; shift 2 ;;
+    --suite-base) [[ $sub =~ ^(review|group)$ ]] && [ $# -ge 2 ] && [ -n "$2" ] || usage; suite_base_arg=$2; shift 2 ;;
+    --base) [ "$sub" = review ] && [ $# -ge 2 ] && [ -n "$2" ] || usage; base_arg=$2; shift 2 ;;
+    --head) [[ $sub =~ ^(review|hold)$ ]] && [ $# -ge 2 ] && [ -n "$2" ] || usage; head_arg=$2; shift 2 ;;
+    --cwd) [[ $sub =~ ^(review|hold|group|verdict)$ ]] && [ $# -ge 2 ] && [ -n "$2" ] || usage; cwd_arg=$2; shift 2 ;;
+    --group) [ "$sub" = verdict ] || usage; vgroup=1; shift ;;
+    --rereview) [ "$sub" = verdict ] && [ $# -ge 2 ] && [[ $2 =~ ^[1-9][0-9]*$ ]] || usage; rereview_arg=$2; shift 2 ;;
+    -*) usage ;;
+    *) [[ $1 =~ ^[0-9]+$ ]] || usage; ids+=("$((10#$1))"); shift ;;
+  esac
+done
+[ ${#ids[@]} -ge 1 ] || usage
+[ "$sub" != hold ] || [ ${#ids[@]} -eq 1 ] || usage
+[ "$inline" -eq 0 ] || { [ -z "$wave" ] && [ ${#ids[@]} -eq 1 ]; } || usage
+# A group member's fix round is re-reviewed alone, so a group has no re-review report.
+[ "$vgroup" -eq 0 ] || [ -z "$rereview_arg" ] || usage
+# Without its base, a review's suite would be compared with the task's own base.
+[ -z "$suite_arg" ] || [ "$sub" = start ] || [ -n "$suite_base_arg" ] || usage
+if [ -n "$suite_base_arg" ]; then
+  suite_base_sha_arg=$(git -C "${cwd_arg:-.}" rev-parse --verify --quiet "$suite_base_arg^{commit}" 2>/dev/null | tr -d '\r') \
+    && [ -n "$suite_base_sha_arg" ] || die "bad --suite-base: $suite_base_arg"
+fi
+first=${ids[0]}
+idlist=$(IFS=,; echo "${ids[*]}")
+
+plan=$(plan_locate "$plan_arg")
+# A plan the programme of a workspace owns may exist only on its branch: start
+# refuses before the file is looked for and before any amendment is folded in.
+if [ "$sub" = start ]; then
+  declare -F ws_outside >/dev/null || . "$HERE/lib/workspace.sh"
+  if outside=$(ws_outside plan "$plan_arg" 2>/dev/null); then
+    echo "task-step: $outside" >&2
+    exit 4
+  fi
+fi
+[ -f "$plan" ] || die "no such plan file: $plan"
+plan_require_same_project "$plan"
+ctx=$(_plan_ctx "$plan")
+dagents_stores_init "$ctx"
+
+TMP=$(mktemp -d)
+BASE_TMP=$TMP
+trap 'base_cleanup "$TMP"' EXIT
+src="$TMP/plan.md"
+plan_amendments_ready "$plan"
+plan_apply_amendments "$plan" "$(plan_amendments_file "$plan")" > "$src" 2>/dev/null \
+  || die "an amendment does not apply; run plan-lint" 4
+if [ "$sub" = start ]; then
+  fence=$(plan_open_fence "$src")
+  [ -z "$fence" ] || die "$plan: $fence; close it, then run this again"
+fi
+if plan_is_codex "$(plan_header "$src")"; then
+  die "a Host: codex plan runs the Codex loop (reference/native-codex.md); task-step is for Claude Code"
+fi
+for n in "${ids[@]}"; do
+  plan_task_text "$src" "$n" >/dev/null || die "no Task $n in $plan" 3
+done
+
+slug=$(basename "$plan" .md)
+ws=$(dagents_workspace "$slug" "$ctx")
+ledger="$(dagents_ledger_dir "$slug" "$ctx")/progress.md"
+if [ -f "$ledger" ]; then
+  named=$(ledger_plan "$ledger")
+  if [ -n "$named" ] && [ -z "$(plan_ledger "$plan")" ]; then
+    die "$ledger belongs to $named, not $plan"
+  fi
+fi
+state="$ws/task-$first-step.json"
+plugin_root=$(cd "$HERE/.." && pwd)
+brief="$ws/task-$first-brief.md"
+report="$ws/task-$first-report.md"
+
+# no_commit N BASE — review-package found nothing between Task N's base and head.
+no_commit() {
+  die "Task $1 has no commit since its base ${2:0:7} at the reviewed head: look for its agent's work on another branch or uncommitted" 6
+}
+
+budget_of() { grep -E '^budget' | tail -n 1; }
+
+# The fenced `prompt: |` body of a template, de-indented, without the
+# "[Include this section only ...]" instruction lines.
+prompt_text() {
+  tr -d '\r' < "$1" | awk '
+    /^  prompt: \|[ \t]*$/ && !done { on = 1; next }
+    on && /^```/ { on = 0; done = 1; next }
+    on { sub(/^    /, "") }
+    on && !/^\[Include this section only/ { print }'
+}
+
+# template_placeholder TEMPLATE FILE: the first placeholder TEMPLATE holds that
+# FILE still carries. Only a token the template holds counts: a filled value,
+# such as a checkout path, may hold a bracketed capital word of its own.
+template_placeholder() {
+  local token text
+  text=$(< "$2")
+  while IFS= read -r token; do
+    [ -z "$token" ] || [[ "$text" != *"$token"* ]] || { printf '%s\n' "$token"; return; }
+  done < <(prompt_text "$1" | grep -oE '\[[A-Z][A-Z_]*\]' | sort -u)
+}
+
+# fill TOKEN VALUE [TOKEN VALUE ...]: stdin to stdout, each literal TOKEN
+# replaced by its VALUE. The pairs travel in the environment so that a path
+# with a backslash or an ampersand is never read as an escape.
+fill() {
+  local i=0
+  while [ $# -ge 2 ]; do export "TS_T$i=$1" "TS_V$i=$2"; i=$((i + 1)); shift 2; done
+  TS_N=$i awk '
+    BEGIN { n = ENVIRON["TS_N"] + 0 }
+    {
+      line = $0
+      for (k = 0; k < n; k++) {
+        t = ENVIRON["TS_T" k]; v = ENVIRON["TS_V" k]; out = ""
+        while ((p = index(line, t)) > 0) { out = out substr(line, 1, p - 1) v; line = substr(line, p + length(t)) }
+        line = out line
+      }
+      print line
+    }'
+}
+
+title_of() { plan_tasks "$src" | awk -F'\t' -v n="$1" '$1 == n && !d { print $2; d = 1 }' | tr -d '\r'; }
+
+agent_rank() {
+  local m e
+  if [ "$1" = impl-haiku ]; then echo 0; return; fi
+  [[ "$1" =~ ^impl-(sonnet|opus|fable)-(low|medium|high|xhigh|max)$ ]] || return 0
+  case ${BASH_REMATCH[1]} in sonnet) m=1 ;; opus) m=2 ;; *) m=3 ;; esac
+  case ${BASH_REMATCH[2]} in low) e=0 ;; medium) e=1 ;; high) e=2 ;; xhigh) e=3 ;; *) e=4 ;; esac
+  echo $((m * 10 + e))
+}
+
+implementer_of() {
+  plan_task_text "$src" "$1" | plan_lines Implementer | head -n 1 \
+    | sed -nE 's/^\*\*Implementer:\*\*[[:blank:]]*`?([^`[:blank:]]+)`?.*/\1/p' | sed 's/^.*://' | tr -d '\r'
+}
+
+strip_excerpt() { awk '/^## Plan header excerpt$/ { skip = 1 } /^## UI\/UX contract items$/ { skip = 0 } !skip { print }' "$1"; }
+only_excerpt() { awk '/^## Plan header excerpt$/ { on = 1 } /^## UI\/UX contract items$/ { on = 0 } on { print }' "$1"; }
+
+# drop_sections HEADING ...: stdin to stdout without the `## ` sections whose
+# heading begins with one of the given words.
+drop_sections() {
+  local list="" h
+  for h in "$@"; do list="$list${list:+|}$h"; done
+  TS_DROP=$list awk '
+    BEGIN { n = split(ENVIRON["TS_DROP"], d, "|") }
+    /^## / { skip = 0; for (i = 1; i <= n; i++) if (index($0, "## " d[i]) == 1) skip = 1 }
+    !skip { print }'
+}
+
+# Every commit from $1 to $2 is authored and committed by the configured
+# user. Prints the digest line.
+check_identity() {
+  local un ue sha an ae cn ce who bad="" count=0
+  un=$(git -C "${top:-.}" config user.name | tr -d '\r') ue=$(git -C "${top:-.}" config user.email | tr -d '\r')
+  if [ -z "$un" ] || [ -z "$ue" ]; then echo "check identity: no git user.name and user.email configured"; return; fi
+  while IFS=$'\x1f' read -r sha an ae cn ce; do
+    [ -n "$sha" ] || continue
+    who=""
+    if [ "$an" != "$un" ] || [ "$ae" != "$ue" ]; then who="author $an <$ae>"; fi
+    if [ "$cn" != "$un" ] || [ "$ce" != "$ue" ]; then who="${who:+$who, }committer $cn <$ce>"; fi
+    [ -n "$who" ] || continue
+    count=$((count + 1))
+    [ -n "$bad" ] || bad="$sha $who"
+  done < <(git -C "${top:-.}" log --reverse --format='%h%x1f%an%x1f%ae%x1f%cn%x1f%ce' "$1..$2" | tr -d '\r')
+  if [ "$count" -eq 0 ]; then echo "check identity: clean"; return; fi
+  echo "check identity: $bad (expected $un <$ue>)$([ "$count" -le 1 ] || echo "; $((count - 1)) more commit(s)")"
+}
+
+# No commit from $1 to $2 carries an attribution trailer (a co-author or a
+# session line) or a line that begins "Generated with", after any leading
+# symbols such as a bullet or an emoji. A mention inside a sentence is not
+# attribution. Prints the digest line.
+check_attribution() {
+  local sha hit bad="" count=0
+  for sha in $(git -C "${top:-.}" rev-list --reverse "$1..$2" | tr -d '\r'); do
+    hit=$(git -C "${top:-.}" log -1 --format=%B "$sha" | tr -d '\r' | grep -iE '^[[:space:]]*(co-authored-by|claude-session):|^[^[:alnum:]]*generated with' | head -n 1)
+    [ -n "$hit" ] || continue
+    count=$((count + 1))
+    [ -n "$bad" ] || bad="$(git -C "${top:-.}" rev-parse --short=7 "$sha") $(cut -c1-70 <<<"$hit")"
+  done
+  if [ "$count" -eq 0 ]; then echo "check attribution: clean"; return; fi
+  echo "check attribution: $bad$([ "$count" -le 1 ] || echo "; $((count - 1)) more commit(s)")"
+}
+
+state_line() {
+  jq -r '"state: base \(.base[0:7]) review-head \(if .reviewHead then .reviewHead[0:7] else "-" end) round \(.round) t0 \(.t0 // "-")"' "$state" | tr -d '\r'
+}
+
+ledger_init() {
+  [ -f "$ledger" ] && return
+  mkdir -p "$(dirname "$ledger")"
+  printf '# SDD ledger — plan: %s\n' "$(dagents_name "$plan" "$ctx")" > "$ledger"
+}
+
+# terminal_line N: the task's last `Task <N>: ` ledger line, stepping over the
+# minor (deferred), parked and Ruling: lines (the Recovery rule of
+# subagent-driven-development).
+terminal_line() {
+  [ -f "$ledger" ] || return 0
+  tr -d '\r' < "$ledger" | awk -v p="Task $1: " '
+    index($0, p) != 1 { next }
+    { rest = substr($0, length(p) + 1) }
+    index(rest, "minor (deferred)") == 1 || index(rest, "parked") == 1 || index(rest, "Ruling:") == 1 { next }
+    { last = $0 }
+    END { print last }'
+}
+
+# Every task a `Group <list>: review round` line names, one per line: a comma
+# list names each task it lists, a range a-b every task from a to b.
+group_round_tasks() {
+  [ -f "$ledger" ] || return 0
+  tr -d '\r' < "$ledger" | awk '
+    /^Group [0-9][0-9,-]*: review round/ {
+      l = $2; sub(/:$/, "", l)
+      n = split(l, parts, ",")
+      for (i = 1; i <= n; i++) {
+        if (split(parts[i], r, "-") == 2) { for (k = r[1] + 0; k <= r[2] + 0; k++) print k }
+        else if (parts[i] != "") print parts[i] + 0
+      }
+    }'
+}
+
+# default_branch_check: exits 4 when HEAD is the repository's default branch,
+# unless --on-default-branch is given or the plan's ledger records it.
+default_branch_check() {
+  local here name free i=2 dirs
+  here=$(git branch --show-current | tr -d '\r')
+  [ -n "$here" ] && [ "$(ws_default_branch)" = "$here" ] || return 0
+  [ ! -f "$ledger" ] || ! grep -qF 'Ruling: work on the default branch' "$ledger" || return 0
+  if [ "$on_default" -eq 1 ]; then
+    ledger_init
+    printf "Ruling: work on the default branch %s — your human partner said so — none\n" "$here" >> "$ledger"
+    return 0
+  fi
+  name="plan/$(sed -E 's/^[0-9]{4}-[0-9]{2}-[0-9]{2}-//' <<<"$slug")" free=$name
+  while git show-ref --verify --quiet "refs/heads/$free"; do free="$name-$i" i=$((i + 1)); done
+  dirs=$(git rev-parse --path-format=absolute --git-dir --git-common-dir | tr -d '\r')
+  # Where the worktree goes back to when the plan is finished is plan-worktree's
+  # to record; elsewhere the upstream names the branch the plan came from.
+  if [ "$(sed -n 1p <<<"$dirs")" != "$(sed -n 2p <<<"$dirs")" ] && ! bash "$HERE/plan-worktree" owned >/dev/null 2>&1; then
+    name="bash $HERE/plan-worktree cut $free --plan $plan_arg"
+  elif [ "$free" != "$name" ]; then name="git switch $name"
+  else name="git switch -c $name --track $here"; fi
+  die "$here is the default branch, and a plan does not start there: run \`$name\`, then this again. Only when your human partner said to commit on $here itself, add --on-default-branch" 4
+}
+
+do_start() {
+  local base base7 out rc n a agent="" best=-1 rank unknown=0 exec_id="" suffix=")" label titles kept=0
+  local template="$plugin_root/skills/subagent-driven-development/references/implementer-prompt.md"
+  local dispatch="$ws/task-$first-dispatch.md" budget="" workfrom scene selected
+
+  default_branch_check
+  if [ -f "$state" ] && [ "$reset" -eq 0 ]; then
+    kept=1
+    base=$(jq -r '.base' "$state" | tr -d '\r')
+  else
+    base=$(git rev-parse HEAD) || die "not inside a git checkout"
+  fi
+  base7=${base:0:7}
+  bash "$HERE/sdd-workspace" "$plan" >/dev/null || exit 2
+
+  # Each brief's budget line writes that task's open marker.
+  for n in "${ids[@]}"; do
+    out=$(USAGE_MARK=open USAGE_MARK_PLAN=$plan USAGE_MARK_TASKS=$n USAGE_MARK_CALLER="task-step:$n" \
+      bash "$HERE/task-brief" "$plan" "$n" "$ws/task-$n-brief.md"); rc=$?
+    [ "$rc" -eq 0 ] || { printf '%s\n' "$out" >&2; exit "$rc"; }
+    if [ "$n" = "$first" ]; then budget=$(budget_of <<<"$out"); fi
+  done
+  if [ ${#ids[@]} -gt 1 ]; then
+    {
+      strip_excerpt "$brief"
+      for n in "${ids[@]}"; do
+        [ "$n" = "$first" ] && continue
+        printf '\n---\n\n'
+        strip_excerpt "$ws/task-$n-brief.md"
+      done
+      only_excerpt "$brief"
+    } > "$brief.tmp" && mv "$brief.tmp" "$brief"
+  fi
+
+  for n in "${ids[@]}"; do
+    a=$(implementer_of "$n")
+    if [[ "$a" == impl-* ]] && [ -f "$plugin_root/agents/$a.md" ]; then
+      rank=$(agent_rank "$a")
+      if [ "${rank:--1}" -gt "$best" ]; then best=$rank agent=$a; fi
+    else
+      unknown=1
+    fi
+  done
+  [ "$unknown" -eq 0 ] || agent=""
+  if [ ${#ids[@]} -eq 1 ]; then
+    exec_id=$(plan_executors "$src" | awk -F'\t' -v n="$first" '$1 == n { print $2 }' | tr -d '\r')
+  fi
+  [ "$inline" -eq 0 ] || [ -z "$exec_id" ] || usage
+
+  [ -z "$wave" ] || suffix="; wave $wave)"
+  if [ "$inline" -eq 1 ]; then
+    ledger_init
+  elif [ -n "$agent" ] && [ -z "$exec_id" ] && [ "$kept" -eq 0 ]; then
+    ledger_init
+    for n in "${ids[@]}"; do
+      printf 'Task %s: implementer %s (assigned; base %s%s\n' "$n" "$agent" "$base7" "$suffix" >> "$ledger"
+    done
+  fi
+
+  if [ "$kept" -eq 0 ]; then
+    jq -n --argjson tasks "$(printf '%s\n' "${ids[@]}" | jq -sc .)" --arg base "$base" --argjson wave "${wave:-null}" \
+      '{tasks: $tasks, base: $base, head: null, reviewHead: null, round: 0, t0: null, wave: $wave}' > "$TMP/state.new" \
+      && dr_replace "$state" "$TMP/state.new" || die "cannot update $state"
+  fi
+
+  if [ -n "$suite_arg" ]; then
+    old_base=$(suite_base_sha "$state")
+    old_suite=$(jq -r '.suite // empty' "$state" | tr -d '\r')
+    jq --arg s "$suite_arg" '.suite = $s' "$state" > "$TMP/state.new" && dr_replace "$state" "$TMP/state.new" || die "cannot update $state"
+    drop_base_cache "$state" "$first" "$old_base" "$old_suite"
+    ledger_init
+    if [ "$(tr -d '\r' < "$ledger" | grep -cF 'Ruling: suite command —')" -eq 0 ]; then
+      printf 'Task %s: Ruling: suite command — %s — none\n' "$first" "$suite_arg" >> "$ledger"
+    fi
+  elif [ -z "$(jq -r '.suite // empty' "$state" | tr -d '\r')" ]; then
+    # The selection is the plan's own choice, so it logs no ruling, and a suite
+    # the step file already names stays: a kept start need not repeat --suite.
+    selected=$(plan_selected_suite "$src" "$(dagents_docs_root "$ctx")/gates.md" "${ids[@]}")
+    if [ -n "$selected" ]; then
+      old_base=$(suite_base_sha "$state")
+      jq --arg s "$selected" '.suite = $s' "$state" > "$TMP/state.new" && dr_replace "$state" "$TMP/state.new" || die "cannot update $state"
+      drop_base_cache "$state" "$first" "$old_base" ""
+    fi
+  fi
+
+  if [ -z "$exec_id" ] && [ "$inline" -eq 0 ]; then
+    if [ ${#ids[@]} -eq 1 ]; then
+      label="Task $first: $(title_of "$first")"
+    else
+      titles=$(for n in "${ids[@]}"; do title_of "$n"; done | awk 'NR > 1 { printf "; " } { printf "%s", $0 } END { print "" }')
+      label="Tasks $(IFS=,; echo "${ids[*]}" | sed 's/,/, /g'): $titles"
+    fi
+    workfrom="Work from: $(git rev-parse --show-toplevel)"
+    [ -z "$wave" ] || workfrom="Work from: your worktree (see the Parallel workspace section)"
+    reportat="$report"
+    [ -z "$wave" ] || reportat="task-$first-report.md in the directory sdd-workspace prints in your worktree (see the Parallel workspace section)"
+    scene="The message that sent you to this file says where the task fits, and carries the interfaces from earlier tasks and the verdicts that bear on it."
+    prompt_text "$template" | fill \
+      '[BRIEF_FILE]' "$brief" '[REPORT_FILE]' "$reportat" '[PLUGIN_ROOT]' "$plugin_root" \
+      '[IMPLEMENTER]' "${agent:-the scored implementer}" 'Task N: [task name]' "$label" \
+      'Work from: [directory]' "$workfrom" \
+      '[Scene-setting: where this fits, dependencies, architectural context]' "$scene" > "$dispatch"
+    unexpanded=$(template_placeholder "$template" "$dispatch")
+    [ -s "$dispatch" ] && [ -z "$unexpanded" ] || die "dispatch file $dispatch is empty or holds an unexpanded placeholder ${unexpanded:-}"
+  fi
+
+  printf 'task %s: briefed %s, base %s' "$idlist" "$brief" "$base7"
+  if [ "$kept" -eq 1 ]; then printf '; state kept, no assigned line written (--reset discards the state)\n'
+  elif [ "$inline" -eq 1 ]; then printf '; inline, no dispatch file written\n'
+  elif [ -n "$exec_id" ]; then printf '; executor task, no dispatch file written\n'
+  elif [ -n "$agent" ]; then printf '; assigned %s\n' "$agent"
+  else printf '; no assigned line written\n'; fi
+  if [ "$inline" -eq 1 ]; then
+    printf 'seat: inline\n'
+  elif [ -n "$exec_id" ]; then
+    printf 'executor %s: follow executor-lane.md §Dispatch\n' "$exec_id"
+  elif [ -n "$agent" ]; then
+    printf 'seat: dagents:%s prompt: %s\n' "$agent" "$dispatch"
+  else
+    printf 'seat: unscored (no known **Implementer:** line; score it per ladder.md, dispatch that agent, end its assigned line with "; scored at dispatch") prompt: %s\n' "$dispatch"
+  fi
+  state_line
+  printf '%s\n' "${budget:-budget: unknown}"
+}
+
+route_field() { sed -n "s/.* $1=\\([^ ]*\\).*/\\1/p" <<<"$route" | tr -d '\r'; }
+
+do_review() {
+  local base head basesha headsha diff pkgout rc t0 gate route rrc primary fallback reason note="" tier="" judge old_base
+  local lens_files="" lout lrc n line secs timeout_ms cmd top drops=() unexpanded snap
+  local template="$plugin_root/skills/subagent-driven-development/references/task-reviewer-prompt.md"
+  local judge_prompt="$ws/task-$first-review-prompt.md" codex_prompt="$ws/task-$first-review-codex-prompt.md"
+  local codex_out="$ws/task-$first-review-codex.json"
+
+  [ -f "$state" ] || die "Task $first has no step state; run task-step start first" 6
+  top=$(git rev-parse --show-toplevel)
+  if [ -n "$cwd_arg" ]; then
+    [ -d "$cwd_arg" ] || die "bad --cwd: $cwd_arg"
+    top=$(dr_native_path "$cwd_arg")
+    [ "$(git -C "$top" rev-parse --is-inside-work-tree 2>/dev/null | tr -d '\r')" = true ] \
+      || die "cannot record the tracked files of $top for the verdict check: not a git work tree"
+  fi
+  base=$base_arg
+  [ -n "$base" ] || base=$(jq -r '.base' "$state" | tr -d '\r')
+  head=$head_arg
+  [ -n "$head" ] || head=$(jq -r '.head // empty' "$state" | tr -d '\r')
+  [ -n "$head" ] || head=HEAD
+  # --cwd's checkout answers every git question below: HEAD there may be a
+  # commit this checkout's HEAD never reached.
+  basesha=$(git -C "$top" rev-parse --verify --quiet "$base^{commit}") || die "bad BASE: $base"
+  headsha=$(git -C "$top" rev-parse --verify --quiet "$head^{commit}") || die "bad head: $head"
+  require_suite_base "$basesha" "$first"
+
+  gate=$(bash "${TASK_STEP_CODEX_GATE:-$HERE/codex-gate}" 2>/dev/null | tail -n 1 | tr -d '\r')
+  route=$(bash "$HERE/review-route" "$plan" --task "${ids[@]}" 2>"$TMP/route.err"); rrc=$?
+  if [ "$rrc" -eq 0 ]; then
+    primary=$(route_field primary) fallback=$(route_field fallback) reason=$(route_field reason)
+  else
+    primary=dagents:judge-opus fallback=- reason=route-failed
+    note=" (review-route exited $rrc: $(tr -d '\r' < "$TMP/route.err" | head -n 1))"
+  fi
+  case $primary in
+    codex:light) tier=light judge=$fallback ;;
+    codex:heavy+judge-opus) tier=heavy judge=dagents:judge-opus ;;
+    *) judge=$primary ;;
+  esac
+  case $judge in dagents:*) ;; *) judge=dagents:judge-opus ;; esac
+
+  for n in "${ids[@]}"; do
+    lout=$(bash "$HERE/lens-route" "$plan" --task "$n" 2>&1); lrc=$?
+    [ "$lrc" -eq 0 ] || die "lens-route: $(tr -d '\r' <<<"$lout" | head -n 1)"
+    while IFS= read -r line; do
+      line=$(sed -n 's/^lens [^ ]* criteria=\(.*\)$/\1/p' <<<"$line" | tr -d '\r')
+      [ -n "$line" ] || continue
+      case ", $lens_files, " in *", $line, "*) continue ;; esac
+      lens_files="${lens_files:+$lens_files, }$line"
+    done <<<"$lout"
+  done
+
+  # The name review-package gives by itself, so that it need not ask for the
+  # workspace again; a commit without one is its error to report.
+  pkg=()
+  if short=$(git rev-parse --short "$basesha" "$headsha" 2>/dev/null | tr -d '\r'); then
+    pkg=("$ws/review-${short/$'\n'/..}.diff")
+  fi
+  pkgout=$(bash "$HERE/review-package" "$plan" "$basesha" "$headsha" ${pkg[@]+"${pkg[@]}"}); rc=$?
+  [ "$rc" -ne 3 ] || no_commit "$first" "$basesha"
+  [ "$rc" -eq 0 ] || { printf '%s\n' "$pkgout" >&2; exit "$rc"; }
+  t0=$(date +%s)
+  diff=$(sed -n 's/^wrote \(.*\): [0-9]* commit(s), [0-9]* bytes$/\1/p' <<<"$pkgout" | head -n 1 | tr -d '\r')
+
+  [ -n "$lens_files" ] || drops+=("Lens Criteria")
+  [ "$tier" = heavy ] || drops+=("Second Pass")
+  prompt_text "$template" | drop_sections ${drops[@]+"${drops[@]}"} | fill \
+    '[BASE_SHA]' "$basesha" '[HEAD_SHA]' "$headsha" '[DIFF_FILE]' "$diff" '[BRIEF_FILE]' "$brief" \
+    '[IMPLEMENTER_REPORT_FILE]' "$report" '[REPORT_FILE]' "$ws/task-$first-review-report.md" \
+    '[PLUGIN_ROOT]' "$plugin_root" '[JUDGE]' "$judge" \
+    '[LENS_FILES]' "$lens_files" '[CODEX_REVIEW_FILE]' "$codex_out" > "$judge_prompt"
+
+  if [ -n "$tier" ]; then
+    {
+      prompt_text "$template" | drop_sections "Output Format" "Criteria" "Lens Criteria" "Second Pass" | fill \
+        '[BASE_SHA]' "$basesha" '[HEAD_SHA]' "$headsha" '[DIFF_FILE]' "$diff" '[BRIEF_FILE]' "$brief" \
+        '[IMPLEMENTER_REPORT_FILE]' "$report" '[PLUGIN_ROOT]' "$plugin_root" '[JUDGE]' "$judge"
+      printf '\n## Criteria\n\nScore each criterion independently on a 1 to 20 scale, where 1 is a clear failure, 10 is genuinely uncertain, and 20 is clearly met.\n\n'
+      tr -d '\r' < "$plugin_root/criteria/task-review.md" | sed 's/^#/##/'
+      printf '\nScore against those criteria and nothing else. Where a criterion tells you to ignore something, ignoring it is part of scoring correctly.\n\n'
+      printf '## Output\n\nYour final message is one JSON object that satisfies the output schema, and nothing else: no markdown and no preamble. It carries the four scores (spec, scope, verification, quality), spec_verdict (compliant or issues), task_quality (approved or needs_fixes), findings (severity, file, line and summary for each; line is 0 when a finding has no single line) and cannot_verify (the requirements you could not verify from the diff alone; an empty array when there are none). This overrides any instruction above about the shape of your final message.\n'
+    } > "$codex_prompt"
+    case $tier in
+      light) secs=$(ladder_block codex-judge | awk 'END { print $3 }') ;;
+      *) secs=$(ladder_block codex-judge | awk 'NR == 1 { print $3 }') ;;
+    esac
+    timeout_ms=$(( (${secs:-0} + 120) * 1000 ))
+    cmd="bash $(printf %q "$plugin_root/scripts/run-codex-review.sh") --kind task --tier $tier --cwd $(printf %q "$top") --out $(printf %q "$codex_out") --prompt $(printf %q "$codex_prompt")"
+  fi
+  for line in "$judge_prompt" ${tier:+"$codex_prompt"}; do
+    unexpanded=$(template_placeholder "$template" "$line")
+    [ -z "$unexpanded" ] || die "unexpanded placeholder $unexpanded in $line"
+  done
+  rm -f "$ws/task-$first-review-report.md"
+
+  snap=$(tracked_snapshot "$top") || die "cannot record the tracked files of $top for the verdict check"
+  old_base=$(suite_base_sha "$state")
+  old_suite=$(jq -r '.suite // empty' "$state" | tr -d '\r')
+  jq --arg rh "$headsha" --argjson t0 "$t0" --arg base "$base_arg" --arg bsha "$basesha" --arg head "$head_arg" --argjson chk "$snap" \
+    --arg suite "$suite_arg" --arg sbase "$suite_base_sha_arg" \
+    '.reviewHead = $rh | .t0 = $t0 | .reviewRound = (.round // 0) | (if $base == "" then . else .base = $bsha end) | (if $head == "" then . else .head = $head end)
+     | .reviewCheck = $chk | (if $suite == "" then . else .suite = $suite end) | (if $sbase == "" then . else .suiteBase = $sbase end)' \
+    "$state" > "$TMP/state.new" && dr_replace "$state" "$TMP/state.new" || die "cannot update $state"
+  drop_base_cache "$state" "$first" "$old_base" "$old_suite"
+
+  printf 'task %s: reviewed %s..%s (%s commit(s)), diff %s\n' "$idlist" "${basesha:0:7}" "${headsha:0:7}" \
+    "$(git -C "$top" rev-list --count "$basesha..$headsha")" "$diff"
+  if [ "$reason" = codex-off ] || [[ "$gate" == *source=probe ]]; then printf 'gate: %s\n' "$gate"; fi
+  case $tier in
+    light) printf 'seat: codex:light prompt: %s fallback: %s prompt: %s\n' "$codex_prompt" "$judge" "$judge_prompt" ;;
+    heavy) printf 'seat: codex:heavy+judge-opus prompt: %s then: %s prompt: %s\n' "$codex_prompt" "$judge" "$judge_prompt" ;;
+    *) printf 'seat: %s prompt: %s%s\n' "$judge" "$judge_prompt" "$note" ;;
+  esac
+  if [ -n "$tier" ]; then printf 'codex: %s\ntimeout: %s\n' "$cmd" "$timeout_ms"; fi
+  check_identity "$basesha" "$headsha"
+  check_attribution "$basesha" "$headsha"
+  state_line
+  printf '%s\n' "$(budget_of <<<"$pkgout")"
+}
+
+do_hold() {
+  local route tier="" held base line appended=1 budget held_cwd
+  # A route that cannot score the task never groups it.
+  route=$(bash "$HERE/review-route" "$plan" --task "$first" 2>/dev/null) && tier=$(route_field review)
+  [ "$tier" = group ] || die "Task $first is reviewed alone (review-route: review=task); run task-step review" 4
+  [ -f "$state" ] || die "Task $first has no step state; run task-step start first" 6
+  if [ -n "$cwd_arg" ] && [ ! -d "$cwd_arg" ]; then die "bad --cwd: $cwd_arg"; fi
+  if [ -n "$head_arg" ]; then
+    held=$(git rev-parse --verify --quiet "$head_arg^{commit}") || die "bad head: $head_arg"
+  elif [ -n "$cwd_arg" ]; then
+    held=$(git -C "$cwd_arg" rev-parse HEAD) || die "bad --cwd: $cwd_arg"
+  else
+    held=$(git rev-parse HEAD) || die "not inside a git checkout"
+  fi
+  base=$(jq -r '.base' "$state" | tr -d '\r')
+  line="Task $first: awaiting group review (commits ${base:0:7}..${held:0:7})"
+  if [ "$(terminal_line "$first")" = "$line" ]; then
+    appended=0
+  else
+    ledger_init
+    printf '%s\n' "$line" >> "$ledger"
+  fi
+  held_cwd=$cwd_arg
+  [ -n "$held_cwd" ] || held_cwd=$(git rev-parse --show-toplevel | tr -d '\r')
+  jq --arg h "$held" --arg head "$head_arg" --arg hc "$held_cwd" \
+    '.heldHead = $h | .heldCwd = $hc | (if $head == "" then . else .head = $head end)' \
+    "$state" > "$TMP/state.new" && dr_replace "$state" "$TMP/state.new" || die "cannot update $state"
+
+  if [ "$appended" -eq 1 ]; then
+    printf 'task %s: held for group review (commits %s..%s)\n' "$first" "${base:0:7}" "${held:0:7}"
+  else
+    printf 'task %s: already held for group review (commits %s..%s)\n' "$first" "${base:0:7}" "${held:0:7}"
+  fi
+  printf 'state: base %s held-head %s\n' "${base:0:7}" "${held:0:7}"
+  budget=$(plan_budget_line "$HERE" task-step:hold "$src" "$ledger" | budget_of)
+  printf '%s\n' "${budget:-budget: unknown}"
+}
+
+do_group() {
+  local n i list pending="" rounds ghead mstate sbase sheld lout lrc lenses pkgout rc
+  local route rrc primary fallback note="" judge unexpanded t0 line id_line at_line budget
+  local mcwd default_cwd snaps="" snap seen last_step old_base
+  local members=() bases=() helds=() check_dirs=()
+  local template="$plugin_root/skills/subagent-driven-development/references/group-reviewer-prompt.md"
+
+  while IFS= read -r n; do members+=("$n"); done < <(printf '%s\n' "${ids[@]}" | sort -n -u)
+  list=$(IFS=,; echo "${members[*]}")
+  local pkg="$ws/group-$list-review-package.md" prompt="$ws/group-$list-review-prompt.md"
+  local gstate="$ws/group-$list-step.json"
+
+  for n in "${members[@]}"; do
+    case $(terminal_line "$n") in
+      "Task $n: awaiting group review ("*) ;;
+      *) die "Task $n holds no awaiting group review line; hold it or review it alone" 4 ;;
+    esac
+  done
+  # A group in its fix rounds is never reviewed again: that would reset each
+  # member's round to 0 and lift the two-round cap.
+  rounds=$(group_round_tasks)
+  for n in "${members[@]}"; do
+    if grep -qxF "$n" <<<"$rounds"; then pending="${pending:+$pending, }Task $n"; fi
+  done
+  [ -z "$pending" ] || die "already in group review rounds: $pending; re-review a member with task-step rereview" 4
+  # suite_check reads a group's suite from its last member's step file.
+  last_step="$ws/task-${members[${#members[@]}-1]}-step.json"
+
+  if [ -n "$cwd_arg" ]; then
+    [ -d "$cwd_arg" ] || die "bad --cwd: $cwd_arg"
+    ghead=$(git -C "$cwd_arg" rev-parse HEAD) || die "bad --cwd: $cwd_arg"
+  else
+    ghead=$(git rev-parse HEAD) || die "not inside a git checkout"
+  fi
+
+  default_cwd=$cwd_arg
+  [ -n "$default_cwd" ] || default_cwd=$(git rev-parse --show-toplevel | tr -d '\r')
+  printf '# Group review package: Tasks %s\n' "$list" > "$TMP/package.md"
+  for n in "${members[@]}"; do
+    mstate="$ws/task-$n-step.json"
+    [ -f "$mstate" ] || die "Task $n has no step state; run task-step start first" 6
+    sbase=$(jq -r '.base' "$mstate" | tr -d '\r')
+    sheld=$(jq -r '.heldHead // empty' "$mstate" | tr -d '\r')
+    [ -n "$sheld" ] || die "Task $n has no held head; run task-step hold first" 6
+    bases+=("$sbase") helds+=("$sheld")
+    mcwd=$(jq -r '.heldCwd // empty' "$mstate" | tr -d '\r')
+    [ -n "$mcwd" ] || mcwd=$default_cwd
+    seen=0
+    for i in ${check_dirs[@]+"${!check_dirs[@]}"}; do [ "${check_dirs[$i]}" != "$mcwd" ] || seen=1; done
+    [ "$seen" -eq 1 ] || check_dirs+=("$mcwd")
+    lout=$(bash "$HERE/lens-route" "$plan" --task "$n" 2>&1); lrc=$?
+    [ "$lrc" -eq 0 ] || die "lens-route: $(tr -d '\r' <<<"$lout" | head -n 1)"
+    lenses=$(sed -n 's/^lens [^ ]* criteria=\(.*\)$/\1/p' <<<"$lout" | tr -d '\r' | awk 'NR > 1 { printf ", " } { printf "%s", $0 }')
+    pkgout=$(bash "$HERE/review-package" "$plan" "$sbase" "$sheld" "$TMP/task-$n.diff"); rc=$?
+    [ "$rc" -ne 3 ] || no_commit "$n" "$sbase"
+    [ "$rc" -eq 0 ] || { printf '%s\n' "$pkgout" >&2; exit "$rc"; }
+    {
+      printf '\n## Task %s\n\n**Brief:** %s\n**Report:** %s\n**Commits:** %s..%s\n' \
+        "$n" "$ws/task-$n-brief.md" "$ws/task-$n-report.md" "${sbase:0:7}" "${sheld:0:7}"
+      [ -z "$lenses" ] || printf '**Lenses:** %s\n' "$lenses"
+      tail -n +2 "$TMP/task-$n.diff" | sed 's/^## /### /'
+    } >> "$TMP/package.md"
+  done
+
+  require_suite_base "$(git rev-parse --verify --quiet "${bases[0]}^{commit}")" "${members[0]}"
+
+  route=$(bash "$HERE/review-route" "$plan" --task "${members[@]}" 2>"$TMP/route.err"); rrc=$?
+  if [ "$rrc" -eq 0 ]; then
+    primary=$(route_field primary) fallback=$(route_field fallback)
+  else
+    primary=dagents:judge-opus fallback=-
+    note=" (review-route exited $rrc: $(tr -d '\r' < "$TMP/route.err" | head -n 1))"
+  fi
+  case $primary in
+    codex:light) judge=$fallback ;;
+    codex:*) judge=dagents:judge-opus ;;
+    *) judge=$primary ;;
+  esac
+  case $judge in dagents:*) ;; *) judge=dagents:judge-opus ;; esac
+
+  [ -f "$template" ] || die "missing template $template"
+  prompt_text "$template" | fill '[GROUP_LIST]' "$list" '[PACKAGE_FILE]' "$pkg" \
+    '[REPORT_FILE]' "$ws/group-$list-review-report.md" '[PLUGIN_ROOT]' "$plugin_root" > "$TMP/prompt.md"
+  unexpanded=$(template_placeholder "$template" "$TMP/prompt.md")
+  [ -s "$TMP/prompt.md" ] && [ -z "$unexpanded" ] || die "group prompt is empty or holds an unexpanded placeholder ${unexpanded:-}"
+
+  id_line="check identity: clean" at_line="check attribution: clean"
+  for i in "${!members[@]}"; do
+    line=$(check_identity "${bases[$i]}" "${helds[$i]}")
+    if [ "$id_line" = "check identity: clean" ] && [ "$line" != "$id_line" ]; then
+      id_line="check identity: Task ${members[$i]}: ${line#check identity: }"
+    fi
+    line=$(check_attribution "${bases[$i]}" "${helds[$i]}")
+    if [ "$at_line" = "check attribution: clean" ] && [ "$line" != "$at_line" ]; then
+      at_line="check attribution: Task ${members[$i]}: ${line#check attribution: }"
+    fi
+  done
+
+  rm -f "$ws/group-$list-review-report.md"
+  cp "$TMP/package.md" "$pkg" && cp "$TMP/prompt.md" "$prompt" || die "cannot write $pkg or $prompt"
+  for mcwd in "${check_dirs[@]}"; do
+    snap=$(tracked_snapshot "$mcwd") || die "cannot record the tracked files of $mcwd for the verdict check"
+    snaps="$snaps$snap"$'\n'
+  done
+  old_base=$(suite_base_sha "$last_step")
+  old_suite=$(jq -r '.suite // empty' "$last_step" | tr -d '\r')
+  t0=$(date +%s)
+  jq -n --argjson tasks "$(printf '%s\n' "${members[@]}" | jq -sc .)" --arg rh "$ghead" --argjson t0 "$t0" \
+    --argjson checks "$(printf '%s' "$snaps" | jq -sc .)" \
+    '{tasks: $tasks, reviewHead: $rh, t0: $t0, reviewChecks: $checks}' > "$TMP/gstate.new" && dr_replace "$gstate" "$TMP/gstate.new" || die "cannot write $gstate"
+  for n in "${members[@]}"; do
+    mstate="$ws/task-$n-step.json"
+    # A member held with --head is a wave task: its own held head is what was reviewed.
+    jq --arg g "$ghead" --argjson t0 "$t0" --arg list "$list" \
+      '.reviewHead = (if (.head // "") != "" then .heldHead else $g end) | .t0 = $t0 | .round = 0 | .group = $list' \
+      "$mstate" > "$TMP/mstate.new" && dr_replace "$mstate" "$TMP/mstate.new" || die "cannot update $mstate"
+  done
+  jq --arg suite "$suite_arg" --arg sbase "$suite_base_sha_arg" \
+    '(if $suite == "" then . else .suite = $suite end) | (if $sbase == "" then . else .suiteBase = $sbase end)' \
+    "$last_step" > "$TMP/last_step.new" && dr_replace "$last_step" "$TMP/last_step.new" || die "cannot update $last_step"
+  drop_base_cache "$last_step" "${members[${#members[@]}-1]}" "$old_base" "$old_suite"
+
+  printf 'group %s: packaged %s task(s) at head %s, package %s\n' "$list" "${#members[@]}" "${ghead:0:7}" "$pkg"
+  printf 'seat: %s prompt: %s%s\n' "$judge" "$prompt" "$note"
+  printf '%s\n%s\n' "$id_line" "$at_line"
+  printf 'state: group %s review-head %s round 0 t0 %s\n' "$list" "${ghead:0:7}" "$t0"
+  budget=$(plan_budget_line "$HERE" task-step:review-group "$src" "$ledger" | budget_of)
+  printf '%s\n' "${budget:-budget: unknown}"
+}
+
+# parse_report REPORT MODE TASKS GROUP: checks the judge report grammar and
+# prints one record per line: "K\t<verdict key line>", "F\t<severity>\t<task>\t
+# <file>\t<line>\t<one-liner>", "C\t<cannot-verify item>". On the first
+# refusal it prints "E\t<reason>" and exits 1. MODE is review or rereview;
+# TASKS is the comma list whose verdict keys a group report must carry.
+parse_report() {
+  tr -d '\r' < "$1" | awk -v mode="$2" -v tasks="$3" -v group="$4" -v first="$first" '
+    function err(s) { print "E\t" s; bad = 1; exit 1 }
+    function need(key, allowed, v) {
+      if (!(key in KV)) err("missing verdict line '"'"'" key ": …'"'"'")
+      v = KV[key]
+      if (allowed == "SCORES") {
+        if (v !~ /^spec [0-9]+ \/ scope [0-9]+ \/ verification [0-9]+ \/ quality [0-9]+$/) err("bad verdict line: " KL[key])
+        n = split(v, w, " ")
+        for (j = 2; j <= n; j += 3) if (w[j] + 0 < 1 || w[j] + 0 > 20) err("bad verdict line: " KL[key])
+      } else if (allowed == "COUNT") {
+        if (v !~ /^[0-9]+$/) err("bad verdict line: " KL[key])
+      } else if (index("|" allowed "|", "|" v "|") == 0) err("bad verdict line: " KL[key])
+    }
+    BEGIN { nt = split(tasks, T, ","); for (i = 1; i <= nt; i++) LISTED[T[i]] = 1 }
+    !started {
+      if ($0 ~ /^[ \t]*$/) next
+      if ($0 != "## Verdict") err("does not open with ## Verdict")
+      started = 1; sect = "Verdict"; nsect = 1; next
+    }
+    /^## / {
+      sect = substr($0, 4); sub(/[ \t]+$/, "", sect); nsect++
+      # A near miss would leave its findings unread under an unknown section.
+      if (tolower(sect) ~ /^(finding|cannot verif)/ && sect != "Findings" && sect != "Cannot verify" && sect != "Finding verdicts")
+        err("line " NR ": ## " sect " is not ## Findings or ## Cannot verify")
+      if (sect == "Codex findings") codex_at = nsect
+      next
+    }
+    # A finding under any other heading, a near miss or a ### Findings
+    # included, would be read by no rule. A re-review verdict line may copy
+    # the tagged form of the fix message it answers.
+    sect != "Findings" && sect != "Finding verdicts" && /^- \[(Critical|Important|Minor)\] / {
+      err("line " NR " is a finding line under ## " sect ", not ## Findings: " $0)
+    }
+    sect == "Verdict" {
+      if ($0 !~ /^[^:]+: .+$/) next
+      key = $0; sub(/: .*$/, "", key)
+      val = substr($0, length(key) + 3); sub(/[ \t]+$/, "", val)
+      if (!(key in KV)) { KV[key] = val; KL[key] = $0 }
+      out[++no] = "K\t" $0
+      next
+    }
+    sect == "Findings" && /^- / {
+      if (tolower($0) ~ /^- none\.?[ \t]*$/) next
+      if ($0 !~ /^- \[(Critical|Important|Minor)\] (\(Task [0-9]+\) )?[^ ].*:[0-9]+(-[0-9]+)?(\([^() ]+\))? (—|-) .+$/) err("line " NR " is not a finding line: " $0)
+      rest = substr($0, 4); sev = rest; sub(/\].*$/, "", sev)
+      rest = substr(rest, length(sev) + 3)
+      task = ""
+      if (rest ~ /^\(Task [0-9]+\) /) {
+        task = rest; sub(/\).*$/, "", task); sub(/^\(Task /, "", task)
+        rest = substr(rest, index(rest, ") ") + 2)
+      }
+      if (group && (task == "" || !(task in LISTED))) err("line " NR " is not a finding line: " $0)
+      if (!group && task != "") err("line " NR " is not a finding line: " $0)
+      if (task == "") task = first
+      if (sev != "Minor") serious[task]++
+      # The path may hold spaces, so the location ends at the first
+      # ":<line> — " rather than at the first space.
+      match(rest, /:[0-9]+(-[0-9]+)?(\([^() ]+\))? (—|-) /)
+      loc = substr(rest, 1, RSTART + RLENGTH - 1); sub(/ (—|-) $/, "", loc)
+      # A slip such as ":71-76(diff)" names the range before its parenthetical.
+      sub(/\([^() ]+\)$/, "", loc)
+      one = substr(rest, RSTART + RLENGTH)
+      match(loc, /:[0-9]+(-[0-9]+)?$/)
+      out[++no] = "F\t" sev "\t" task "\t" substr(loc, 1, RSTART - 1) "\t" substr(loc, RSTART + 1) "\t" one
+      next
+    }
+    sect == "Cannot verify" && /^- / {
+      if (tolower($0) ~ /^- none\.?[ \t]*$/) next
+      out[++no] = "C\t" substr($0, 3)
+      next
+    }
+    # The reviewer prompts end a cut Minor list with this count line, which a
+    # group report prefixes with the member task.
+    sect == "Findings" && /^(\(Task [0-9]+\) )?\([1-9][0-9]* more Minor left out\)$/ {
+      lo = ""
+      if ($0 ~ /^\(Task /) { lo = substr($0, 7); sub(/\).*$/, "", lo) }
+      if (group && lo != "" && (lo in LISTED)) next
+      if (!group && lo == "") next
+    }
+    # Anything else under these two headings would be dropped unread, so a
+    # line that is neither a bullet nor its indented detail is refused.
+    sect == "Findings" || sect == "Cannot verify" {
+      if ($0 ~ /^[ \t]*$/ || $0 ~ /^(  |\t)/ || tolower($0) ~ /^none\.?[ \t]*$/) next
+      err("line " NR " under ## " sect " is neither a bullet nor an indented detail line: " $0)
+    }
+    END {
+      if (bad) exit 1
+      if (!started) err("does not open with ## Verdict")
+      if (mode == "rereview") {
+        need("fix round", "addressed|open"); need("open", "COUNT")
+        if (KV["fix round"] == "open" && !serious[first]) err("fix round: open with no Critical or Important finding under ## Findings")
+      } else if (group) for (i = 1; i <= nt; i++) {
+        need("Task " T[i] " spec", "pass|fail|cannot-verify")
+        need("Task " T[i] " quality", "approved|changes")
+        need("Task " T[i] " scores", "SCORES")
+        if ((KV["Task " T[i] " spec"] == "fail" || KV["Task " T[i] " quality"] == "changes") && !serious[T[i]])
+          err("Task " T[i] ": spec: fail or quality: changes with no Critical or Important (Task " T[i] ") finding under ## Findings")
+      } else {
+        need("spec", "pass|fail|cannot-verify"); need("quality", "approved|changes"); need("scores", "SCORES")
+        if ((KV["spec"] == "fail" || KV["quality"] == "changes") && !serious[first])
+          err("spec: fail or quality: changes with no Critical or Important finding under ## Findings")
+      }
+      if (codex_at && codex_at != nsect) err("## Codex findings is not the report'"'"'s last section")
+      for (i = 1; i <= no; i++) print out[i]
+    }'
+}
+
+# restore_hints DIR RECORDED NOW: for each changed path on stdin (one JSON
+# string per line; RECORDED and NOW are dirty_list arrays), its name and
+# then "  restore: <command>", the command that puts back what the snapshot
+# recorded. A path dirty at review time held uncommitted edits, so it comes
+# back from its recorded content, never from HEAD. A snapshot taken before
+# contents were stored has none to read. The snapshot is read back from the
+# task's state file, so a path outside the work tree or a hash that is no
+# object id gets no command: the session runs these lines as printed.
+restore_hints() {
+  local root p h line rmode nmode nh q link x
+  root=$(git -C "$1" rev-parse --show-toplevel | tr -d '\r')
+  while IFS= read -r line; do
+    [ -n "$line" ] || continue
+    p=$(jq -r . <<<"$line" | tr -d '\r')
+    [ -n "$p" ] || continue
+    # On stdin: jq.exe cannot open the POSIX form of a temporary path.
+    h=$(jq -r --arg p "$p" 'map(select(.path == $p))[0].hash // empty' < "$2" | tr -d '\r')
+    rmode=$(jq -r --arg p "$p" 'map(select(.path == $p))[0].mode // empty' < "$2" | tr -d '\r')
+    nh=$(jq -r --arg p "$p" 'map(select(.path == $p))[0].hash // empty' < "$3" | tr -d '\r')
+    nmode=$(jq -r --arg p "$p" 'map(select(.path == $p))[0].mode // empty' < "$3" | tr -d '\r')
+    printf '%s\n' "$p"
+    if [ -n "$h" ] && [ "$h" = "$nh" ] && [ -n "$rmode" ] && [ -n "$nmode" ] && [ "$rmode" != "$nmode" ]; then
+      printf '  restore: none: only its mode changed (%s -> %s); restore it with chmod by hand\n' "$rmode" "$nmode"
+      continue
+    fi
+    case /$p/ in
+      //* | */../*)
+        printf '  restore: none: the recorded path is outside the work tree; restore it by hand\n'
+        continue ;;
+    esac
+    # A link swapped in after the review would carry a restore outside the tree.
+    link="" q=$p
+    while [ -n "$q" ]; do
+      [ ! -L "$root/$q" ] || link=$q
+      case $q in */*) q=${q%/*} ;; *) q="" ;; esac
+    done
+    if [ -n "$link" ]; then
+      printf '  restore: none: %s is a symbolic link now; restore it by hand\n' "$link"
+      continue
+    fi
+    if [ -z "$h" ]; then
+      printf '  restore: git -C %q checkout -- %q\n' "$root" "$p"
+    elif [ "$h" = deleted ]; then
+      printf '  restore: rm -f -- %q\n' "$root/$p"
+    elif ! [[ $h =~ ^([0-9a-f]{40}|[0-9a-f]{64})$ ]]; then
+      printf '  restore: none: the recorded content hash is no object id; restore it by hand\n'
+    elif git -C "$root" cat-file -e "$h" 2>/dev/null; then
+      x=""
+      [ "$rmode" != 100755 ] || x=$(printf ' && chmod +x -- %q' "$root/$p.dagents-restore")
+      printf '  restore: rm -f -- %q && git -C %q cat-file --filters --path=%q %q > %q%s && mv -f -- %q %q\n' \
+        "$root/$p.dagents-restore" "$root" "$p" "$h" "$root/$p.dagents-restore" "$x" "$root/$p.dagents-restore" "$root/$p"
+    else
+      printf '  restore: none: its content at review time (%s) was not stored; restore it by hand\n' "$h"
+    fi
+  done
+}
+
+# check_tracked: the check line, after comparing every snapshot the review
+# step recorded with its checkout now. Exits 6 on a change, naming it.
+check_tracked() {
+  local vstate=$1 snaps k snap dir old new changed recorded now
+  if [ "$vgroup" -eq 1 ]; then
+    snaps=$(jq -c '(.reviewChecks // [])[]' "$vstate" | tr -d '\r') || die "cannot read $vstate"
+  else
+    snaps=$(jq -c '.reviewCheck // empty' "$vstate" | tr -d '\r') || die "cannot read $vstate"
+  fi
+  k=$(printf '%s' "$snaps" | grep -c .)
+  # Group state is as new as the check, so a group without one lost it; a
+  # task's state may come from a review step that predates the check.
+  if [ "$k" -eq 0 ] && [ "$vgroup" -eq 1 ]; then
+    die "group $list recorded no tracked-file check; run task-step review --group for it first" 6
+  elif [ "$k" -eq 0 ]; then
+    echo "check tracked: not recorded (the review step predates this check)"
+    return
+  fi
+  [ -z "$cwd_arg" ] || [ "$k" -eq 1 ] || die "--cwd names one checkout; this group recorded $k"
+  while IFS= read -r snap; do
+    dir=$cwd_arg
+    [ -n "$dir" ] || dir=$(jq -r '.cwd' <<<"$snap" | tr -d '\r')
+    [ -d "$dir" ] || die "bad --cwd: $dir"
+    old=$(jq -r '.head' <<<"$snap" | tr -d '\r')
+    new=$(git -C "$dir" rev-parse HEAD 2>/dev/null | tr -d '\r')
+    [ -n "$new" ] || die "bad --cwd: $dir"
+    if [ "$new" != "$old" ]; then
+      {
+        printf 'task-step: HEAD moved during the review in %s (%s -> %s); files changed since:\n' "$dir" "${old:0:7}" "${new:0:7}"
+        git -C "$dir" -c core.quotepath=off diff --name-only --no-renames "$old" | tr -d '\r'
+      } >&2
+      exit 6
+    fi
+    jq -c '.dirty' <<<"$snap" > "$TMP/recorded" || die "cannot read $vstate"
+    dirty_list "$dir" > "$TMP/now" || die "cannot list the tracked changes in $dir"
+    # An entry an older step file recorded without a mode compares on its hash.
+    recorded=$TMP/recorded now=$TMP/now
+    # jq.exe cannot open the POSIX form of a temporary path.
+    if command -v cygpath >/dev/null 2>&1; then recorded=$(cygpath -m "$recorded"); now=$(cygpath -m "$now"); fi
+    changed=$(jq -r -n --slurpfile r "$recorded" --slurpfile n "$now" '
+      ($r[0] | map({key: .path, value: .}) | from_entries) as $R
+      | ($n[0] | map({key: .path, value: .}) | from_entries) as $N
+      | ([$R, $N | keys[]] | unique)[] as $p
+      | select($R[$p] == null or $N[$p] == null or $R[$p].hash != $N[$p].hash
+               or ($R[$p].mode != null and $R[$p].mode != $N[$p].mode))
+      | $p | tojson') || die "cannot compare the tracked changes in $dir"
+    if [ -n "$changed" ]; then
+      {
+        printf 'task-step: tracked files changed during the review in %s; run a file'"'"'s restore command only when the review seat made the change, and keep any other writer'"'"'s edit:\n' "$dir"
+        restore_hints "$dir" "$TMP/recorded" "$TMP/now" <<<"$changed"
+      } >&2
+      exit 6
+    fi
+  done <<<"$snaps"
+  echo "check tracked: clean"
+}
+
+# plan_named_commands TASK STEP_FILE: the baseline commands the plan names for
+# TASK, one per line: the step file's suite command, the header's Integration
+# check, then the first code span of each of the task's Run: and **Check:**
+# lines outside fenced blocks. Each is trimmed of edge blanks, as settle_item
+# trims the seat's text, and a span left empty names nothing. Reads $src, the
+# amended plan. A suite command with a newline is left out: a one-line item can
+# never equal it.
+plan_named_commands() {
+  local n=$1 step=$2 suite line integ
+  suite=$(jq -r '.suite // empty' "$step" | tr -d '\r' | sed -E 's/^[[:blank:]]+//; s/[[:blank:]]+$//')
+  case $suite in '' | *$'\n'*) ;; *) printf '%s\n' "$suite" ;; esac
+  line=$(plan_header "$src" | plan_lines 'Integration check' | sed -n 1p)
+  integ=$(header_command "${line#\*\*Integration check:\*\*}")
+  [ -z "$integ" ] || [ "$integ" = none ] || printf '%s\n' "$integ"
+  # A lone * before a blank is a list marker, so the ** of **Check:** is never
+  # stripped. A span opened by a double backtick, unclosed, empty or closed by
+  # a double backtick names nothing.
+  plan_task_text "$src" "$n" | awk "$_PLAN_AWK"'
+    in_fence($0) { next }
+    {
+      rest = $0
+      while (match(rest, /^[ \t|]+/) || match(rest, /^([-*+]|[0-9]+[.)])[ \t]/)) rest = substr(rest, RLENGTH + 1)
+      if (index(rest, "Run:") == 1) rest = substr(rest, 5)
+      else if (index(rest, "**Check:**") == 1) rest = substr(rest, 11)
+      else next
+      i = index(rest, "`")
+      if (!i) next
+      rest = substr(rest, i + 1)
+      if (substr(rest, 1, 1) == "`") next
+      j = index(rest, "`")
+      if (!j || substr(rest, j + 1, 1) == "`") next
+      span = substr(rest, 1, j - 1)
+      gsub(/^[ \t]+|[ \t]+$/, "", span)
+      if (span != "") print span
+    }
+  '
+}
+
+# settle_item ITEM BASE HEAD LOG: answers one structured cannot-verify item.
+# Prints "<exists|baseline>\t<evidence>\t<match|mismatch>\t<check>, expect <answer>"
+# and returns 0; returns 1 for free text, an item without expect, a malformed
+# item or a check that could not run, and 2 for a baseline command the plan
+# does not name (a whole line of $named_file), and 8 for a baseline run the
+# heavy-run slot kept waiting.
+settle_item() {
+  local item=$1 base=$2 head=$3 log=$4 rest spec want got res target where sha hit ev cmd code grc
+  case $item in
+    'cannot-verify: exists '*' — '*)
+      rest=${item#cannot-verify: exists }
+      spec=${rest%% — *}
+      case $spec in *', expect '*) ;; *) return 1 ;; esac
+      want=${spec##*, expect }
+      spec=${spec%, expect *}
+      case $want in present | absent) ;; *) return 1 ;; esac
+      where=${spec##* at }
+      target=${spec% at *}
+      case $where in base) sha=$base ;; head) sha=$head ;; *) return 1 ;; esac
+      case $target in '' | *' '*) return 1 ;; esac
+      [ -n "$sha" ] || return 1
+      # An unknown commit, a shallow clone or a wrong directory must reach the
+      # ruling seat, not read as "absent".
+      git cat-file -e "$sha^{commit}" 2>/dev/null || return 1
+      got=present
+      if git cat-file -e "$sha:${target#./}" 2>/dev/null; then
+        ev="path present"
+      elif [[ $target == */* ]]; then
+        ev="path absent" got=absent
+      else
+        # git grep exits 1 for no match and 141 when head closed the pipe on a hit.
+        hit=$(git grep -InwF -e "$target" "$sha" 2>/dev/null | head -n 1 | tr -d '\r'; exit "${PIPESTATUS[0]}")
+        grc=$?
+        case $grc in 0 | 1 | 141) ;; *) return 1 ;; esac
+        if [ -n "$hit" ]; then
+          ev=$(printf '%s\n' "${hit#"$sha":}" | awk -F: '{ print $1 ":" $2 }')
+        else
+          ev=absent got=absent
+        fi
+      fi
+      res=mismatch; [ "$got" != "$want" ] || res=match
+      printf 'exists\t%s\t%s\texists %s, expect %s\n' "$ev" "$res" "$spec" "$want" ;;
+    'cannot-verify: baseline '*' — '*)
+      rest=${item#cannot-verify: baseline }
+      spec=${rest%% — *}
+      case $spec in *', expect '*) ;; *) return 1 ;; esac
+      want=${spec##*, expect }
+      cmd=${spec%, expect *}
+      case $want in pass | fail) ;; *) return 1 ;; esac
+      cmd=${cmd#"${cmd%%[![:blank:]]*}"}
+      cmd=${cmd%"${cmd##*[![:blank:]]}"}
+      [ -n "$cmd" ] || return 1
+      # The seat's text runs only when, after trimming, it is byte for byte a
+      # command the plan names, so a review seat cannot choose what runs on the
+      # controller host.
+      [ -n "${named_file:-}" ] && [ -r "$named_file" ] && LC_ALL=C grep -qxF -- "$cmd" "$named_file" || return 2
+      [ -n "$base" ] || return 1
+      code=$(run_at_base "$base" "$cmd" "$log") || return 1
+      [ "$code" != busy ] || return 8
+      # Only an exit the command itself produced answers pass or fail: a
+      # timeout, a command that cannot run and one that is not found go to the seat.
+      ! suite_unfinished "$code" || return 1
+      got=fail; [ "$code" != 0 ] || got=pass
+      res=mismatch; [ "$got" != "$want" ] || res=match
+      printf 'baseline\texit %s, log %s\t%s\tbaseline %s, expect %s\n' "$code" "$log" "$res" "$cmd" "$want" ;;
+    *) return 1 ;;
+  esac
+}
+
+# settle_cannot_verify: do_verdict's helper. It answers a single task's
+# structured cannot-verify items and removes them from do_verdict's cvs array.
+# An answer that matches the item's expect is logged to the ledger. A mismatch
+# is never settled silently: it becomes an Important finding (file
+# cannot-verify, line 0) in do_verdict's $TMP/serious, flines and imp, so the
+# fix-file loop below writes it and the digest prints it. Free text, items
+# without expect and items it could not check reach the ruling seat. A kept
+# item loses its "cannot-verify: " prefix, which the digest line adds back.
+# A baseline item whose command the plan does not name (plan_named_commands)
+# is not run and is kept with " (command not named in the plan)" appended.
+# The k-th baseline item writes task-N-baseline-k.log. Returns 8, with cvs as
+# it was, when a baseline run found the heavy-run slot busy.
+settle_cannot_verify() {
+  local item out kind ev res label one line base head src_rc named_file bk=0 j seen="" open=()
+  [ "$vgroup" -eq 0 ] || return 0
+  named_file=$TMP/named-commands
+  plan_named_commands "$first" "$vstate" > "$named_file"
+  base=$(jq -r '.base // empty' "$vstate" | tr -d '\r')
+  head=$(jq -r '.reviewHead // empty' "$vstate" | tr -d '\r')
+  for item in ${cvs[@]+"${cvs[@]}"}; do
+    case $item in 'cannot-verify: baseline '*) bk=$((bk + 1)) ;; esac
+    out=$(settle_item "$item" "$base" "$head" "$ws/task-$first-baseline-$bk.log"); src_rc=$?
+    if [ "$src_rc" -eq 0 ]; then
+      IFS=$'\t' read -r kind ev res label <<<"$out"
+      if [ "$res" = mismatch ]; then
+        one="$label — got $ev"
+        printf '%s\tImportant\tcannot-verify\t0\t%s\n' "$first" "$one" >> "$TMP/serious"
+        flines+=("Important $first cannot-verify:0 — $one")
+        imp=$((imp + 1))
+        continue
+      fi
+      line="Task $first: Ruling: cannot-verify — settled by task-step check $kind — $ev"
+      j=$(printf '%s' "$seen" | grep -cxF -- "$line" || true)
+      j=$((j + 1))
+      seen="$seen$line"$'\n'
+      if [ ! -f "$ledger" ] || [ "$(tr -d '\r' < "$ledger" | grep -cxF -- "$line")" -lt "$j" ]; then
+        ledger_init
+        printf '%s\n' "$line" >> "$ledger"
+      fi
+    elif [ "$src_rc" -eq 8 ]; then
+      return 8
+    elif [ "$src_rc" -eq 2 ]; then
+      open+=("${item#cannot-verify: } (command not named in the plan)")
+    else
+      open+=("${item#cannot-verify: }")
+    fi
+  done
+  cvs=(${open[@]+"${open[@]}"})
+}
+
+# verdict_val KEY: the value of the first Verdict line with that key, from
+# do_verdict's vals ("<key>\t<value>" entries).
+verdict_val() {
+  local v
+  for v in ${vals[@]+"${vals[@]}"}; do
+    [ "${v%%$'\t'*}" != "$1" ] || { printf '%s' "${v#*$'\t'}"; return; }
+  done
+}
+
+# suite_check: reads the suite record for the review head and sets suite_state
+# (none|pass|red|notrun|busy) and suite_line; the findings a red suite adds are
+# written to $TMP/suite-findings, one "task, severity, file, line, summary" row
+# per new failing line, uncapped.
+suite_check() {
+  local target st rh head7 row kind code log fails nfail nnew nbase line suite_cmd
+  suite_state=none suite_line="suite: none recorded"
+  : > "$TMP/suite-findings"
+  target=${members[${#members[@]}-1]}
+  st=$ws/task-$target-step.json
+  require_step_file "$st"
+  suite_cmd=$(jq -r '.suite // empty' "$st" | tr -d '\r')
+  [ -n "$suite_cmd" ] || return 0
+  if [ "$vgroup" -eq 1 ] && [ -n "$(jq -r '.wave // empty' "$st" | tr -d '\r')" ]; then return 0; fi
+  rh=$(jq -r '.reviewHead // empty' "$vstate" | tr -d '\r')
+  head7=${rh:0:7}
+  row=$(suite_row "$st" "$rh" "${cwd_arg:-.}")
+  if [ -z "$row" ]; then
+    suite_state=notrun suite_line="suite: not run ($suite_cmd)"
+    return 0
+  fi
+  IFS=$'\t' read -r _ kind _ code log _ <<<"$row"
+  suite_log=$log
+  if [ "$code" = 0 ]; then
+    suite_state=pass suite_line="suite: pass ($kind)"
+    return 0
+  fi
+  suite_state=red
+  if suite_unfinished "$code"; then
+    fails=$(suite_failing_lines "$log" || true)
+    fails="${fails:+$fails$'\n'}suite did not finish (exit $code)"
+  else
+    fails=$(suite_fail_set "$log" "$code")
+  fi
+  printf '%s\n' "$fails" > "$TMP/suite-fails"
+  suite_base_lines "$st" "$target" "${cwd_arg:-.}" > "$TMP/suite-base"
+  if [ $? -eq 8 ]; then
+    suite_state=busy suite_line="suite: busy"
+    return 0
+  fi
+  if [ -s "$TMP/suite-base" ]; then grep -vxF -f "$TMP/suite-base" "$TMP/suite-fails" > "$TMP/suite-new"; else cp "$TMP/suite-fails" "$TMP/suite-new"; fi
+  nfail=$(grep -c '' "$TMP/suite-fails")
+  nnew=$(grep -c '' "$TMP/suite-new")
+  nbase=$((nfail - nnew))
+  suite_line="suite: red ($nnew failing, $nbase baseline)"
+  while IFS= read -r line; do
+    # The unnamed marker only keeps a base line from matching; the finding
+    # names the exit.
+    [[ $line =~ ^(command\ exit\ [0-9]+)\ \(unnamed\ [0-9]+-[0-9]+\)$ ]] && line=${BASH_REMATCH[1]}
+    case $line in
+      'suite did not finish'*) printf '%s\tImportant\tsuite\t0\tsuite: %s at %s\n' "$target" "$line" "$head7" ;;
+      *) line=${line//$'\t'/ }; printf '%s\tImportant\tsuite\t0\tsuite: %s fails at %s\n' "$target" "${line:0:200}" "$head7" ;;
+    esac
+  done < "$TMP/suite-new" > "$TMP/suite-findings"
+}
+
+# busy_exit: do_verdict's exit for a base run the heavy-run slot kept waiting.
+busy_exit() {
+  if [ "$vgroup" -eq 1 ]; then printf 'group %s: verdict from %s\n' "$list" "$rpath"
+  else printf 'task %s: verdict from %s\n' "$idlist" "$rpath"; fi
+  printf 'suite: busy\n'
+  exit 8
+}
+
+do_verdict() {
+  local n list vstate rpath mode check_line recs rc rec tag rest sev task file line one t r fix l nv i room nc budget
+  local k is_req used nx reviewed
+  local members=() fixes=() vlines=() flines=() cvs=() minors=() req=() vals=() extras=()
+  local crit=0 imp=0 minor=0 ns=0 suite_more=0 suite_fix= suite_log=
+  if [ "$vgroup" -eq 1 ]; then
+    while IFS= read -r n; do members+=("$n"); done < <(printf '%s\n' "${ids[@]}" | sort -n -u)
+    list=$(IFS=,; echo "${members[*]}")
+    vstate=$ws/group-$list-step.json
+    [ -f "$vstate" ] && [ -n "$(jq -r '.reviewHead // empty' "$vstate" | tr -d '\r')" ] \
+      || die "run task-step review --group for group $list first" 6
+    rpath=$ws/group-$list-review-report.md
+  else
+    members=("$first")
+    list=$first
+    vstate=$state
+    [ -f "$vstate" ] && [ -n "$(jq -r '.reviewHead // empty' "$vstate" | tr -d '\r')" ] \
+      || die "run task-step review for task $first first" 6
+    r=$(jq -r '.round // 0' "$vstate" | tr -d '\r')
+    # A review run again at the round the step file is at wrote the report
+    # the verdict reads; the round's re-review report is older.
+    reviewed=$(jq -r '.reviewRound // empty' "$vstate" | tr -d '\r')
+    if [ "${r:-0}" -ge 1 ] && [ "$reviewed" = "${r:-0}" ]; then
+      [ -z "$rereview_arg" ] || die "Task $first was reviewed again at round $r: run verdict without --rereview" 6
+    elif [ -z "$rereview_arg" ]; then
+      [ "${r:-0}" -lt 1 ] || die "Task $first is at re-review round $r: run verdict with --rereview $r" 6
+    elif [ "$rereview_arg" != "${r:-0}" ]; then
+      die "Task $first's step file is at round ${r:-0}, not $rereview_arg" 6
+    fi
+    rpath=$ws/task-$first-review-report.md
+    [ -z "$rereview_arg" ] || rpath=$ws/task-$first-rereview-$rereview_arg-report.md
+  fi
+  mode=review
+  [ -z "$rereview_arg" ] || mode=rereview
+
+  [ -z "$cwd_arg" ] || [ -d "$cwd_arg" ] || die "bad --cwd: $cwd_arg"
+  check_line=$(check_tracked "$vstate"); rc=$?
+  [ "$rc" -eq 0 ] || exit "$rc"
+
+  [ -f "$rpath" ] || die "no report at $rpath: the seat wrote none" 5
+  recs=$(parse_report "$rpath" "$mode" "$list" "$vgroup"); rc=$?
+  [ "$rc" -eq 0 ] || die "$rpath: ${recs#E$'\t'}" 5
+
+  suite_check
+  if [ "$suite_state" = notrun ]; then
+    if [ "$vgroup" -eq 1 ]; then printf 'group %s: verdict from %s\n' "$list" "$rpath"
+    else printf 'task %s: verdict from %s\n' "$idlist" "$rpath"; fi
+    printf '%s\n' "$suite_line"
+    exit 7
+  fi
+  [ "$suite_state" != busy ] || busy_exit
+
+  : > "$TMP/serious"
+  while IFS= read -r rec; do
+    tag=${rec%%$'\t'*} rest=${rec#*$'\t'}
+    case $tag in
+      K) vlines+=("$rest") ;;
+      C) cvs+=("$rest") ;;
+      F)
+        IFS=$'\t' read -r sev task file line one <<<"$rest"
+        case $sev in
+          Critical) crit=$((crit + 1)) ;;
+          Important) imp=$((imp + 1)) ;;
+          *) minor=$((minor + 1)); minors+=("Task $task: minor (deferred): $file:$line — $one"); continue ;;
+        esac
+        flines+=("$sev $task $file:$line — $one")
+        printf '%s\t%s\t%s\t%s\t%s\n' "$task" "$sev" "$file" "$line" "$one" >> "$TMP/serious"
+        ;;
+    esac
+  done <<<"$recs"
+  settle_cannot_verify
+  [ $? -ne 8 ] || busy_exit
+
+  if [ -s "$TMP/suite-findings" ]; then
+    cat "$TMP/suite-findings" >> "$TMP/serious"
+    while IFS=$'\t' read -r task sev file line one; do
+      imp=$((imp + 1))
+      ns=$((ns + 1))
+      if [ "$ns" -le 20 ]; then flines+=("$sev $task $file:$line — $one"); else suite_more=$((suite_more + 1)); fi
+    done < "$TMP/suite-findings"
+  fi
+
+  for t in "${members[@]}"; do
+    n=$(awk -F'\t' -v t="$t" '$1 == t { c++ } END { print c + 0 }' "$TMP/serious")
+    [ "$n" -gt 0 ] || continue
+    if [ "$vgroup" -eq 1 ]; then
+      r=$(jq -r '.round // 0' "$ws/task-$t-step.json" 2>/dev/null | tr -d '\r')
+    else
+      r=$(jq -r '.round // 0' "$vstate" | tr -d '\r')
+    fi
+    fix=$ws/task-$t-fix-$(( ${r:-0} + 1 )).md
+    # Past round 2 the open findings go to the breaker, so no third fix file
+    # invites a round that rereview refuses.
+    if [ "${r:-0}" -ge 2 ]; then
+      [ "$t" != "${members[${#members[@]}-1]}" ] || suite_fix="the suite log $suite_log"
+      fixes+=("breaker (round 2 of 2; $n finding$([ "$n" -eq 1 ] || echo s)$([ "$vgroup" -eq 0 ] || echo ", Task $t"))")
+      continue
+    fi
+    [ "$t" != "${members[${#members[@]}-1]}" ] || suite_fix=$fix
+    awk -F'\t' -v t="$t" -v report="$rpath" '
+      $1 == t { n++; sev[n] = $2; loc[n] = $3 ($4 == "0" ? "" : ":" $4); full[n] = $3 ":" $4; one[n] = $5 }
+      END {
+        for (i = 1; i <= n; i++) print "- " loc[i] ": " one[i]
+        print ""
+        print "Severity and detail: " report
+        for (i = 1; i <= n; i++) print "- [" sev[i] "] " full[i] " — " one[i]
+      }' "$TMP/serious" > "$fix" || die "cannot write $fix"
+    fixes+=("$fix ($n finding$([ "$n" -eq 1 ] || echo s))")
+  done
+
+  for l in ${minors[@]+"${minors[@]}"}; do
+    # grep -c reads the whole ledger: grep -q would close the pipe early and,
+    # under pipefail, a SIGPIPE'd tr would read as "not there yet".
+    if [ -f "$ledger" ] && [ "$(tr -d '\r' < "$ledger" | grep -cxF -- "$l")" -gt 0 ]; then continue; fi
+    ledger_init
+    printf '%s\n' "$l" >> "$ledger"
+  done
+
+  if [ "$vgroup" -eq 1 ]; then
+    printf 'group %s: verdict from %s\n' "$list" "$rpath"
+  else
+    printf 'task %s: verdict from %s\n' "$idlist" "$rpath"
+  fi
+  # The verdict keys the fix loop reads are always printed, a group's as one
+  # line per member; only the other Verdict lines are cut to fit 12 lines.
+  if [ "$vgroup" -eq 1 ]; then
+    for t in "${members[@]}"; do req+=("Task $t spec" "Task $t quality" "Task $t scores"); done
+  elif [ "$mode" = rereview ]; then
+    req=("fix round" "open")
+  else
+    req=(spec quality scores)
+  fi
+  used="|"
+  for l in ${vlines[@]+"${vlines[@]}"}; do
+    k=${l%%: *}
+    is_req=0
+    for i in "${req[@]}"; do [ "$i" != "$k" ] || is_req=1; done
+    if [ "$is_req" -eq 1 ] && [[ $used != *"|$k|"* ]]; then
+      used="$used$k|" vals+=("$k"$'\t'"${l#*: }")
+    else
+      extras+=("$l")
+    fi
+  done
+  nv=0
+  if [ "$vgroup" -eq 1 ]; then
+    for t in "${members[@]}"; do
+      printf 'Task %s: spec %s; quality %s; scores %s\n' "$t" \
+        "$(verdict_val "Task $t spec")" "$(verdict_val "Task $t quality")" "$(verdict_val "Task $t scores")"
+      nv=$((nv + 1))
+    done
+  else
+    for k in "${req[@]}"; do printf '%s: %s\n' "$k" "$(verdict_val "$k")"; nv=$((nv + 1)); done
+  fi
+  nx=${#extras[@]} room=$((12 - nv))
+  if [ "$nx" -eq 0 ]; then
+    :
+  elif [ "$nx" -le "$room" ]; then
+    for i in "${!extras[@]}"; do printf '%s\n' "${extras[$i]}"; done
+    nv=$((nv + nx))
+  else
+    [ "$room" -ge 1 ] || room=1
+    for ((i = 0; i < room - 1; i++)); do printf '%s\n' "${extras[$i]}"; done
+    printf 'verdict: %s more lines in the report\n' "$((nx - room + 1))"
+    nv=$((nv + room))
+  fi
+  printf 'findings: %s Critical, %s Important, %s Minor\n' "$crit" "$imp" "$minor"
+  [ "${#flines[@]}" -eq 0 ] || printf '%s\n' "${flines[@]}"
+  [ "$suite_more" -eq 0 ] || printf 'suite: %s more failing lines in %s\n' "$suite_more" "$suite_fix"
+  printf '%s\n' "$suite_line"
+  # Every line but the finding lines fits in 20: the first, the verdict lines,
+  # and the findings, suite, fix, minor, check and budget lines, with the suite
+  # line counting the rest when there is one, leave this many. A group too
+  # large for that still gets one line saying how many items wait.
+  room=$((20 - nv - 7))
+  [ "$suite_more" -eq 0 ] || room=$((room - 1))
+  [ "$room" -ge 1 ] || room=1
+  nc=${#cvs[@]}
+  if [ "$nc" -le "$room" ]; then
+    for i in ${cvs[@]+"${!cvs[@]}"}; do printf 'cannot-verify: %s\n' "${cvs[$i]}"; done
+  else
+    for ((i = 0; i < room - 1; i++)); do printf 'cannot-verify: %s\n' "${cvs[$i]}"; done
+    printf 'cannot-verify: %s more in the report\n' "$((nc - room + 1))"
+  fi
+  if [ "${#fixes[@]}" -eq 0 ]; then
+    echo "fix: none"
+  else
+    printf 'fix: %s' "${fixes[0]}"
+    for i in "${!fixes[@]}"; do [ "$i" -eq 0 ] || printf '; %s' "${fixes[$i]}"; done
+    echo
+  fi
+  printf 'minor: %s logged as deferred\n' "$minor"
+  printf '%s\n' "$check_line"
+  budget=$(plan_budget_line "$HERE" task-step:verdict "$src" "$ledger" | budget_of)
+  printf '%s\n' "${budget:-budget: unknown}"
+}
+
+case $sub in
+  start) do_start ;;
+  review) do_review ;;
+  hold) do_hold ;;
+  group) do_group ;;
+  verdict) do_verdict ;;
+esac

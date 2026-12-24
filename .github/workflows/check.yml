@@ -1,0 +1,167 @@
+name: Check
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# A newer push to a pull request ends its older run. A run of main is never ended: it may release.
+concurrency:
+  group: check-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+
+env:
+  # The oldest one that dagents runs on, as `engines` in its manifest names it: scripts/check.mjs holds the two together.
+  CLAUDE_VERSION: 2.1.353
+
+jobs:
+  # Manifests, versions, pages, links, names and shell; the form of the commit messages, and no AI attribution in one.
+  plugin:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    outputs:
+      programs: ${{ steps.changed.outputs.programs }}
+    steps:
+      - uses: actions/checkout@v7
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-node@v7
+        with: { node-version: "22" }
+      - uses: ./.github/actions/claude-code
+        with: { version: "${{ env.CLAUDE_VERSION }}" }
+      # A pull request's commits, or those of a push; every one where GitHub names none before them.
+      - run: timeout 100s node scripts/check.mjs manifests pages messages names shell validate --since "$SINCE"
+        env:
+          SINCE: ${{ github.event.pull_request.base.sha || github.event.before }}
+      # Whether a program or a test has changed since the last release: a change of words alone needs no whole Windows run.
+      - id: changed
+        run: |
+          if git rev-parse --verify --quiet origin/stable > /dev/null \
+            && git diff --quiet origin/stable HEAD -- plugins/dagents/scripts plugins/dagents/hooks plugins/dagents/config tests scripts .github
+          then echo programs=false; else echo programs=true; fi | tee -a "$GITHUB_OUTPUT"
+
+  suites:
+    name: suites (${{ matrix.part }}/4)
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3, 4]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: "22" }
+      - uses: ./.github/actions/shell-tools
+      # On main, those that call the programs' code directly run once more through the programs.
+      - run: timeout --kill-after=10s 36m node scripts/suites.mjs --shard ${{ matrix.part }}/4 ${{ github.ref == 'refs/heads/main' && '--spawned' || '' }}
+
+  # The cockpit's own tests, which Claude Code's kit runs.
+  cockpit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: "22" }
+      - uses: ./.github/actions/claude-code
+        with: { version: "${{ env.CLAUDE_VERSION }}" }
+      - run: timeout --kill-after=10s 440s node scripts/test-mod.mjs
+
+  windows-quick:
+    name: quick suites (Windows)
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: "22" }
+      - uses: ./.github/actions/shell-tools
+      - run: node scripts/suites.mjs --quick
+        env:
+          DR_TEST_BASH: C:/Program Files/Git/bin/bash.exe
+
+  # All of them, on main alone and only for a changed program: in eight parts it still takes about half an hour.
+  windows:
+    name: suites (Windows ${{ matrix.part }}/8)
+    needs: plugin
+    if: github.ref == 'refs/heads/main' && needs.plugin.outputs.programs == 'true'
+    runs-on: windows-latest
+    timeout-minutes: 75
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3, 4, 5, 6, 7, 8]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: "22" }
+      - uses: ./.github/actions/shell-tools
+      - run: node scripts/suites.mjs --shard ${{ matrix.part }}/8
+        env:
+          DR_TEST_BASH: C:/Program Files/Git/bin/bash.exe
+
+  # The release does not wait for it: GitHub runs short of Macs. When it fails, the commit turns red all the same.
+  mac:
+    name: suites (Mac)
+    runs-on: macos-15
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: "22" }
+      - uses: ./.github/actions/shell-tools
+      - name: The bash and the sed are macOS's own
+        run: |
+          bash --version | grep 'version 3\.2'
+          ! sed --version 2> /dev/null
+      - run: node scripts/suites.mjs macos-
+      # Without flock, as a Mac is, all above took the lock folders; the tests of lib/core look at both kinds of lock.
+      - run: brew install flock
+      - run: node scripts/suites.mjs core/ --jobs 3
+
+  release:
+    needs: [plugin, suites, cockpit, windows-quick, windows]
+    # The whole Windows run may have been left out, and a job that was left out would else hold this one up.
+    if: ${{ !cancelled() && !failure() && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    permissions:
+      contents: write
+    concurrency:
+      group: release
+      cancel-in-progress: false
+    outputs:
+      made: ${{ steps.release.outputs.made }}
+    steps:
+      - uses: actions/checkout@v7
+        with: { ref: main, fetch-depth: 0 }
+      - uses: actions/setup-node@v7
+        with: { node-version: "22" }
+      - id: release
+        run: |
+          git config user.name 'Darkraise'
+          git config user.email 'quangtc94@gmail.com'
+          timeout 300s node scripts/release.mjs dagents --checked "$GITHUB_SHA" --branch stable
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+  # What people get, once there is something new: both apps, the newest Claude Code, the plugin from the marketplace.
+  installed:
+    needs: release
+    if: ${{ !cancelled() && !failure() && needs.release.outputs.made != '' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: "22" }
+      - uses: ./.github/actions/claude-code
+        with: { version: latest }
+      - run: timeout 200s npm install --global @openai/codex@0.179.0
+      - run: timeout 260s node scripts/check.mjs --installed --version "$MADE"
+        env:
+          MADE: ${{ needs.release.outputs.made }}

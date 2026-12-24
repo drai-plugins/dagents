@@ -1,0 +1,2262 @@
+{
+  "_executor_session_field: _executor_session_field Up 'id' in <TMP>/main": {
+    "status": 1,
+    "stderr": "",
+    "stdout": ""
+  },
+  "_executor_session_field: _executor_session_field array 'id' in <TMP>/main": {
+    "status": 1,
+    "stderr": "",
+    "stdout": ""
+  },
+  "_executor_session_field: _executor_session_field bad 'id' in <TMP>/main": {
+    "status": 1,
+    "stderr": "",
+    "stdout": ""
+  },
+  "_executor_session_field: _executor_session_field codex 'blocks' in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "{\n  \"gate\": \"gate\",\n  \"assignment\": \"codex-assignment\",\n  \"successor\": \"codex-successor\",\n  \"timeout\": \"codex-timeout\",\n  \"judge\": \"codex-judge\"\n}\n"
+  },
+  "_executor_session_field: _executor_session_field codex 'nosuch' in <TMP>/main": {
+    "status": 1,
+    "stderr": "",
+    "stdout": ""
+  },
+  "_executor_session_field: _executor_session_field codex 'probe.op' in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "auth\n"
+  },
+  "_executor_session_field: _executor_session_field codex 'session_dir' in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "codex-sessions\n"
+  },
+  "_executor_session_field: _executor_session_field codex 'session_dir_env' in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "DAGENTS_CODEX_SESSION_DIR\n"
+  },
+  "_executor_session_field: _executor_session_field codex 'surfaces' in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "review\nlane\n"
+  },
+  "_executor_session_field: _executor_session_field good 'id.x' in <TMP>/main": {
+    "status": 1,
+    "stderr": "",
+    "stdout": ""
+  },
+  "_executor_session_field: _executor_session_field good 'nested' in <TMP>/main": {
+    "status": 1,
+    "stderr": "",
+    "stdout": ""
+  },
+  "_executor_session_field: _executor_session_field good 'nested..x' in <TMP>/main": {
+    "status": 1,
+    "stderr": "",
+    "stdout": ""
+  },
+  "_executor_session_field: _executor_session_field good 'nested.empty' in <TMP>/main": {
+    "status": 1,
+    "stderr": "",
+    "stdout": ""
+  },
+  "_executor_session_field: _executor_session_field good 'nested.list' in <TMP>/main": {
+    "status": 1,
+    "stderr": "",
+    "stdout": ""
+  },
+  "_executor_session_field: _executor_session_field good 'nested.n' in <TMP>/main": {
+    "status": 1,
+    "stderr": "",
+    "stdout": ""
+  },
+  "_executor_session_field: _executor_session_field good 'surfaces' in <TMP>/main": {
+    "status": 1,
+    "stderr": "",
+    "stdout": ""
+  },
+  "_executor_session_field: _executor_session_field missing 'id' in <TMP>/main": {
+    "status": 1,
+    "stderr": "",
+    "stdout": ""
+  },
+  "_executor_session_field: _executor_session_field other 'id' in <TMP>/main": {
+    "status": 1,
+    "stderr": "",
+    "stdout": ""
+  },
+  "_executor_session_field: _executor_session_field partial 'id' in <TMP>/main": {
+    "status": 1,
+    "stderr": "",
+    "stdout": ""
+  },
+  "_executor_session_field: export DAGENTS_EXECUTORS_DIR='<TMP>/executors'; _executor_session_field Up 'id' in <TMP>/main": {
+    "status": 1,
+    "stderr": "executors: Up: id is not [a-z][a-z0-9-]*\n",
+    "stdout": ""
+  },
+  "_executor_session_field: export DAGENTS_EXECUTORS_DIR='<TMP>/executors'; _executor_session_field array 'id' in <TMP>/main": {
+    "status": 1,
+    "stderr": "executors: array: missing or malformed required fields\n",
+    "stdout": ""
+  },
+  "_executor_session_field: export DAGENTS_EXECUTORS_DIR='<TMP>/executors'; _executor_session_field bad 'id' in <TMP>/main": {
+    "status": 1,
+    "stderr": "executors: bad: missing or malformed required fields\n",
+    "stdout": ""
+  },
+  "_executor_session_field: export DAGENTS_EXECUTORS_DIR='<TMP>/executors'; _executor_session_field codex 'blocks' in <TMP>/main": {
+    "status": 1,
+    "stderr": "",
+    "stdout": ""
+  },
+  "_executor_session_field: export DAGENTS_EXECUTORS_DIR='<TMP>/executors'; _executor_session_field codex 'nosuch' in <TMP>/main": {
+    "status": 1,
+    "stderr": "",
+    "stdout": ""
+  },
+  "_executor_session_field: export DAGENTS_EXECUTORS_DIR='<TMP>/executors'; _executor_session_field codex 'probe.op' in <TMP>/main": {
+    "status": 1,
+    "stderr": "",
+    "stdout": ""
+  },
+  "_executor_session_field: export DAGENTS_EXECUTORS_DIR='<TMP>/executors'; _executor_session_field codex 'session_dir' in <TMP>/main": {
+    "status": 1,
+    "stderr": "",
+    "stdout": ""
+  },
+  "_executor_session_field: export DAGENTS_EXECUTORS_DIR='<TMP>/executors'; _executor_session_field codex 'session_dir_env' in <TMP>/main": {
+    "status": 1,
+    "stderr": "",
+    "stdout": ""
+  },
+  "_executor_session_field: export DAGENTS_EXECUTORS_DIR='<TMP>/executors'; _executor_session_field codex 'surfaces' in <TMP>/main": {
+    "status": 1,
+    "stderr": "",
+    "stdout": ""
+  },
+  "_executor_session_field: export DAGENTS_EXECUTORS_DIR='<TMP>/executors'; _executor_session_field good 'id.x' in <TMP>/main": {
+    "status": 1,
+    "stderr": "",
+    "stdout": ""
+  },
+  "_executor_session_field: export DAGENTS_EXECUTORS_DIR='<TMP>/executors'; _executor_session_field good 'nested' in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "{\n  \"list\": [\n    \"a\",\n    {\n      \"b\": [\n        1,\n        null\n      ]\n    },\n    false\n  ],\n  \"empty\": \"\",\n  \"n\": 1.5\n}\n"
+  },
+  "_executor_session_field: export DAGENTS_EXECUTORS_DIR='<TMP>/executors'; _executor_session_field good 'nested..x' in <TMP>/main": {
+    "status": 1,
+    "stderr": "",
+    "stdout": ""
+  },
+  "_executor_session_field: export DAGENTS_EXECUTORS_DIR='<TMP>/executors'; _executor_session_field good 'nested.empty' in <TMP>/main": {
+    "status": 1,
+    "stderr": "",
+    "stdout": ""
+  },
+  "_executor_session_field: export DAGENTS_EXECUTORS_DIR='<TMP>/executors'; _executor_session_field good 'nested.list' in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "a\n{\n  \"b\": [\n    1,\n    null\n  ]\n}\nfalse\n"
+  },
+  "_executor_session_field: export DAGENTS_EXECUTORS_DIR='<TMP>/executors'; _executor_session_field good 'nested.n' in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "1.5\n"
+  },
+  "_executor_session_field: export DAGENTS_EXECUTORS_DIR='<TMP>/executors'; _executor_session_field good 'surfaces' in <TMP>/main": {
+    "status": 1,
+    "stderr": "",
+    "stdout": ""
+  },
+  "_executor_session_field: export DAGENTS_EXECUTORS_DIR='<TMP>/executors'; _executor_session_field missing 'id' in <TMP>/main": {
+    "status": 1,
+    "stderr": "",
+    "stdout": ""
+  },
+  "_executor_session_field: export DAGENTS_EXECUTORS_DIR='<TMP>/executors'; _executor_session_field other 'id' in <TMP>/main": {
+    "status": 1,
+    "stderr": "executors: other.json: id is nope\n",
+    "stdout": ""
+  },
+  "_executor_session_field: export DAGENTS_EXECUTORS_DIR='<TMP>/executors'; _executor_session_field partial 'id' in <TMP>/main": {
+    "status": 1,
+    "stderr": "executors: partial: missing or malformed required fields\n",
+    "stdout": ""
+  },
+  "_programme_cell: _programme_cell '' in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": ""
+  },
+  "_programme_cell: _programme_cell '-' in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": ""
+  },
+  "_programme_cell: _programme_cell '`-`' in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": ""
+  },
+  "_programme_cell: _programme_cell '``' in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": ""
+  },
+  "_programme_cell: _programme_cell '`x`' in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "x\n"
+  },
+  "_programme_parents: _programme_parents '<TMP>/main' 'docs/dagents/plans/2026-01-02-light.md' in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "<TMP>/main/docs/dagents/registers/epic.md\n<TMP>/main/docs/dagents/registers/light-reg.md\n"
+  },
+  "_programme_parents: _programme_parents '<TMP>/main' 'docs/dagents/specs/s2.md' 'docs/dagents/specs/full.md' in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "<TMP>/main/docs/dagents/registers/epic.md\n<TMP>/main/docs/dagents/registers/m1.md\n"
+  },
+  "_programme_parents: _programme_parents '<TMP>/main' 'nothing' in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": ""
+  },
+  "_programme_scope_all: _programme_scope_all '<TMP>/bare' in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "register\t<TMP>/bare/docs/dagents/registers/epic.md\nregister\t<TMP>/bare/docs/dagents/registers/light-reg.md\nregister\t<TMP>/bare/docs/dagents/registers/prog-reg.md\nregister\t<TMP>/bare/docs/dagents/registers/s3-reg.md\n"
+  },
+  "_programme_scope_all: _programme_scope_all '<TMP>/main' in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "programme\tdocs/dagents/roadmap.md\n"
+  },
+  "_programme_scope_all: _programme_scope_all '<TMP>/wt' in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "programme\tdocs/dagents/roadmap.md\n"
+  },
+  "_programme_scope_plan: _programme_scope_plan '<TMP>/bare' 'docs/dagents/plans/2026-01-02-light.md' in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "programme\tdocs/dagents/registers/prog-reg.md\nregister\t<TMP>/bare/docs/dagents/registers/prog-reg.md\nregister\t<TMP>/bare/docs/dagents/registers/epic.md\nregister\t<TMP>/bare/docs/dagents/registers/light-reg.md\n"
+  },
+  "_programme_scope_plan: _programme_scope_plan '<TMP>/main' '<TMP>/main/docs/dagents/plans/2026-01-03-standard.md' in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "programme\tdocs/dagents/roadmap.md\nregister\t<TMP>/main/docs/dagents/registers/epic.md\nregister\t<TMP>/main/docs/dagents/registers/prog-reg.md\nregister\t<TMP>/main/docs/dagents/registers/prog-reg.md\nregister\t<TMP>/main/docs/dagents/registers/m1.md\nregister\t<TMP>/main/docs/dagents/registers/epic.md\nregister\t<TMP>/main/docs/dagents/registers/light-reg.md\n"
+  },
+  "_programme_scope_plan: _programme_scope_plan '<TMP>/main' 'docs/dagents/plans/2026-01-02-light.md' in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "programme\tdocs/dagents/roadmap.md\nregister\t<TMP>/main/docs/dagents/registers/epic.md\nregister\t<TMP>/main/docs/dagents/registers/light-reg.md\nregister\t<TMP>/main/docs/dagents/registers/m1.md\nregister\t<TMP>/main/docs/dagents/registers/prog-reg.md\nregister\t<TMP>/main/docs/dagents/registers/epic.md\nregister\t<TMP>/main/docs/dagents/registers/light-reg.md\nregister\t<TMP>/main/docs/dagents/registers/m1.md\nregister\t<TMP>/main/docs/dagents/registers/epic.md\nregister\t<TMP>/main/docs/dagents/registers/light-reg.md\n"
+  },
+  "_programme_scope_plan: _programme_scope_plan '<TMP>/main' 'docs/dagents/plans/2026-01-04-full.md' in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "programme\tdocs/dagents/roadmap.md\nregister\t<TMP>/main/docs/dagents/registers/epic.md\nregister\t<TMP>/main/docs/dagents/registers/m1.md\nregister\t<TMP>/main/docs/dagents/registers/m1.md\nregister\t<TMP>/main/docs/dagents/registers/epic.md\nregister\t<TMP>/main/docs/dagents/registers/light-reg.md\n"
+  },
+  "_programme_scope_plan: _programme_scope_plan '<TMP>/main' 'docs/dagents/plans/2026-01-06-s2b.md' in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": ""
+  },
+  "_programme_scope_plan: _programme_scope_plan '<TMP>/main' 'docs/dagents/plans/2026-01-10-bare.md' in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": ""
+  },
+  "_programme_scope_plan: _programme_scope_plan '<TMP>/main' 'docs/dagents/plans/nosuch.md' in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": ""
+  },
+  "_programme_spec: _programme_spec '<TMP>/main/docs/dagents/plans/2026-01-02-light.md' in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "docs/dagents/specs/light.md\n"
+  },
+  "_programme_spec: _programme_spec '<TMP>/main/docs/dagents/plans/2026-01-03-standard.md' in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "docs/dagents/specs/standard.md\n"
+  },
+  "_programme_spec: _programme_spec '<TMP>/main/docs/dagents/plans/2026-01-07-s2c.md' in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "`docs/dagents/specs/s2.md\n"
+  },
+  "_programme_spec: _programme_spec '<TMP>/main/docs/dagents/plans/2026-01-09-lettered.md' in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "\n"
+  },
+  "_register_plan_rows: _register_plan_rows '<TMP>/bare' '<TMP>/bare/docs/dagents/plans/2026-01-02-light.md' in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "<TMP>/bare/docs/dagents/registers/epic.md\t1\n<TMP>/bare/docs/dagents/registers/epic.md\t2\n<TMP>/bare/docs/dagents/registers/light-reg.md\t1\n<TMP>/bare/docs/dagents/registers/light-reg.md\t3\n<TMP>/bare/docs/dagents/registers/light-reg.md\t4\n"
+  },
+  "_register_plan_rows: _register_plan_rows '<TMP>/main' '<TMP>/main/docs/dagents/plans/2026-01-02-light.md' in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "<TMP>/main/docs/dagents/registers/epic.md\t1\n<TMP>/main/docs/dagents/registers/epic.md\t2\n<TMP>/main/docs/dagents/registers/light-reg.md\t1\n<TMP>/main/docs/dagents/registers/light-reg.md\t3\n<TMP>/main/docs/dagents/registers/light-reg.md\t4\n<TMP>/main/docs/dagents/registers/m1.md\t2\n"
+  },
+  "_register_plan_rows: _register_plan_rows '<TMP>/main' '<TMP>/main/docs/dagents/plans/2026-01-03-standard.md' in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "<TMP>/main/docs/dagents/registers/prog-reg.md\t1\n"
+  },
+  "_register_plan_rows: _register_plan_rows '<TMP>/main' '<TMP>/main/docs/dagents/plans/2026-01-04-full.md' in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "<TMP>/main/docs/dagents/registers/m1.md\t1\n"
+  },
+  "_register_plan_rows: _register_plan_rows '<TMP>/main' '<TMP>/main/docs/dagents/plans/2026-01-10-bare.md' in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": ""
+  },
+  "_register_plan_rows: _register_plan_rows '<TMP>/main' 'docs/dagents/plans/2026-01-02-light.md' in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "<TMP>/main/docs/dagents/registers/epic.md\t1\n<TMP>/main/docs/dagents/registers/epic.md\t2\n<TMP>/main/docs/dagents/registers/light-reg.md\t1\n<TMP>/main/docs/dagents/registers/light-reg.md\t3\n<TMP>/main/docs/dagents/registers/light-reg.md\t4\n<TMP>/main/docs/dagents/registers/m1.md\t2\n"
+  },
+  "_roadmap_is_roadmap: _roadmap_is_roadmap './docs/dagents/roadmap.md' in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": ""
+  },
+  "_roadmap_is_roadmap: _roadmap_is_roadmap 'docs/dagents/registers/epic.md' in <TMP>/main": {
+    "status": 1,
+    "stderr": "",
+    "stdout": ""
+  },
+  "_roadmap_is_roadmap: _roadmap_is_roadmap 'docs/dagents/roadmap.md' in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": ""
+  },
+  "_roadmap_is_roadmap: _roadmap_is_roadmap 'docs/dagents/roadmaps/x.md' in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": ""
+  },
+  "_roadmap_is_roadmap: _roadmap_is_roadmap 'docs/forge/roadmap.md' in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": ""
+  },
+  "_roadmap_is_roadmap: _roadmap_is_roadmap 'roadmap.md' in <TMP>/main": {
+    "status": 1,
+    "stderr": "",
+    "stdout": ""
+  },
+  "_roadmap_ws_load: _roadmap_ws_load in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": ""
+  },
+  "_route_class: ROUTE_ROOT='<TMP>/bare' ROUTE_FINISHED=''; dagents_stores_init '<TMP>/bare'; _route_class ''; printf '%s\\n' \"$_ROUTE_CLASS\" in <TMP>/lane": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "rule\u001e4\u001e\u001e\u001e0\n"
+  },
+  "_route_class: ROUTE_ROOT='<TMP>/bare' ROUTE_FINISHED=''; dagents_stores_init '<TMP>/bare'; _route_class ''; printf '%s\\n' \"$_ROUTE_CLASS\" in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "rule\u001e4\u001e\u001e\u001e0\n"
+  },
+  "_route_class: ROUTE_ROOT='<TMP>/bare' ROUTE_FINISHED=''; dagents_stores_init '<TMP>/bare'; _route_class '-'; printf '%s\\n' \"$_ROUTE_CLASS\" in <TMP>/lane": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "rule\u001e4\u001e-\u001e\u001e0\n"
+  },
+  "_route_class: ROUTE_ROOT='<TMP>/bare' ROUTE_FINISHED=''; dagents_stores_init '<TMP>/bare'; _route_class '-'; printf '%s\\n' \"$_ROUTE_CLASS\" in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "rule\u001e4\u001e-\u001e\u001e0\n"
+  },
+  "_route_class: ROUTE_ROOT='<TMP>/bare' ROUTE_FINISHED=''; dagents_stores_init '<TMP>/bare'; _route_class './docs/dagents/plans/2026-01-02-light.md'; printf '%s\\n' \"$_ROUTE_CLASS\" in <TMP>/lane": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "plan\u001e1\u001e./docs/dagents/plans/2026-01-02-light.md\u001e\u001e0\n"
+  },
+  "_route_class: ROUTE_ROOT='<TMP>/bare' ROUTE_FINISHED=''; dagents_stores_init '<TMP>/bare'; _route_class './docs/dagents/plans/2026-01-02-light.md'; printf '%s\\n' \"$_ROUTE_CLASS\" in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "plan\u001e1\u001e./docs/dagents/plans/2026-01-02-light.md\u001e\u001e0\n"
+  },
+  "_route_class: ROUTE_ROOT='<TMP>/bare' ROUTE_FINISHED=''; dagents_stores_init '<TMP>/bare'; _route_class '<TMP>/main/docs/dagents/specs/s2.md'; printf '%s\\n' \"$_ROUTE_CLASS\" in <TMP>/lane": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "spec\u001e2\u001e<TMP>/main/docs/dagents/specs/s2.md\u001e\u001e0\n"
+  },
+  "_route_class: ROUTE_ROOT='<TMP>/bare' ROUTE_FINISHED=''; dagents_stores_init '<TMP>/bare'; _route_class '<TMP>/main/docs/dagents/specs/s2.md'; printf '%s\\n' \"$_ROUTE_CLASS\" in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "spec\u001e2\u001e<TMP>/main/docs/dagents/specs/s2.md\u001e\u001e0\n"
+  },
+  "_route_class: ROUTE_ROOT='<TMP>/bare' ROUTE_FINISHED=''; dagents_stores_init '<TMP>/bare'; _route_class 'auth'; printf '%s\\n' \"$_ROUTE_CLASS\" in <TMP>/lane": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "label\u001e3\u001eauth\u001e\u001e0\n"
+  },
+  "_route_class: ROUTE_ROOT='<TMP>/bare' ROUTE_FINISHED=''; dagents_stores_init '<TMP>/bare'; _route_class 'auth'; printf '%s\\n' \"$_ROUTE_CLASS\" in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "label\u001e3\u001eauth\u001e\u001e0\n"
+  },
+  "_route_class: ROUTE_ROOT='<TMP>/bare' ROUTE_FINISHED=''; dagents_stores_init '<TMP>/bare'; _route_class 'docs/dagents/plans/2026-01-01-done.md'; printf '%s\\n' \"$_ROUTE_CLASS\" in <TMP>/lane": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "stale\n"
+  },
+  "_route_class: ROUTE_ROOT='<TMP>/bare' ROUTE_FINISHED=''; dagents_stores_init '<TMP>/bare'; _route_class 'docs/dagents/plans/2026-01-01-done.md'; printf '%s\\n' \"$_ROUTE_CLASS\" in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "stale\n"
+  },
+  "_route_class: ROUTE_ROOT='<TMP>/bare' ROUTE_FINISHED=''; dagents_stores_init '<TMP>/bare'; _route_class 'docs/dagents/plans/2026-01-02-light.md'; printf '%s\\n' \"$_ROUTE_CLASS\" in <TMP>/lane": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "plan\u001e1\u001edocs/dagents/plans/2026-01-02-light.md\u001e\u001e0\n"
+  },
+  "_route_class: ROUTE_ROOT='<TMP>/bare' ROUTE_FINISHED=''; dagents_stores_init '<TMP>/bare'; _route_class 'docs/dagents/plans/2026-01-02-light.md'; printf '%s\\n' \"$_ROUTE_CLASS\" in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "plan\u001e1\u001edocs/dagents/plans/2026-01-02-light.md\u001e\u001e0\n"
+  },
+  "_route_class: ROUTE_ROOT='<TMP>/bare' ROUTE_FINISHED=''; dagents_stores_init '<TMP>/bare'; _route_class 'docs/dagents/plans/2026-01-08-notask.md'; printf '%s\\n' \"$_ROUTE_CLASS\" in <TMP>/lane": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "spec\u001e2\u001edocs/dagents/plans/2026-01-08-notask.md\u001e\u001e0\n"
+  },
+  "_route_class: ROUTE_ROOT='<TMP>/bare' ROUTE_FINISHED=''; dagents_stores_init '<TMP>/bare'; _route_class 'docs/dagents/plans/2026-01-08-notask.md'; printf '%s\\n' \"$_ROUTE_CLASS\" in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "spec\u001e2\u001edocs/dagents/plans/2026-01-08-notask.md\u001e\u001e0\n"
+  },
+  "_route_class: ROUTE_ROOT='<TMP>/bare' ROUTE_FINISHED=''; dagents_stores_init '<TMP>/bare'; _route_class 'docs/dagents/plans/2026-01-09-lettered.md'; printf '%s\\n' \"$_ROUTE_CLASS\" in <TMP>/lane": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "plan\u001e1\u001edocs/dagents/plans/2026-01-09-lettered.md\u001e\u001e0\n"
+  },
+  "_route_class: ROUTE_ROOT='<TMP>/bare' ROUTE_FINISHED=''; dagents_stores_init '<TMP>/bare'; _route_class 'docs/dagents/plans/2026-01-09-lettered.md'; printf '%s\\n' \"$_ROUTE_CLASS\" in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "plan\u001e1\u001edocs/dagents/plans/2026-01-09-lettered.md\u001e\u001e0\n"
+  },
+  "_route_class: ROUTE_ROOT='<TMP>/bare' ROUTE_FINISHED=''; dagents_stores_init '<TMP>/bare'; _route_class 'docs/dagents/specs/s2.md'; printf '%s\\n' \"$_ROUTE_CLASS\" in <TMP>/lane": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "plan\u001e1\u001edocs/dagents/plans/2026-01-06-s2b.md\u001e<TMP>/bare/docs/dagents/plans/2026-01-06-s2b.md\u001e1\n"
+  },
+  "_route_class: ROUTE_ROOT='<TMP>/bare' ROUTE_FINISHED=''; dagents_stores_init '<TMP>/bare'; _route_class 'docs/dagents/specs/s2.md'; printf '%s\\n' \"$_ROUTE_CLASS\" in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "plan\u001e1\u001edocs/dagents/plans/2026-01-06-s2b.md\u001e<TMP>/bare/docs/dagents/plans/2026-01-06-s2b.md\u001e1\n"
+  },
+  "_route_class: ROUTE_ROOT='<TMP>/bare' ROUTE_FINISHED=''; dagents_stores_init '<TMP>/bare'; _route_class 'docs/dagents/specs/s3.md'; printf '%s\\n' \"$_ROUTE_CLASS\" in <TMP>/lane": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "finished\u001e2\u001edocs/dagents/specs/s3.md\u001e\u001e0\n"
+  },
+  "_route_class: ROUTE_ROOT='<TMP>/bare' ROUTE_FINISHED=''; dagents_stores_init '<TMP>/bare'; _route_class 'docs/dagents/specs/s3.md'; printf '%s\\n' \"$_ROUTE_CLASS\" in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "finished\u001e2\u001edocs/dagents/specs/s3.md\u001e\u001e0\n"
+  },
+  "_route_class: ROUTE_ROOT='<TMP>/bare' ROUTE_FINISHED=''; dagents_stores_init '<TMP>/bare'; _route_class 'docs/dagents/specs/s4.md'; printf '%s\\n' \"$_ROUTE_CLASS\" in <TMP>/lane": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "unrecorded\n"
+  },
+  "_route_class: ROUTE_ROOT='<TMP>/bare' ROUTE_FINISHED=''; dagents_stores_init '<TMP>/bare'; _route_class 'docs/dagents/specs/s4.md'; printf '%s\\n' \"$_ROUTE_CLASS\" in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "unrecorded\n"
+  },
+  "_route_class: ROUTE_ROOT='<TMP>/bare' ROUTE_FINISHED=''; dagents_stores_init '<TMP>/bare'; _route_class 'docs/dagents/specs/s5.md'; printf '%s\\n' \"$_ROUTE_CLASS\" in <TMP>/lane": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "spec\u001e2\u001edocs/dagents/specs/s5.md\u001e\u001e0\n"
+  },
+  "_route_class: ROUTE_ROOT='<TMP>/bare' ROUTE_FINISHED=''; dagents_stores_init '<TMP>/bare'; _route_class 'docs/dagents/specs/s5.md'; printf '%s\\n' \"$_ROUTE_CLASS\" in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "spec\u001e2\u001edocs/dagents/specs/s5.md\u001e\u001e0\n"
+  },
+  "_route_class: ROUTE_ROOT='<TMP>/bare' ROUTE_FINISHED=''; dagents_stores_init '<TMP>/bare'; _route_class 'other/elsewhere.md'; printf '%s\\n' \"$_ROUTE_CLASS\" in <TMP>/lane": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "elsewhere\n"
+  },
+  "_route_class: ROUTE_ROOT='<TMP>/bare' ROUTE_FINISHED=''; dagents_stores_init '<TMP>/bare'; _route_class 'other/elsewhere.md'; printf '%s\\n' \"$_ROUTE_CLASS\" in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "elsewhere\n"
+  },
+  "_route_class: ROUTE_ROOT='<TMP>/main' ROUTE_FINISHED=''; dagents_stores_init '<TMP>/main'; _route_class ''; printf '%s\\n' \"$_ROUTE_CLASS\" in <TMP>/lane": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "rule\u001e4\u001e\u001e\u001e0\n"
+  },
+  "_route_class: ROUTE_ROOT='<TMP>/main' ROUTE_FINISHED=''; dagents_stores_init '<TMP>/main'; _route_class ''; printf '%s\\n' \"$_ROUTE_CLASS\" in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "rule\u001e4\u001e\u001e\u001e0\n"
+  },
+  "_route_class: ROUTE_ROOT='<TMP>/main' ROUTE_FINISHED=''; dagents_stores_init '<TMP>/main'; _route_class '-'; printf '%s\\n' \"$_ROUTE_CLASS\" in <TMP>/lane": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "rule\u001e4\u001e-\u001e\u001e0\n"
+  },
+  "_route_class: ROUTE_ROOT='<TMP>/main' ROUTE_FINISHED=''; dagents_stores_init '<TMP>/main'; _route_class '-'; printf '%s\\n' \"$_ROUTE_CLASS\" in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "rule\u001e4\u001e-\u001e\u001e0\n"
+  },
+  "_route_class: ROUTE_ROOT='<TMP>/main' ROUTE_FINISHED=''; dagents_stores_init '<TMP>/main'; _route_class './docs/dagents/plans/2026-01-02-light.md'; printf '%s\\n' \"$_ROUTE_CLASS\" in <TMP>/lane": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "plan\u001e1\u001e./docs/dagents/plans/2026-01-02-light.md\u001e\u001e0\n"
+  },
+  "_route_class: ROUTE_ROOT='<TMP>/main' ROUTE_FINISHED=''; dagents_stores_init '<TMP>/main'; _route_class './docs/dagents/plans/2026-01-02-light.md'; printf '%s\\n' \"$_ROUTE_CLASS\" in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "plan\u001e1\u001e./docs/dagents/plans/2026-01-02-light.md\u001e\u001e0\n"
+  },
+  "_route_class: ROUTE_ROOT='<TMP>/main' ROUTE_FINISHED=''; dagents_stores_init '<TMP>/main'; _route_class '<TMP>/main/docs/dagents/specs/s2.md'; printf '%s\\n' \"$_ROUTE_CLASS\" in <TMP>/lane": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "spec\u001e2\u001e<TMP>/main/docs/dagents/specs/s2.md\u001e\u001e0\n"
+  },
+  "_route_class: ROUTE_ROOT='<TMP>/main' ROUTE_FINISHED=''; dagents_stores_init '<TMP>/main'; _route_class '<TMP>/main/docs/dagents/specs/s2.md'; printf '%s\\n' \"$_ROUTE_CLASS\" in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "spec\u001e2\u001e<TMP>/main/docs/dagents/specs/s2.md\u001e\u001e0\n"
+  },
+  "_route_class: ROUTE_ROOT='<TMP>/main' ROUTE_FINISHED=''; dagents_stores_init '<TMP>/main'; _route_class 'auth'; printf '%s\\n' \"$_ROUTE_CLASS\" in <TMP>/lane": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "label\u001e3\u001eauth\u001e\u001e0\n"
+  },
+  "_route_class: ROUTE_ROOT='<TMP>/main' ROUTE_FINISHED=''; dagents_stores_init '<TMP>/main'; _route_class 'auth'; printf '%s\\n' \"$_ROUTE_CLASS\" in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "label\u001e3\u001eauth\u001e\u001e0\n"
+  },
+  "_route_class: ROUTE_ROOT='<TMP>/main' ROUTE_FINISHED=''; dagents_stores_init '<TMP>/main'; _route_class 'docs/dagents/plans/2026-01-01-done.md'; printf '%s\\n' \"$_ROUTE_CLASS\" in <TMP>/lane": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "stale\n"
+  },
+  "_route_class: ROUTE_ROOT='<TMP>/main' ROUTE_FINISHED=''; dagents_stores_init '<TMP>/main'; _route_class 'docs/dagents/plans/2026-01-01-done.md'; printf '%s\\n' \"$_ROUTE_CLASS\" in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "stale\n"
+  },
+  "_route_class: ROUTE_ROOT='<TMP>/main' ROUTE_FINISHED=''; dagents_stores_init '<TMP>/main'; _route_class 'docs/dagents/plans/2026-01-02-light.md'; printf '%s\\n' \"$_ROUTE_CLASS\" in <TMP>/lane": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "plan\u001e1\u001edocs/dagents/plans/2026-01-02-light.md\u001e\u001e0\n"
+  },
+  "_route_class: ROUTE_ROOT='<TMP>/main' ROUTE_FINISHED=''; dagents_stores_init '<TMP>/main'; _route_class 'docs/dagents/plans/2026-01-02-light.md'; printf '%s\\n' \"$_ROUTE_CLASS\" in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "plan\u001e1\u001edocs/dagents/plans/2026-01-02-light.md\u001e\u001e0\n"
+  },
+  "_route_class: ROUTE_ROOT='<TMP>/main' ROUTE_FINISHED=''; dagents_stores_init '<TMP>/main'; _route_class 'docs/dagents/plans/2026-01-08-notask.md'; printf '%s\\n' \"$_ROUTE_CLASS\" in <TMP>/lane": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "spec\u001e2\u001edocs/dagents/plans/2026-01-08-notask.md\u001e\u001e0\n"
+  },
+  "_route_class: ROUTE_ROOT='<TMP>/main' ROUTE_FINISHED=''; dagents_stores_init '<TMP>/main'; _route_class 'docs/dagents/plans/2026-01-08-notask.md'; printf '%s\\n' \"$_ROUTE_CLASS\" in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "spec\u001e2\u001edocs/dagents/plans/2026-01-08-notask.md\u001e\u001e0\n"
+  },
+  "_route_class: ROUTE_ROOT='<TMP>/main' ROUTE_FINISHED=''; dagents_stores_init '<TMP>/main'; _route_class 'docs/dagents/plans/2026-01-09-lettered.md'; printf '%s\\n' \"$_ROUTE_CLASS\" in <TMP>/lane": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "plan\u001e1\u001edocs/dagents/plans/2026-01-09-lettered.md\u001e\u001e0\n"
+  },
+  "_route_class: ROUTE_ROOT='<TMP>/main' ROUTE_FINISHED=''; dagents_stores_init '<TMP>/main'; _route_class 'docs/dagents/plans/2026-01-09-lettered.md'; printf '%s\\n' \"$_ROUTE_CLASS\" in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "plan\u001e1\u001edocs/dagents/plans/2026-01-09-lettered.md\u001e\u001e0\n"
+  },
+  "_route_class: ROUTE_ROOT='<TMP>/main' ROUTE_FINISHED=''; dagents_stores_init '<TMP>/main'; _route_class 'docs/dagents/specs/s2.md'; printf '%s\\n' \"$_ROUTE_CLASS\" in <TMP>/lane": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "plan\u001e1\u001edocs/dagents/plans/2026-01-06-s2b.md\u001e<TMP>/main/docs/dagents/plans/2026-01-06-s2b.md\u001e1\n"
+  },
+  "_route_class: ROUTE_ROOT='<TMP>/main' ROUTE_FINISHED=''; dagents_stores_init '<TMP>/main'; _route_class 'docs/dagents/specs/s2.md'; printf '%s\\n' \"$_ROUTE_CLASS\" in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "plan\u001e1\u001edocs/dagents/plans/2026-01-06-s2b.md\u001e<TMP>/main/docs/dagents/plans/2026-01-06-s2b.md\u001e1\n"
+  },
+  "_route_class: ROUTE_ROOT='<TMP>/main' ROUTE_FINISHED=''; dagents_stores_init '<TMP>/main'; _route_class 'docs/dagents/specs/s3.md'; printf '%s\\n' \"$_ROUTE_CLASS\" in <TMP>/lane": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "finished\u001e2\u001edocs/dagents/specs/s3.md\u001e\u001e0\n"
+  },
+  "_route_class: ROUTE_ROOT='<TMP>/main' ROUTE_FINISHED=''; dagents_stores_init '<TMP>/main'; _route_class 'docs/dagents/specs/s3.md'; printf '%s\\n' \"$_ROUTE_CLASS\" in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "finished\u001e2\u001edocs/dagents/specs/s3.md\u001e\u001e0\n"
+  },
+  "_route_class: ROUTE_ROOT='<TMP>/main' ROUTE_FINISHED=''; dagents_stores_init '<TMP>/main'; _route_class 'docs/dagents/specs/s4.md'; printf '%s\\n' \"$_ROUTE_CLASS\" in <TMP>/lane": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "unrecorded\n"
+  },
+  "_route_class: ROUTE_ROOT='<TMP>/main' ROUTE_FINISHED=''; dagents_stores_init '<TMP>/main'; _route_class 'docs/dagents/specs/s4.md'; printf '%s\\n' \"$_ROUTE_CLASS\" in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "unrecorded\n"
+  },
+  "_route_class: ROUTE_ROOT='<TMP>/main' ROUTE_FINISHED=''; dagents_stores_init '<TMP>/main'; _route_class 'docs/dagents/specs/s5.md'; printf '%s\\n' \"$_ROUTE_CLASS\" in <TMP>/lane": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "spec\u001e2\u001edocs/dagents/specs/s5.md\u001e\u001e0\n"
+  },
+  "_route_class: ROUTE_ROOT='<TMP>/main' ROUTE_FINISHED=''; dagents_stores_init '<TMP>/main'; _route_class 'docs/dagents/specs/s5.md'; printf '%s\\n' \"$_ROUTE_CLASS\" in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "spec\u001e2\u001edocs/dagents/specs/s5.md\u001e\u001e0\n"
+  },
+  "_route_class: ROUTE_ROOT='<TMP>/main' ROUTE_FINISHED=''; dagents_stores_init '<TMP>/main'; _route_class 'other/elsewhere.md'; printf '%s\\n' \"$_ROUTE_CLASS\" in <TMP>/lane": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "elsewhere\n"
+  },
+  "_route_class: ROUTE_ROOT='<TMP>/main' ROUTE_FINISHED=''; dagents_stores_init '<TMP>/main'; _route_class 'other/elsewhere.md'; printf '%s\\n' \"$_ROUTE_CLASS\" in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "elsewhere\n"
+  },
+  "_route_class: ROUTE_ROOT='<TMP>/main' ROUTE_FINISHED='docs/dagents/plans/2026-01-02-light.md'; dagents_stores_init '<TMP>/main'; _route_class ''; printf '%s\\n' \"$_ROUTE_CLASS\" in <TMP>/lane": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "rule\u001e4\u001e\u001e\u001e0\n"
+  },
+  "_route_class: ROUTE_ROOT='<TMP>/main' ROUTE_FINISHED='docs/dagents/plans/2026-01-02-light.md'; dagents_stores_init '<TMP>/main'; _route_class ''; printf '%s\\n' \"$_ROUTE_CLASS\" in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "rule\u001e4\u001e\u001e\u001e0\n"
+  },
+  "_route_class: ROUTE_ROOT='<TMP>/main' ROUTE_FINISHED='docs/dagents/plans/2026-01-02-light.md'; dagents_stores_init '<TMP>/main'; _route_class '-'; printf '%s\\n' \"$_ROUTE_CLASS\" in <TMP>/lane": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "rule\u001e4\u001e-\u001e\u001e0\n"
+  },
+  "_route_class: ROUTE_ROOT='<TMP>/main' ROUTE_FINISHED='docs/dagents/plans/2026-01-02-light.md'; dagents_stores_init '<TMP>/main'; _route_class '-'; printf '%s\\n' \"$_ROUTE_CLASS\" in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "rule\u001e4\u001e-\u001e\u001e0\n"
+  },
+  "_route_class: ROUTE_ROOT='<TMP>/main' ROUTE_FINISHED='docs/dagents/plans/2026-01-02-light.md'; dagents_stores_init '<TMP>/main'; _route_class './docs/dagents/plans/2026-01-02-light.md'; printf '%s\\n' \"$_ROUTE_CLASS\" in <TMP>/lane": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "stale\n"
+  },
+  "_route_class: ROUTE_ROOT='<TMP>/main' ROUTE_FINISHED='docs/dagents/plans/2026-01-02-light.md'; dagents_stores_init '<TMP>/main'; _route_class './docs/dagents/plans/2026-01-02-light.md'; printf '%s\\n' \"$_ROUTE_CLASS\" in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "stale\n"
+  },
+  "_route_class: ROUTE_ROOT='<TMP>/main' ROUTE_FINISHED='docs/dagents/plans/2026-01-02-light.md'; dagents_stores_init '<TMP>/main'; _route_class '<TMP>/main/docs/dagents/specs/s2.md'; printf '%s\\n' \"$_ROUTE_CLASS\" in <TMP>/lane": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "spec\u001e2\u001e<TMP>/main/docs/dagents/specs/s2.md\u001e\u001e0\n"
+  },
+  "_route_class: ROUTE_ROOT='<TMP>/main' ROUTE_FINISHED='docs/dagents/plans/2026-01-02-light.md'; dagents_stores_init '<TMP>/main'; _route_class '<TMP>/main/docs/dagents/specs/s2.md'; printf '%s\\n' \"$_ROUTE_CLASS\" in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "spec\u001e2\u001e<TMP>/main/docs/dagents/specs/s2.md\u001e\u001e0\n"
+  },
+  "_route_class: ROUTE_ROOT='<TMP>/main' ROUTE_FINISHED='docs/dagents/plans/2026-01-02-light.md'; dagents_stores_init '<TMP>/main'; _route_class 'auth'; printf '%s\\n' \"$_ROUTE_CLASS\" in <TMP>/lane": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "label\u001e3\u001eauth\u001e\u001e0\n"
+  },
+  "_route_class: ROUTE_ROOT='<TMP>/main' ROUTE_FINISHED='docs/dagents/plans/2026-01-02-light.md'; dagents_stores_init '<TMP>/main'; _route_class 'auth'; printf '%s\\n' \"$_ROUTE_CLASS\" in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "label\u001e3\u001eauth\u001e\u001e0\n"
+  },
+  "_route_class: ROUTE_ROOT='<TMP>/main' ROUTE_FINISHED='docs/dagents/plans/2026-01-02-light.md'; dagents_stores_init '<TMP>/main'; _route_class 'docs/dagents/plans/2026-01-01-done.md'; printf '%s\\n' \"$_ROUTE_CLASS\" in <TMP>/lane": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "stale\n"
+  },
+  "_route_class: ROUTE_ROOT='<TMP>/main' ROUTE_FINISHED='docs/dagents/plans/2026-01-02-light.md'; dagents_stores_init '<TMP>/main'; _route_class 'docs/dagents/plans/2026-01-01-done.md'; printf '%s\\n' \"$_ROUTE_CLASS\" in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "stale\n"
+  },
+  "_route_class: ROUTE_ROOT='<TMP>/main' ROUTE_FINISHED='docs/dagents/plans/2026-01-02-light.md'; dagents_stores_init '<TMP>/main'; _route_class 'docs/dagents/plans/2026-01-02-light.md'; printf '%s\\n' \"$_ROUTE_CLASS\" in <TMP>/lane": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "stale\n"
+  },
+  "_route_class: ROUTE_ROOT='<TMP>/main' ROUTE_FINISHED='docs/dagents/plans/2026-01-02-light.md'; dagents_stores_init '<TMP>/main'; _route_class 'docs/dagents/plans/2026-01-02-light.md'; printf '%s\\n' \"$_ROUTE_CLASS\" in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "stale\n"
+  },
+  "_route_class: ROUTE_ROOT='<TMP>/main' ROUTE_FINISHED='docs/dagents/plans/2026-01-02-light.md'; dagents_stores_init '<TMP>/main'; _route_class 'docs/dagents/plans/2026-01-08-notask.md'; printf '%s\\n' \"$_ROUTE_CLASS\" in <TMP>/lane": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "spec\u001e2\u001edocs/dagents/plans/2026-01-08-notask.md\u001e\u001e0\n"
+  },
+  "_route_class: ROUTE_ROOT='<TMP>/main' ROUTE_FINISHED='docs/dagents/plans/2026-01-02-light.md'; dagents_stores_init '<TMP>/main'; _route_class 'docs/dagents/plans/2026-01-08-notask.md'; printf '%s\\n' \"$_ROUTE_CLASS\" in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "spec\u001e2\u001edocs/dagents/plans/2026-01-08-notask.md\u001e\u001e0\n"
+  },
+  "_route_class: ROUTE_ROOT='<TMP>/main' ROUTE_FINISHED='docs/dagents/plans/2026-01-02-light.md'; dagents_stores_init '<TMP>/main'; _route_class 'docs/dagents/plans/2026-01-09-lettered.md'; printf '%s\\n' \"$_ROUTE_CLASS\" in <TMP>/lane": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "plan\u001e1\u001edocs/dagents/plans/2026-01-09-lettered.md\u001e\u001e0\n"
+  },
+  "_route_class: ROUTE_ROOT='<TMP>/main' ROUTE_FINISHED='docs/dagents/plans/2026-01-02-light.md'; dagents_stores_init '<TMP>/main'; _route_class 'docs/dagents/plans/2026-01-09-lettered.md'; printf '%s\\n' \"$_ROUTE_CLASS\" in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "plan\u001e1\u001edocs/dagents/plans/2026-01-09-lettered.md\u001e\u001e0\n"
+  },
+  "_route_class: ROUTE_ROOT='<TMP>/main' ROUTE_FINISHED='docs/dagents/plans/2026-01-02-light.md'; dagents_stores_init '<TMP>/main'; _route_class 'docs/dagents/specs/s2.md'; printf '%s\\n' \"$_ROUTE_CLASS\" in <TMP>/lane": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "plan\u001e1\u001edocs/dagents/plans/2026-01-06-s2b.md\u001e<TMP>/main/docs/dagents/plans/2026-01-06-s2b.md\u001e1\n"
+  },
+  "_route_class: ROUTE_ROOT='<TMP>/main' ROUTE_FINISHED='docs/dagents/plans/2026-01-02-light.md'; dagents_stores_init '<TMP>/main'; _route_class 'docs/dagents/specs/s2.md'; printf '%s\\n' \"$_ROUTE_CLASS\" in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "plan\u001e1\u001edocs/dagents/plans/2026-01-06-s2b.md\u001e<TMP>/main/docs/dagents/plans/2026-01-06-s2b.md\u001e1\n"
+  },
+  "_route_class: ROUTE_ROOT='<TMP>/main' ROUTE_FINISHED='docs/dagents/plans/2026-01-02-light.md'; dagents_stores_init '<TMP>/main'; _route_class 'docs/dagents/specs/s3.md'; printf '%s\\n' \"$_ROUTE_CLASS\" in <TMP>/lane": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "finished\u001e2\u001edocs/dagents/specs/s3.md\u001e\u001e0\n"
+  },
+  "_route_class: ROUTE_ROOT='<TMP>/main' ROUTE_FINISHED='docs/dagents/plans/2026-01-02-light.md'; dagents_stores_init '<TMP>/main'; _route_class 'docs/dagents/specs/s3.md'; printf '%s\\n' \"$_ROUTE_CLASS\" in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "finished\u001e2\u001edocs/dagents/specs/s3.md\u001e\u001e0\n"
+  },
+  "_route_class: ROUTE_ROOT='<TMP>/main' ROUTE_FINISHED='docs/dagents/plans/2026-01-02-light.md'; dagents_stores_init '<TMP>/main'; _route_class 'docs/dagents/specs/s4.md'; printf '%s\\n' \"$_ROUTE_CLASS\" in <TMP>/lane": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "unrecorded\n"
+  },
+  "_route_class: ROUTE_ROOT='<TMP>/main' ROUTE_FINISHED='docs/dagents/plans/2026-01-02-light.md'; dagents_stores_init '<TMP>/main'; _route_class 'docs/dagents/specs/s4.md'; printf '%s\\n' \"$_ROUTE_CLASS\" in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "unrecorded\n"
+  },
+  "_route_class: ROUTE_ROOT='<TMP>/main' ROUTE_FINISHED='docs/dagents/plans/2026-01-02-light.md'; dagents_stores_init '<TMP>/main'; _route_class 'docs/dagents/specs/s5.md'; printf '%s\\n' \"$_ROUTE_CLASS\" in <TMP>/lane": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "spec\u001e2\u001edocs/dagents/specs/s5.md\u001e\u001e0\n"
+  },
+  "_route_class: ROUTE_ROOT='<TMP>/main' ROUTE_FINISHED='docs/dagents/plans/2026-01-02-light.md'; dagents_stores_init '<TMP>/main'; _route_class 'docs/dagents/specs/s5.md'; printf '%s\\n' \"$_ROUTE_CLASS\" in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "spec\u001e2\u001edocs/dagents/specs/s5.md\u001e\u001e0\n"
+  },
+  "_route_class: ROUTE_ROOT='<TMP>/main' ROUTE_FINISHED='docs/dagents/plans/2026-01-02-light.md'; dagents_stores_init '<TMP>/main'; _route_class 'other/elsewhere.md'; printf '%s\\n' \"$_ROUTE_CLASS\" in <TMP>/lane": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "elsewhere\n"
+  },
+  "_route_class: ROUTE_ROOT='<TMP>/main' ROUTE_FINISHED='docs/dagents/plans/2026-01-02-light.md'; dagents_stores_init '<TMP>/main'; _route_class 'other/elsewhere.md'; printf '%s\\n' \"$_ROUTE_CLASS\" in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "elsewhere\n"
+  },
+  "_route_counted: _route_counted '<TMP>/bare/x/2026-01-01-y.md' in <TMP>/main": {
+    "status": 1,
+    "stderr": "",
+    "stdout": ""
+  },
+  "_route_counted: _route_counted '<TMP>/main/docs/dagents/plans/2026-01-02-light.md' in <TMP>/main": {
+    "status": 1,
+    "stderr": "",
+    "stdout": ""
+  },
+  "_route_counted: _route_counted '<TMP>/main/docs/dagents/plans/2026-01-02-x/.md' in <TMP>/main": {
+    "status": 1,
+    "stderr": "",
+    "stdout": ""
+  },
+  "_route_counted: _route_counted '<TMP>/main/docs/dagents/plans/2026-01-04-s2old.md' in <TMP>/main": {
+    "status": 1,
+    "stderr": "",
+    "stdout": ""
+  },
+  "_route_counted: _route_counted '<TMP>/main/docs/dagents/plans/2026-01-05-same.md' in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": ""
+  },
+  "_route_counted: _route_counted '<TMP>/main/docs/dagents/plans/2026-01-06-s2b.md' in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": ""
+  },
+  "_route_counted: _route_counted '<TMP>/main/docs/dagents/plans/nodate.md' in <TMP>/main": {
+    "status": 1,
+    "stderr": "",
+    "stdout": ""
+  },
+  "_route_covers: _route_covers '<TMP>/crlf/epic.md' 'docs/dagents/specs/s1.md' in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": ""
+  },
+  "_route_covers: _route_covers '<TMP>/crlf/s3-reg.md' 'docs/dagents/specs/s3.md' in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": ""
+  },
+  "_route_covers: _route_covers '<TMP>/main/docs/dagents/registers/epic.md' 'docs/dagents/specs/s3.md' in <TMP>/main": {
+    "status": 1,
+    "stderr": "",
+    "stdout": ""
+  },
+  "_route_covers: _route_covers '<TMP>/main/docs/dagents/registers/epic.md' 'docs/superpowers/specs/light.md' in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": ""
+  },
+  "_route_covers: _route_covers '<TMP>/main/docs/dagents/registers/m1.md' 'docs/dagents/specs/s1.md' in <TMP>/main": {
+    "status": 1,
+    "stderr": "",
+    "stdout": ""
+  },
+  "_route_covers: _route_covers '<TMP>/main/docs/dagents/registers/s3-reg.md' './docs/dagents/specs/s3.md' in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": ""
+  },
+  "_route_covers: _route_covers '<TMP>/main/docs/dagents/registers/s3-reg.md' 'docs/dagents/specs/s3.md' in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": ""
+  },
+  "_route_held: ROUTE_ROOT='<TMP>/bare' _ROUTE_PRIMARY='<TMP>/bare' _ROUTE_RUNS=$(ar_runs_json '<TMP>/bare' 2>/dev/null) || _ROUTE_RUNS='[]'; _route_held 'docs/dagents/plans/2026-01-02-light.md' '<TMP>/bare/docs/dagents/plans/2026-01-02-light.md'; s=$?; printf '%s\\n' \"$_ROUTE_HOLD\"; exit $s in <TMP>/main": {
+    "status": 1,
+    "stderr": "",
+    "stdout": "\n"
+  },
+  "_route_held: ROUTE_ROOT='<TMP>/bare' _ROUTE_PRIMARY='<TMP>/bare' _ROUTE_RUNS=$(ar_runs_json '<TMP>/bare' 2>/dev/null) || _ROUTE_RUNS='[]'; _route_held 'docs/dagents/plans/2026-01-03-standard.md' '<TMP>/bare/docs/dagents/plans/2026-01-03-standard.md'; s=$?; printf '%s\\n' \"$_ROUTE_HOLD\"; exit $s in <TMP>/main": {
+    "status": 1,
+    "stderr": "",
+    "stdout": "\n"
+  },
+  "_route_held: ROUTE_ROOT='<TMP>/bare' _ROUTE_PRIMARY='<TMP>/bare' _ROUTE_RUNS=$(ar_runs_json '<TMP>/bare' 2>/dev/null) || _ROUTE_RUNS='[]'; _route_held 'docs/dagents/plans/2026-01-04-full.md' '<TMP>/bare/docs/dagents/plans/2026-01-04-full.md'; s=$?; printf '%s\\n' \"$_ROUTE_HOLD\"; exit $s in <TMP>/main": {
+    "status": 1,
+    "stderr": "",
+    "stdout": "\n"
+  },
+  "_route_held: ROUTE_ROOT='<TMP>/bare' _ROUTE_PRIMARY='<TMP>/bare' _ROUTE_RUNS=$(ar_runs_json '<TMP>/bare' 2>/dev/null) || _ROUTE_RUNS='[]'; _route_held 'docs/dagents/plans/2026-01-06-s2b.md' '<TMP>/bare/docs/dagents/plans/2026-01-06-s2b.md'; s=$?; printf '%s\\n' \"$_ROUTE_HOLD\"; exit $s in <TMP>/main": {
+    "status": 1,
+    "stderr": "",
+    "stdout": "\n"
+  },
+  "_route_held: ROUTE_ROOT='<TMP>/bare' _ROUTE_PRIMARY='<TMP>/bare' _ROUTE_RUNS=$(ar_runs_json '<TMP>/bare' 2>/dev/null) || _ROUTE_RUNS='[]'; _route_held 'docs/dagents/plans/2026-01-09-lettered.md' '<TMP>/bare/docs/dagents/plans/2026-01-09-lettered.md'; s=$?; printf '%s\\n' \"$_ROUTE_HOLD\"; exit $s in <TMP>/main": {
+    "status": 1,
+    "stderr": "",
+    "stdout": "\n"
+  },
+  "_route_held: ROUTE_ROOT='<TMP>/main' _ROUTE_PRIMARY='' _ROUTE_RUNS=$(ar_runs_json '' 2>/dev/null) || _ROUTE_RUNS='[]'; _route_held 'docs/dagents/plans/2026-01-02-light.md' '<TMP>/main/docs/dagents/plans/2026-01-02-light.md'; s=$?; printf '%s\\n' \"$_ROUTE_HOLD\"; exit $s in <TMP>/main": {
+    "status": 1,
+    "stderr": "",
+    "stdout": "\n"
+  },
+  "_route_held: ROUTE_ROOT='<TMP>/main' _ROUTE_PRIMARY='' _ROUTE_RUNS=$(ar_runs_json '' 2>/dev/null) || _ROUTE_RUNS='[]'; _route_held 'docs/dagents/plans/2026-01-03-standard.md' '<TMP>/main/docs/dagents/plans/2026-01-03-standard.md'; s=$?; printf '%s\\n' \"$_ROUTE_HOLD\"; exit $s in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "<TMP>/ws\tlive2\n"
+  },
+  "_route_held: ROUTE_ROOT='<TMP>/main' _ROUTE_PRIMARY='' _ROUTE_RUNS=$(ar_runs_json '' 2>/dev/null) || _ROUTE_RUNS='[]'; _route_held 'docs/dagents/plans/2026-01-04-full.md' '<TMP>/main/docs/dagents/plans/2026-01-04-full.md'; s=$?; printf '%s\\n' \"$_ROUTE_HOLD\"; exit $s in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "<TMP>/wt\tlive1\n"
+  },
+  "_route_held: ROUTE_ROOT='<TMP>/main' _ROUTE_PRIMARY='' _ROUTE_RUNS=$(ar_runs_json '' 2>/dev/null) || _ROUTE_RUNS='[]'; _route_held 'docs/dagents/plans/2026-01-06-s2b.md' '<TMP>/main/docs/dagents/plans/2026-01-06-s2b.md'; s=$?; printf '%s\\n' \"$_ROUTE_HOLD\"; exit $s in <TMP>/main": {
+    "status": 1,
+    "stderr": "",
+    "stdout": "\n"
+  },
+  "_route_held: ROUTE_ROOT='<TMP>/main' _ROUTE_PRIMARY='' _ROUTE_RUNS=$(ar_runs_json '' 2>/dev/null) || _ROUTE_RUNS='[]'; _route_held 'docs/dagents/plans/2026-01-09-lettered.md' '<TMP>/main/docs/dagents/plans/2026-01-09-lettered.md'; s=$?; printf '%s\\n' \"$_ROUTE_HOLD\"; exit $s in <TMP>/main": {
+    "status": 1,
+    "stderr": "",
+    "stdout": "\n"
+  },
+  "_route_held: ROUTE_ROOT='<TMP>/main' _ROUTE_PRIMARY='<TMP>/main' _ROUTE_RUNS=$(ar_runs_json '<TMP>/main' 2>/dev/null) || _ROUTE_RUNS='[]'; _route_held 'docs/dagents/plans/2026-01-02-light.md' '<TMP>/main/docs/dagents/plans/2026-01-02-light.md'; s=$?; printf '%s\\n' \"$_ROUTE_HOLD\"; exit $s in <TMP>/main": {
+    "status": 1,
+    "stderr": "",
+    "stdout": "\n"
+  },
+  "_route_held: ROUTE_ROOT='<TMP>/main' _ROUTE_PRIMARY='<TMP>/main' _ROUTE_RUNS=$(ar_runs_json '<TMP>/main' 2>/dev/null) || _ROUTE_RUNS='[]'; _route_held 'docs/dagents/plans/2026-01-03-standard.md' '<TMP>/main/docs/dagents/plans/2026-01-03-standard.md'; s=$?; printf '%s\\n' \"$_ROUTE_HOLD\"; exit $s in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "<TMP>/ws\tlive2\n"
+  },
+  "_route_held: ROUTE_ROOT='<TMP>/main' _ROUTE_PRIMARY='<TMP>/main' _ROUTE_RUNS=$(ar_runs_json '<TMP>/main' 2>/dev/null) || _ROUTE_RUNS='[]'; _route_held 'docs/dagents/plans/2026-01-04-full.md' '<TMP>/main/docs/dagents/plans/2026-01-04-full.md'; s=$?; printf '%s\\n' \"$_ROUTE_HOLD\"; exit $s in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "<TMP>/wt\tlive1\n"
+  },
+  "_route_held: ROUTE_ROOT='<TMP>/main' _ROUTE_PRIMARY='<TMP>/main' _ROUTE_RUNS=$(ar_runs_json '<TMP>/main' 2>/dev/null) || _ROUTE_RUNS='[]'; _route_held 'docs/dagents/plans/2026-01-06-s2b.md' '<TMP>/main/docs/dagents/plans/2026-01-06-s2b.md'; s=$?; printf '%s\\n' \"$_ROUTE_HOLD\"; exit $s in <TMP>/main": {
+    "status": 1,
+    "stderr": "",
+    "stdout": "\n"
+  },
+  "_route_held: ROUTE_ROOT='<TMP>/main' _ROUTE_PRIMARY='<TMP>/main' _ROUTE_RUNS=$(ar_runs_json '<TMP>/main' 2>/dev/null) || _ROUTE_RUNS='[]'; _route_held 'docs/dagents/plans/2026-01-09-lettered.md' '<TMP>/main/docs/dagents/plans/2026-01-09-lettered.md'; s=$?; printf '%s\\n' \"$_ROUTE_HOLD\"; exit $s in <TMP>/main": {
+    "status": 1,
+    "stderr": "",
+    "stdout": "\n"
+  },
+  "_route_held: ROUTE_ROOT='<TMP>/wt' _ROUTE_PRIMARY='<TMP>/main' _ROUTE_RUNS=$(ar_runs_json '<TMP>/main' 2>/dev/null) || _ROUTE_RUNS='[]'; _route_held 'docs/dagents/plans/2026-01-02-light.md' '<TMP>/wt/docs/dagents/plans/2026-01-02-light.md'; s=$?; printf '%s\\n' \"$_ROUTE_HOLD\"; exit $s in <TMP>/main": {
+    "status": 1,
+    "stderr": "",
+    "stdout": "\n"
+  },
+  "_route_held: ROUTE_ROOT='<TMP>/wt' _ROUTE_PRIMARY='<TMP>/main' _ROUTE_RUNS=$(ar_runs_json '<TMP>/main' 2>/dev/null) || _ROUTE_RUNS='[]'; _route_held 'docs/dagents/plans/2026-01-03-standard.md' '<TMP>/wt/docs/dagents/plans/2026-01-03-standard.md'; s=$?; printf '%s\\n' \"$_ROUTE_HOLD\"; exit $s in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "<TMP>/ws\tlive2\n"
+  },
+  "_route_held: ROUTE_ROOT='<TMP>/wt' _ROUTE_PRIMARY='<TMP>/main' _ROUTE_RUNS=$(ar_runs_json '<TMP>/main' 2>/dev/null) || _ROUTE_RUNS='[]'; _route_held 'docs/dagents/plans/2026-01-04-full.md' '<TMP>/wt/docs/dagents/plans/2026-01-04-full.md'; s=$?; printf '%s\\n' \"$_ROUTE_HOLD\"; exit $s in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "<TMP>/wt\tlive1\n"
+  },
+  "_route_held: ROUTE_ROOT='<TMP>/wt' _ROUTE_PRIMARY='<TMP>/main' _ROUTE_RUNS=$(ar_runs_json '<TMP>/main' 2>/dev/null) || _ROUTE_RUNS='[]'; _route_held 'docs/dagents/plans/2026-01-06-s2b.md' '<TMP>/wt/docs/dagents/plans/2026-01-06-s2b.md'; s=$?; printf '%s\\n' \"$_ROUTE_HOLD\"; exit $s in <TMP>/main": {
+    "status": 1,
+    "stderr": "",
+    "stdout": "\n"
+  },
+  "_route_held: ROUTE_ROOT='<TMP>/wt' _ROUTE_PRIMARY='<TMP>/main' _ROUTE_RUNS=$(ar_runs_json '<TMP>/main' 2>/dev/null) || _ROUTE_RUNS='[]'; _route_held 'docs/dagents/plans/2026-01-09-lettered.md' '<TMP>/wt/docs/dagents/plans/2026-01-09-lettered.md'; s=$?; printf '%s\\n' \"$_ROUTE_HOLD\"; exit $s in <TMP>/main": {
+    "status": 1,
+    "stderr": "",
+    "stdout": "\n"
+  },
+  "_spec_plan_files: dagents_stores_init '<TMP>/bare'; _spec_plan_files '<TMP>/bare' 'docs/dagents/specs/s3.md' in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "docs/dagents/plans/2026-01-01-s3.md\t<TMP>/bare/docs/dagents/plans/2026-01-01-s3.md\t\n"
+  },
+  "_spec_plan_files: dagents_stores_init '<TMP>/main'; _spec_plan_files '<TMP>/main' '' in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "docs/dagents/plans/2025-12-01-s4.md\t<TMP>/main/docs/dagents/plans/2025-12-01-s4.md\t\ndocs/dagents/plans/2026-01-01-done.md\t<TMP>/main/docs/dagents/plans/2026-01-01-done.md\t\ndocs/dagents/plans/2026-01-01-s3.md\t<TMP>/main/docs/dagents/plans/2026-01-01-s3.md\t\ndocs/dagents/plans/2026-01-02-light.md\t<TMP>/main/docs/dagents/plans/2026-01-02-light.md\t\ndocs/dagents/plans/2026-01-04-full.md\t<TMP>/main/docs/dagents/plans/2026-01-04-full.md\t\ndocs/dagents/plans/2026-01-04-s2old.md\t<TMP>/main/docs/dagents/plans/2026-01-04-s2old.md\t\ndocs/dagents/plans/2026-01-06-s2b.md\t<TMP>/main/docs/dagents/plans/2026-01-06-s2b.md\t012\ndocs/dagents/plans/2026-01-07-s2c.md\t<TMP>/main/docs/dagents/plans/2026-01-07-s2c.md\t\ndocs/dagents/plans/2026-01-10-bare.md\t<TMP>/main/docs/dagents/plans/2026-01-10-bare.md\t\n"
+  },
+  "_spec_plan_files: dagents_stores_init '<TMP>/main'; _spec_plan_files '<TMP>/main' './docs/dagents/specs/s5.md' in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": ""
+  },
+  "_spec_plan_files: dagents_stores_init '<TMP>/main'; _spec_plan_files '<TMP>/main' 'docs/dagents/specs/prog.md' in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "docs/dagents/plans/2026-01-03-standard.md\t<TMP>/main/docs/dagents/plans/2026-01-03-standard.md\t2\n"
+  },
+  "_spec_plan_files: dagents_stores_init '<TMP>/main'; _spec_plan_files '<TMP>/main' 'docs/dagents/specs/s2.md' in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "docs/dagents/plans/2026-01-01-done.md\t<TMP>/main/docs/dagents/plans/2026-01-01-done.md\t\ndocs/dagents/plans/2026-01-04-s2old.md\t<TMP>/main/docs/dagents/plans/2026-01-04-s2old.md\t\ndocs/dagents/plans/2026-01-06-s2b.md\t<TMP>/main/docs/dagents/plans/2026-01-06-s2b.md\t012\ndocs/dagents/plans/2026-01-07-s2c.md\t<TMP>/main/docs/dagents/plans/2026-01-07-s2c.md\t\n"
+  },
+  "_spec_plan_files: dagents_stores_init '<TMP>/main'; _spec_plan_files '<TMP>/main' 'docs/forge/specs/s4.md' in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "docs/dagents/plans/2025-12-01-s4.md\t<TMP>/main/docs/dagents/plans/2025-12-01-s4.md\t\n"
+  },
+  "_spec_plan_files: dagents_stores_init '<TMP>/wt'; _spec_plan_files '<TMP>/wt' 'docs/dagents/specs/s2.md' in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "docs/dagents/plans/2026-01-01-done.md\t<TMP>/wt/docs/dagents/plans/2026-01-01-done.md\t\ndocs/dagents/plans/2026-01-04-s2old.md\t<TMP>/wt/docs/dagents/plans/2026-01-04-s2old.md\t\ndocs/dagents/plans/2026-01-06-s2b.md\t<TMP>/wt/docs/dagents/plans/2026-01-06-s2b.md\t012\ndocs/dagents/plans/2026-01-07-s2c.md\t<TMP>/wt/docs/dagents/plans/2026-01-07-s2c.md\t\n"
+  },
+  "depth_plan: depth_plan '<TMP>/bare/docs/dagents/plans/2026-01-02-light.md' '<TMP>/bare' in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "depth=light spec=light tasks=light reason=spec,task-risk:1\n"
+  },
+  "depth_plan: depth_plan '<TMP>/main/docs/dagents/plans/2026-01-02-light.md' '<TMP>/main' in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "depth=light spec=light tasks=light reason=spec,task-risk:1\n"
+  },
+  "depth_plan: depth_plan '<TMP>/main/docs/dagents/plans/2026-01-03-standard.md' '<TMP>/main' in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "depth=standard spec=standard tasks=standard reason=spec,task-risk:1\n"
+  },
+  "depth_plan: depth_plan '<TMP>/main/docs/dagents/plans/2026-01-04-full.md' '<TMP>/main' in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "depth=full spec=full tasks=full reason=spec,task-risk:1\n"
+  },
+  "depth_plan: depth_plan '<TMP>/main/docs/dagents/plans/2026-01-07-s2c.md' '<TMP>/main' in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "depth=full spec=none tasks=light reason=no-spec-depth\n"
+  },
+  "depth_plan: depth_plan '<TMP>/main/docs/dagents/plans/2026-01-08-notask.md' '<TMP>/main' in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "depth=full spec=none tasks=full reason=no-spec-depth,no-tasks\n"
+  },
+  "depth_plan: depth_plan '<TMP>/main/docs/dagents/plans/2026-01-10-bare.md' '<TMP>/main' in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "depth=full spec=none tasks=light reason=no-spec-depth\n"
+  },
+  "depth_plan: depth_plan '<TMP>/main/docs/dagents/plans/2026-01-12-routes.md' '<TMP>/main' in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "depth=full spec=standard tasks=full reason=unscored:1\n"
+  },
+  "depth_plan: depth_plan '<TMP>/main/docs/dagents/plans/2026-01-13-codex.md' '<TMP>/main' in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "depth=full spec=none tasks=light reason=codex-host\n"
+  },
+  "depth_plan: depth_plan '<TMP>/main/docs/dagents/plans/2026-01-14-late.md' '<TMP>/main' in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "depth=full spec=none tasks=full reason=no-spec-depth,unscored:1\n"
+  },
+  "depth_plan_depth: depth_plan_depth '<TMP>/bare/docs/dagents/plans/2026-01-02-light.md' '<TMP>/bare' in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "light\n"
+  },
+  "depth_plan_depth: depth_plan_depth '<TMP>/main/docs/dagents/plans/2026-01-02-light.md' '<TMP>/main' in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "light\n"
+  },
+  "depth_plan_depth: depth_plan_depth '<TMP>/main/docs/dagents/plans/2026-01-03-standard.md' '<TMP>/main' in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "standard\n"
+  },
+  "depth_plan_depth: depth_plan_depth '<TMP>/main/docs/dagents/plans/2026-01-04-full.md' '<TMP>/main' in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "full\n"
+  },
+  "depth_plan_depth: depth_plan_depth '<TMP>/main/docs/dagents/plans/2026-01-07-s2c.md' '<TMP>/main' in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "full\n"
+  },
+  "depth_plan_depth: depth_plan_depth '<TMP>/main/docs/dagents/plans/2026-01-08-notask.md' '<TMP>/main' in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "full\n"
+  },
+  "depth_plan_depth: depth_plan_depth '<TMP>/main/docs/dagents/plans/2026-01-10-bare.md' '<TMP>/main' in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "full\n"
+  },
+  "depth_plan_depth: depth_plan_depth '<TMP>/main/docs/dagents/plans/2026-01-12-routes.md' '<TMP>/main' in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "full\n"
+  },
+  "depth_plan_depth: depth_plan_depth '<TMP>/main/docs/dagents/plans/2026-01-13-codex.md' '<TMP>/main' in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "full\n"
+  },
+  "depth_plan_depth: depth_plan_depth '<TMP>/main/docs/dagents/plans/2026-01-14-late.md' '<TMP>/main' in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "full\n"
+  },
+  "depth_rank: depth_rank '' in <TMP>/main": {
+    "status": 1,
+    "stderr": "",
+    "stdout": ""
+  },
+  "depth_rank: depth_rank 'full' in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "2\n"
+  },
+  "depth_rank: depth_rank 'light' in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "0\n"
+  },
+  "depth_rank: depth_rank 'none' in <TMP>/main": {
+    "status": 1,
+    "stderr": "",
+    "stdout": ""
+  },
+  "depth_rank: depth_rank 'standard' in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "1\n"
+  },
+  "depth_spec_file: depth_spec_file '<TMP>/main/docs/dagents/specs/empty.md' in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "none\n"
+  },
+  "depth_spec_file: depth_spec_file '<TMP>/main/docs/dagents/specs/fenced.md' in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "standard\n"
+  },
+  "depth_spec_file: depth_spec_file '<TMP>/main/docs/dagents/specs/full.md' in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "full\n"
+  },
+  "depth_spec_file: depth_spec_file '<TMP>/main/docs/dagents/specs/late.md' in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "none\n"
+  },
+  "depth_spec_file: depth_spec_file '<TMP>/main/docs/dagents/specs/light.md' in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "light\n"
+  },
+  "depth_spec_file: depth_spec_file '<TMP>/main/docs/dagents/specs/nosuch.md' in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "none\n"
+  },
+  "depth_spec_file: depth_spec_file '<TMP>/main/docs/dagents/specs/s1.md' in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "none\n"
+  },
+  "depth_spec_file: depth_spec_file '<TMP>/main/docs/dagents/specs/standard.md' in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "standard\n"
+  },
+  "depth_spec_file: depth_spec_file in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "none\n"
+  },
+  "executor_session_dir: executor_session_dir bad in <TMP>/main": {
+    "status": 1,
+    "stderr": "",
+    "stdout": ""
+  },
+  "executor_session_dir: executor_session_dir codex in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "<HOME>/.claude/dagents/codex-sessions"
+  },
+  "executor_session_dir: executor_session_dir good in <TMP>/main": {
+    "status": 1,
+    "stderr": "",
+    "stdout": ""
+  },
+  "executor_session_dir: export CLAUDE_CODE_SESSION_ID='none'; export DAGENTS_CODEX_SESSION_DIR='<TMP>/override'; executor_session_dir bad in <TMP>/main": {
+    "status": 1,
+    "stderr": "",
+    "stdout": ""
+  },
+  "executor_session_dir: export CLAUDE_CODE_SESSION_ID='none'; export DAGENTS_CODEX_SESSION_DIR='<TMP>/override'; executor_session_dir codex in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "<TMP>/override"
+  },
+  "executor_session_dir: export CLAUDE_CODE_SESSION_ID='none'; export DAGENTS_CODEX_SESSION_DIR='<TMP>/override'; executor_session_dir good in <TMP>/main": {
+    "status": 1,
+    "stderr": "",
+    "stdout": ""
+  },
+  "executor_session_dir: export CLAUDE_CODE_SESSION_ID='s-bad'; executor_session_dir bad in <TMP>/main": {
+    "status": 1,
+    "stderr": "",
+    "stdout": ""
+  },
+  "executor_session_dir: export CLAUDE_CODE_SESSION_ID='s-bad'; executor_session_dir codex in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "<HOME>/.claude/dagents/codex-sessions"
+  },
+  "executor_session_dir: export CLAUDE_CODE_SESSION_ID='s-bad'; executor_session_dir good in <TMP>/main": {
+    "status": 1,
+    "stderr": "",
+    "stdout": ""
+  },
+  "executor_session_dir: export CLAUDE_CODE_SESSION_ID='s-off'; executor_session_dir bad in <TMP>/main": {
+    "status": 1,
+    "stderr": "",
+    "stdout": ""
+  },
+  "executor_session_dir: export CLAUDE_CODE_SESSION_ID='s-off'; executor_session_dir codex in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "<HOME>/.claude/dagents/codex-sessions"
+  },
+  "executor_session_dir: export CLAUDE_CODE_SESSION_ID='s-off'; executor_session_dir good in <TMP>/main": {
+    "status": 1,
+    "stderr": "",
+    "stdout": ""
+  },
+  "executor_session_dir: export CLAUDE_CODE_SESSION_ID='s-on'; executor_session_dir bad in <TMP>/main": {
+    "status": 1,
+    "stderr": "",
+    "stdout": ""
+  },
+  "executor_session_dir: export CLAUDE_CODE_SESSION_ID='s-on'; executor_session_dir codex in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "<HOME>/.claude/dagents/codex-sessions"
+  },
+  "executor_session_dir: export CLAUDE_CODE_SESSION_ID='s-on'; executor_session_dir good in <TMP>/main": {
+    "status": 1,
+    "stderr": "",
+    "stdout": ""
+  },
+  "executor_session_dir: export CLAUDE_CODE_SESSION_ID='s-on'; export DAGENTS_CODEX_SESSION_DIR='<TMP>/override'; executor_session_dir bad in <TMP>/main": {
+    "status": 1,
+    "stderr": "",
+    "stdout": ""
+  },
+  "executor_session_dir: export CLAUDE_CODE_SESSION_ID='s-on'; export DAGENTS_CODEX_SESSION_DIR='<TMP>/override'; executor_session_dir codex in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "<TMP>/override"
+  },
+  "executor_session_dir: export CLAUDE_CODE_SESSION_ID='s-on'; export DAGENTS_CODEX_SESSION_DIR='<TMP>/override'; executor_session_dir good in <TMP>/main": {
+    "status": 1,
+    "stderr": "",
+    "stdout": ""
+  },
+  "executor_session_dir: export CLAUDE_CODE_SESSION_ID='s-on'; export DAGENTS_EXECUTORS_DIR='<TMP>/executors'; executor_session_dir bad in <TMP>/main": {
+    "status": 1,
+    "stderr": "executors: bad: missing or malformed required fields\nexecutors: bad: missing or malformed required fields\n",
+    "stdout": ""
+  },
+  "executor_session_dir: export CLAUDE_CODE_SESSION_ID='s-on'; export DAGENTS_EXECUTORS_DIR='<TMP>/executors'; executor_session_dir codex in <TMP>/main": {
+    "status": 1,
+    "stderr": "",
+    "stdout": ""
+  },
+  "executor_session_dir: export CLAUDE_CODE_SESSION_ID='s-on'; export DAGENTS_EXECUTORS_DIR='<TMP>/executors'; executor_session_dir good in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "<HOME>/.claude/dagents/good-sessions"
+  },
+  "executor_session_dir: export CLAUDE_CODE_SESSION_ID='s-str'; executor_session_dir bad in <TMP>/main": {
+    "status": 1,
+    "stderr": "",
+    "stdout": ""
+  },
+  "executor_session_dir: export CLAUDE_CODE_SESSION_ID='s-str'; executor_session_dir codex in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "<HOME>/.claude/dagents/codex-sessions"
+  },
+  "executor_session_dir: export CLAUDE_CODE_SESSION_ID='s-str'; executor_session_dir good in <TMP>/main": {
+    "status": 1,
+    "stderr": "",
+    "stdout": ""
+  },
+  "executor_session_file: executor_session_file bad in <TMP>/main": {
+    "status": 1,
+    "stderr": "",
+    "stdout": ""
+  },
+  "executor_session_file: executor_session_file codex in <TMP>/main": {
+    "status": 1,
+    "stderr": "",
+    "stdout": ""
+  },
+  "executor_session_file: executor_session_file good in <TMP>/main": {
+    "status": 1,
+    "stderr": "",
+    "stdout": ""
+  },
+  "executor_session_file: export CLAUDE_CODE_SESSION_ID='none'; export DAGENTS_CODEX_SESSION_DIR='<TMP>/override'; executor_session_file bad in <TMP>/main": {
+    "status": 1,
+    "stderr": "",
+    "stdout": ""
+  },
+  "executor_session_file: export CLAUDE_CODE_SESSION_ID='none'; export DAGENTS_CODEX_SESSION_DIR='<TMP>/override'; executor_session_file codex in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "<TMP>/override/none.json"
+  },
+  "executor_session_file: export CLAUDE_CODE_SESSION_ID='none'; export DAGENTS_CODEX_SESSION_DIR='<TMP>/override'; executor_session_file good in <TMP>/main": {
+    "status": 1,
+    "stderr": "",
+    "stdout": ""
+  },
+  "executor_session_file: export CLAUDE_CODE_SESSION_ID='s-bad'; executor_session_file bad in <TMP>/main": {
+    "status": 1,
+    "stderr": "",
+    "stdout": ""
+  },
+  "executor_session_file: export CLAUDE_CODE_SESSION_ID='s-bad'; executor_session_file codex in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "<HOME>/.claude/dagents/codex-sessions/s-bad.json"
+  },
+  "executor_session_file: export CLAUDE_CODE_SESSION_ID='s-bad'; executor_session_file good in <TMP>/main": {
+    "status": 1,
+    "stderr": "",
+    "stdout": ""
+  },
+  "executor_session_file: export CLAUDE_CODE_SESSION_ID='s-off'; executor_session_file bad in <TMP>/main": {
+    "status": 1,
+    "stderr": "",
+    "stdout": ""
+  },
+  "executor_session_file: export CLAUDE_CODE_SESSION_ID='s-off'; executor_session_file codex in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "<HOME>/.claude/dagents/codex-sessions/s-off.json"
+  },
+  "executor_session_file: export CLAUDE_CODE_SESSION_ID='s-off'; executor_session_file good in <TMP>/main": {
+    "status": 1,
+    "stderr": "",
+    "stdout": ""
+  },
+  "executor_session_file: export CLAUDE_CODE_SESSION_ID='s-on'; executor_session_file bad in <TMP>/main": {
+    "status": 1,
+    "stderr": "",
+    "stdout": ""
+  },
+  "executor_session_file: export CLAUDE_CODE_SESSION_ID='s-on'; executor_session_file codex in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "<HOME>/.claude/dagents/codex-sessions/s-on.json"
+  },
+  "executor_session_file: export CLAUDE_CODE_SESSION_ID='s-on'; executor_session_file good in <TMP>/main": {
+    "status": 1,
+    "stderr": "",
+    "stdout": ""
+  },
+  "executor_session_file: export CLAUDE_CODE_SESSION_ID='s-on'; export DAGENTS_CODEX_SESSION_DIR='<TMP>/override'; executor_session_file bad in <TMP>/main": {
+    "status": 1,
+    "stderr": "",
+    "stdout": ""
+  },
+  "executor_session_file: export CLAUDE_CODE_SESSION_ID='s-on'; export DAGENTS_CODEX_SESSION_DIR='<TMP>/override'; executor_session_file codex in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "<TMP>/override/s-on.json"
+  },
+  "executor_session_file: export CLAUDE_CODE_SESSION_ID='s-on'; export DAGENTS_CODEX_SESSION_DIR='<TMP>/override'; executor_session_file good in <TMP>/main": {
+    "status": 1,
+    "stderr": "",
+    "stdout": ""
+  },
+  "executor_session_file: export CLAUDE_CODE_SESSION_ID='s-on'; export DAGENTS_EXECUTORS_DIR='<TMP>/executors'; executor_session_file bad in <TMP>/main": {
+    "status": 1,
+    "stderr": "executors: bad: missing or malformed required fields\nexecutors: bad: missing or malformed required fields\n",
+    "stdout": ""
+  },
+  "executor_session_file: export CLAUDE_CODE_SESSION_ID='s-on'; export DAGENTS_EXECUTORS_DIR='<TMP>/executors'; executor_session_file codex in <TMP>/main": {
+    "status": 1,
+    "stderr": "",
+    "stdout": ""
+  },
+  "executor_session_file: export CLAUDE_CODE_SESSION_ID='s-on'; export DAGENTS_EXECUTORS_DIR='<TMP>/executors'; executor_session_file good in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "<HOME>/.claude/dagents/good-sessions/s-on.json"
+  },
+  "executor_session_file: export CLAUDE_CODE_SESSION_ID='s-str'; executor_session_file bad in <TMP>/main": {
+    "status": 1,
+    "stderr": "",
+    "stdout": ""
+  },
+  "executor_session_file: export CLAUDE_CODE_SESSION_ID='s-str'; executor_session_file codex in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "<HOME>/.claude/dagents/codex-sessions/s-str.json"
+  },
+  "executor_session_file: export CLAUDE_CODE_SESSION_ID='s-str'; executor_session_file good in <TMP>/main": {
+    "status": 1,
+    "stderr": "",
+    "stdout": ""
+  },
+  "executor_session_id: executor_session_id in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": ""
+  },
+  "executor_session_id: export CLAUDE_CODE_SESSION_ID='none'; export DAGENTS_CODEX_SESSION_DIR='<TMP>/override'; executor_session_id in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "none"
+  },
+  "executor_session_id: export CLAUDE_CODE_SESSION_ID='s-bad'; executor_session_id in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "s-bad"
+  },
+  "executor_session_id: export CLAUDE_CODE_SESSION_ID='s-off'; executor_session_id in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "s-off"
+  },
+  "executor_session_id: export CLAUDE_CODE_SESSION_ID='s-on'; executor_session_id in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "s-on"
+  },
+  "executor_session_id: export CLAUDE_CODE_SESSION_ID='s-on'; export DAGENTS_CODEX_SESSION_DIR='<TMP>/override'; executor_session_id in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "s-on"
+  },
+  "executor_session_id: export CLAUDE_CODE_SESSION_ID='s-on'; export DAGENTS_EXECUTORS_DIR='<TMP>/executors'; executor_session_id in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "s-on"
+  },
+  "executor_session_id: export CLAUDE_CODE_SESSION_ID='s-str'; executor_session_id in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "s-str"
+  },
+  "executor_session_on: executor_session_on codex lane in <TMP>/main": {
+    "status": 1,
+    "stderr": "",
+    "stdout": ""
+  },
+  "executor_session_on: executor_session_on codex review in <TMP>/main": {
+    "status": 1,
+    "stderr": "",
+    "stdout": ""
+  },
+  "executor_session_on: export CLAUDE_CODE_SESSION_ID='none'; export DAGENTS_CODEX_SESSION_DIR='<TMP>/override'; executor_session_on codex lane in <TMP>/main": {
+    "status": 1,
+    "stderr": "",
+    "stdout": ""
+  },
+  "executor_session_on: export CLAUDE_CODE_SESSION_ID='none'; export DAGENTS_CODEX_SESSION_DIR='<TMP>/override'; executor_session_on codex review in <TMP>/main": {
+    "status": 1,
+    "stderr": "",
+    "stdout": ""
+  },
+  "executor_session_on: export CLAUDE_CODE_SESSION_ID='s-bad'; executor_session_on codex lane in <TMP>/main": {
+    "status": 1,
+    "stderr": "",
+    "stdout": ""
+  },
+  "executor_session_on: export CLAUDE_CODE_SESSION_ID='s-bad'; executor_session_on codex review in <TMP>/main": {
+    "status": 1,
+    "stderr": "",
+    "stdout": ""
+  },
+  "executor_session_on: export CLAUDE_CODE_SESSION_ID='s-off'; executor_session_on codex lane in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": ""
+  },
+  "executor_session_on: export CLAUDE_CODE_SESSION_ID='s-off'; executor_session_on codex review in <TMP>/main": {
+    "status": 1,
+    "stderr": "",
+    "stdout": ""
+  },
+  "executor_session_on: export CLAUDE_CODE_SESSION_ID='s-on'; executor_session_on codex lane in <TMP>/main": {
+    "status": 1,
+    "stderr": "",
+    "stdout": ""
+  },
+  "executor_session_on: export CLAUDE_CODE_SESSION_ID='s-on'; executor_session_on codex review in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": ""
+  },
+  "executor_session_on: export CLAUDE_CODE_SESSION_ID='s-on'; export DAGENTS_CODEX_SESSION_DIR='<TMP>/override'; executor_session_on codex lane in <TMP>/main": {
+    "status": 1,
+    "stderr": "",
+    "stdout": ""
+  },
+  "executor_session_on: export CLAUDE_CODE_SESSION_ID='s-on'; export DAGENTS_CODEX_SESSION_DIR='<TMP>/override'; executor_session_on codex review in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": ""
+  },
+  "executor_session_on: export CLAUDE_CODE_SESSION_ID='s-on'; export DAGENTS_EXECUTORS_DIR='<TMP>/executors'; executor_session_on codex lane in <TMP>/main": {
+    "status": 1,
+    "stderr": "",
+    "stdout": ""
+  },
+  "executor_session_on: export CLAUDE_CODE_SESSION_ID='s-on'; export DAGENTS_EXECUTORS_DIR='<TMP>/executors'; executor_session_on codex review in <TMP>/main": {
+    "status": 1,
+    "stderr": "",
+    "stdout": ""
+  },
+  "executor_session_on: export CLAUDE_CODE_SESSION_ID='s-str'; executor_session_on codex lane in <TMP>/main": {
+    "status": 1,
+    "stderr": "",
+    "stdout": ""
+  },
+  "executor_session_on: export CLAUDE_CODE_SESSION_ID='s-str'; executor_session_on codex review in <TMP>/main": {
+    "status": 1,
+    "stderr": "",
+    "stdout": ""
+  },
+  "programme_registers: programme_registers '<TMP>/bare' 'docs/dagents/roadmap.md' in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": ""
+  },
+  "programme_registers: programme_registers '<TMP>/main' 'docs/dagents/registers/epic.md' in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "<TMP>/main/docs/dagents/registers/epic.md\n<TMP>/main/docs/dagents/registers/light-reg.md\n<TMP>/main/docs/dagents/registers/s3-reg.md\n"
+  },
+  "programme_registers: programme_registers '<TMP>/main' 'docs/dagents/registers/none.md' in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "<TMP>/main/docs/dagents/registers/none.md\n"
+  },
+  "programme_registers: programme_registers '<TMP>/main' 'docs/dagents/roadmap.md' in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "<TMP>/main/docs/dagents/registers/m2.md\n<TMP>/main/docs/dagents/registers/epic.md\n<TMP>/main/docs/dagents/registers/m1.md\n<TMP>/main/docs/dagents/registers/light-reg.md\n<TMP>/main/docs/dagents/registers/prog-reg.md\n"
+  },
+  "programme_scope: programme_scope '<TMP>/bare' 'docs/dagents/plans/2026-01-02-light.md' in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "programme\tdocs/dagents/registers/prog-reg.md\nregister\t<TMP>/bare/docs/dagents/registers/prog-reg.md\nregister\t<TMP>/bare/docs/dagents/registers/epic.md\nregister\t<TMP>/bare/docs/dagents/registers/light-reg.md\n"
+  },
+  "programme_scope: programme_scope '<TMP>/bare' 'docs/dagents/plans/2026-01-02-light.md' in <TMP>/ws": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "programme\tdocs/dagents/registers/prog-reg.md\nregister\t<TMP>/bare/docs/dagents/registers/prog-reg.md\nregister\t<TMP>/bare/docs/dagents/registers/epic.md\nregister\t<TMP>/bare/docs/dagents/registers/light-reg.md\n"
+  },
+  "programme_scope: programme_scope '<TMP>/bare' in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "register\t<TMP>/bare/docs/dagents/registers/epic.md\nregister\t<TMP>/bare/docs/dagents/registers/light-reg.md\nregister\t<TMP>/bare/docs/dagents/registers/prog-reg.md\nregister\t<TMP>/bare/docs/dagents/registers/s3-reg.md\n"
+  },
+  "programme_scope: programme_scope '<TMP>/bare' in <TMP>/ws": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "register\t<TMP>/bare/docs/dagents/registers/epic.md\nregister\t<TMP>/bare/docs/dagents/registers/light-reg.md\nregister\t<TMP>/bare/docs/dagents/registers/prog-reg.md\nregister\t<TMP>/bare/docs/dagents/registers/s3-reg.md\n"
+  },
+  "programme_scope: programme_scope '<TMP>/lane' 'docs/dagents/plans/2026-01-02-light.md' in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "programme\tdocs/dagents/registers/epic.md\nregister\t<TMP>/lane/docs/dagents/registers/epic.md\nregister\t<TMP>/lane/docs/dagents/registers/light-reg.md\nregister\t<TMP>/lane/docs/dagents/registers/s3-reg.md\n"
+  },
+  "programme_scope: programme_scope '<TMP>/lane' 'docs/dagents/plans/2026-01-02-light.md' in <TMP>/ws": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "programme\tdocs/dagents/registers/epic.md\nregister\t<TMP>/lane/docs/dagents/registers/epic.md\nregister\t<TMP>/lane/docs/dagents/registers/light-reg.md\nregister\t<TMP>/lane/docs/dagents/registers/s3-reg.md\n"
+  },
+  "programme_scope: programme_scope '<TMP>/main' '<TMP>/main/docs/dagents/plans/2026-01-03-standard.md' in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "programme\tdocs/dagents/roadmap.md\nregister\t<TMP>/main/docs/dagents/registers/epic.md\nregister\t<TMP>/main/docs/dagents/registers/prog-reg.md\nregister\t<TMP>/main/docs/dagents/registers/m1.md\nregister\t<TMP>/main/docs/dagents/registers/light-reg.md\n"
+  },
+  "programme_scope: programme_scope '<TMP>/main' '<TMP>/main/docs/dagents/plans/2026-01-03-standard.md' in <TMP>/ws": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "programme\tdocs/dagents/roadmap.md\nregister\t<TMP>/main/docs/dagents/registers/epic.md\nregister\t<TMP>/main/docs/dagents/registers/prog-reg.md\nregister\t<TMP>/main/docs/dagents/registers/m1.md\nregister\t<TMP>/main/docs/dagents/registers/light-reg.md\n"
+  },
+  "programme_scope: programme_scope '<TMP>/main' 'docs/dagents/plans/2026-01-02-light.md' in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "programme\tdocs/dagents/roadmap.md\nregister\t<TMP>/main/docs/dagents/registers/epic.md\nregister\t<TMP>/main/docs/dagents/registers/light-reg.md\nregister\t<TMP>/main/docs/dagents/registers/m1.md\nregister\t<TMP>/main/docs/dagents/registers/prog-reg.md\n"
+  },
+  "programme_scope: programme_scope '<TMP>/main' 'docs/dagents/plans/2026-01-02-light.md' in <TMP>/ws": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "programme\tdocs/dagents/roadmap.md\nregister\t<TMP>/main/docs/dagents/registers/m1.md\nregister\t<TMP>/main/docs/dagents/registers/prog-reg.md\nregister\t<TMP>/main/docs/dagents/registers/epic.md\nregister\t<TMP>/main/docs/dagents/registers/light-reg.md\n"
+  },
+  "programme_scope: programme_scope '<TMP>/main' 'docs/dagents/plans/2026-01-04-full.md' in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "programme\tdocs/dagents/roadmap.md\nregister\t<TMP>/main/docs/dagents/registers/epic.md\nregister\t<TMP>/main/docs/dagents/registers/m1.md\nregister\t<TMP>/main/docs/dagents/registers/light-reg.md\n"
+  },
+  "programme_scope: programme_scope '<TMP>/main' 'docs/dagents/plans/2026-01-04-full.md' in <TMP>/ws": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "programme\tdocs/dagents/roadmap.md\nregister\t<TMP>/main/docs/dagents/registers/m1.md\nregister\t<TMP>/main/docs/dagents/registers/epic.md\nregister\t<TMP>/main/docs/dagents/registers/light-reg.md\n"
+  },
+  "programme_scope: programme_scope '<TMP>/main' 'docs/dagents/plans/2026-01-06-s2b.md' in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": ""
+  },
+  "programme_scope: programme_scope '<TMP>/main' 'docs/dagents/plans/2026-01-06-s2b.md' in <TMP>/ws": {
+    "status": 0,
+    "stderr": "",
+    "stdout": ""
+  },
+  "programme_scope: programme_scope '<TMP>/main' 'docs/dagents/plans/2026-01-10-bare.md' in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": ""
+  },
+  "programme_scope: programme_scope '<TMP>/main' 'docs/dagents/plans/2026-01-10-bare.md' in <TMP>/ws": {
+    "status": 0,
+    "stderr": "",
+    "stdout": ""
+  },
+  "programme_scope: programme_scope '<TMP>/main' 'docs/dagents/plans/nosuch.md' in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": ""
+  },
+  "programme_scope: programme_scope '<TMP>/main' 'docs/dagents/plans/nosuch.md' in <TMP>/ws": {
+    "status": 0,
+    "stderr": "",
+    "stdout": ""
+  },
+  "programme_scope: programme_scope '<TMP>/main' in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "programme\tdocs/dagents/roadmap.md\n"
+  },
+  "programme_scope: programme_scope '<TMP>/main' in <TMP>/ws": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "programme\tdocs/dagents/roadmap.md\n"
+  },
+  "programme_scope: programme_scope '<TMP>/ws' 'docs/dagents/plans/2026-01-02-light.md' in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "programme\tdocs/dagents/registers/epic.md\nregister\t<TMP>/ws/docs/dagents/registers/epic.md\nregister\t<TMP>/ws/docs/dagents/registers/light-reg.md\nregister\t<TMP>/ws/docs/dagents/registers/s3-reg.md\n"
+  },
+  "programme_scope: programme_scope '<TMP>/ws' 'docs/dagents/plans/2026-01-02-light.md' in <TMP>/ws": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "programme\tdocs/dagents/registers/epic.md\nregister\t<TMP>/ws/docs/dagents/registers/epic.md\nregister\t<TMP>/ws/docs/dagents/registers/light-reg.md\nregister\t<TMP>/ws/docs/dagents/registers/s3-reg.md\n"
+  },
+  "programme_scope: programme_scope '<TMP>/wsr' 'docs/dagents/plans/2026-01-02-light.md' in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "programme\tdocs/dagents/roadmap.md\nregister\t<TMP>/wsr/docs/dagents/registers/m2.md\nregister\t<TMP>/wsr/docs/dagents/registers/epic.md\nregister\t<TMP>/wsr/docs/dagents/registers/m1.md\nregister\t<TMP>/wsr/docs/dagents/registers/light-reg.md\nregister\t<TMP>/wsr/docs/dagents/registers/prog-reg.md\n"
+  },
+  "programme_scope: programme_scope '<TMP>/wsr' 'docs/dagents/plans/2026-01-02-light.md' in <TMP>/ws": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "programme\tdocs/dagents/roadmap.md\nregister\t<TMP>/wsr/docs/dagents/registers/m2.md\nregister\t<TMP>/wsr/docs/dagents/registers/epic.md\nregister\t<TMP>/wsr/docs/dagents/registers/m1.md\nregister\t<TMP>/wsr/docs/dagents/registers/light-reg.md\nregister\t<TMP>/wsr/docs/dagents/registers/prog-reg.md\n"
+  },
+  "programme_scope: programme_scope '<TMP>/wt' in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "programme\tdocs/dagents/roadmap.md\n"
+  },
+  "programme_scope: programme_scope '<TMP>/wt' in <TMP>/ws": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "programme\tdocs/dagents/roadmap.md\n"
+  },
+  "register_plan_rows: register_plan_rows '<TMP>/bare' '<TMP>/bare/docs/dagents/plans/2026-01-02-light.md' in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "<TMP>/bare/docs/dagents/registers/epic.md\t1\n<TMP>/bare/docs/dagents/registers/epic.md\t2\n<TMP>/bare/docs/dagents/registers/light-reg.md\t1\n<TMP>/bare/docs/dagents/registers/light-reg.md\t3\n<TMP>/bare/docs/dagents/registers/light-reg.md\t4\n"
+  },
+  "register_plan_rows: register_plan_rows '<TMP>/main' '<TMP>/main/docs/dagents/plans/2026-01-02-light.md' in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "<TMP>/main/docs/dagents/registers/epic.md\t1\n<TMP>/main/docs/dagents/registers/epic.md\t2\n<TMP>/main/docs/dagents/registers/light-reg.md\t1\n<TMP>/main/docs/dagents/registers/light-reg.md\t3\n<TMP>/main/docs/dagents/registers/light-reg.md\t4\n<TMP>/main/docs/dagents/registers/m1.md\t2\n"
+  },
+  "register_plan_rows: register_plan_rows '<TMP>/main' '<TMP>/main/docs/dagents/plans/2026-01-03-standard.md' in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "<TMP>/main/docs/dagents/registers/prog-reg.md\t1\n"
+  },
+  "register_plan_rows: register_plan_rows '<TMP>/main' '<TMP>/main/docs/dagents/plans/2026-01-04-full.md' in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "<TMP>/main/docs/dagents/registers/m1.md\t1\n"
+  },
+  "register_plan_rows: register_plan_rows '<TMP>/main' '<TMP>/main/docs/dagents/plans/2026-01-10-bare.md' in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": ""
+  },
+  "register_plan_rows: register_plan_rows '<TMP>/main' 'docs/dagents/plans/2026-01-02-light.md' in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "<TMP>/main/docs/dagents/registers/epic.md\t1\n<TMP>/main/docs/dagents/registers/epic.md\t2\n<TMP>/main/docs/dagents/registers/light-reg.md\t1\n<TMP>/main/docs/dagents/registers/light-reg.md\t3\n<TMP>/main/docs/dagents/registers/light-reg.md\t4\n<TMP>/main/docs/dagents/registers/m1.md\t2\n"
+  },
+  "review-route --task: bash '<ROOT>/plugins/dagents/scripts/review-route' 'docs/dagents/plans/2026-01-02-light.md' --task '1' in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "review-seat task=1 primary=dagents:judge-sonnet-high fallback=- review=task reason=codex-off\n"
+  },
+  "review-route --task: bash '<ROOT>/plugins/dagents/scripts/review-route' 'docs/dagents/plans/2026-01-03-standard.md' --task '1' '2' in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "review-seat task=1,2 primary=dagents:judge-sonnet-high fallback=- reason=codex-off\n"
+  },
+  "review-route --task: bash '<ROOT>/plugins/dagents/scripts/review-route' 'docs/dagents/plans/2026-01-03-standard.md' --task '1' in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "review-seat task=1 primary=dagents:judge-sonnet-high fallback=- review=task reason=codex-off\n"
+  },
+  "review-route --task: bash '<ROOT>/plugins/dagents/scripts/review-route' 'docs/dagents/plans/2026-01-03-standard.md' --task '2' in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "review-seat task=2 primary=dagents:judge-sonnet-high fallback=- review=group reason=codex-off\n"
+  },
+  "review-route --task: bash '<ROOT>/plugins/dagents/scripts/review-route' 'docs/dagents/plans/2026-01-04-full.md' --task '1' in <TMP>/main": {
+    "status": 2,
+    "stderr": "review-route: an amendment does not apply; run plan-lint\n",
+    "stdout": ""
+  },
+  "review-route --task: bash '<ROOT>/plugins/dagents/scripts/review-route' 'docs/dagents/plans/2026-01-12-routes.md' --task  in <TMP>/main": {
+    "status": 2,
+    "stderr": "review-route: usage: review-route PLAN_FILE --task ID [ID ...] | --plan-round R | --ruling KIND[,KIND...] [ID ...] | --final | --final-fix FILE [FILE ...]\n",
+    "stdout": ""
+  },
+  "review-route --task: bash '<ROOT>/plugins/dagents/scripts/review-route' 'docs/dagents/plans/2026-01-12-routes.md' --task '1' '2' in <TMP>/main": {
+    "status": 2,
+    "stderr": "review-route: Task 1 has no **Evaluation:** line\n",
+    "stdout": ""
+  },
+  "review-route --task: bash '<ROOT>/plugins/dagents/scripts/review-route' 'docs/dagents/plans/2026-01-12-routes.md' --task '1' in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "review-seat task=1 primary=dagents:judge-opus fallback=- review=task reason=unscored\n"
+  },
+  "review-route --task: bash '<ROOT>/plugins/dagents/scripts/review-route' 'docs/dagents/plans/2026-01-12-routes.md' --task '2' in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "review-seat task=2 primary=dagents:judge-opus fallback=- review=task reason=executor\n"
+  },
+  "review-route --task: bash '<ROOT>/plugins/dagents/scripts/review-route' 'docs/dagents/plans/2026-01-12-routes.md' --task '3' in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "review-seat task=3 primary=dagents:judge-sonnet-high fallback=- review=task reason=codex-off\n"
+  },
+  "review-route --task: bash '<ROOT>/plugins/dagents/scripts/review-route' 'docs/dagents/plans/2026-01-12-routes.md' --task '3A' in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "review-seat task=3A primary=dagents:judge-sonnet-high fallback=- review=group reason=codex-off\n"
+  },
+  "review-route --task: bash '<ROOT>/plugins/dagents/scripts/review-route' 'docs/dagents/plans/2026-01-12-routes.md' --task '3B' in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "review-seat task=3B primary=dagents:judge-sonnet-high fallback=- review=task reason=codex-off\n"
+  },
+  "review-route --task: bash '<ROOT>/plugins/dagents/scripts/review-route' 'docs/dagents/plans/2026-01-12-routes.md' --task '3C' in <TMP>/main": {
+    "status": 2,
+    "stderr": "review-route: no part C in Task 3\n",
+    "stdout": ""
+  },
+  "review-route --task: bash '<ROOT>/plugins/dagents/scripts/review-route' 'docs/dagents/plans/2026-01-12-routes.md' --task '4' in <TMP>/main": {
+    "status": 2,
+    "stderr": "review-route: Task 4: the Evaluation line does not parse: **Evaluation:** files x - spec 0 - coupling 0 - risk 0 = 0\n",
+    "stdout": ""
+  },
+  "review-route --task: bash '<ROOT>/plugins/dagents/scripts/review-route' 'docs/dagents/plans/2026-01-12-routes.md' --task '5' in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "review-seat task=5 primary=dagents:judge-opus fallback=- review=task reason=executor\n"
+  },
+  "review-route --task: bash '<ROOT>/plugins/dagents/scripts/review-route' 'docs/dagents/plans/2026-01-12-routes.md' --task '9' in <TMP>/main": {
+    "status": 2,
+    "stderr": "review-route: no Task 9 in the plan\n",
+    "stdout": ""
+  },
+  "review-route --task: bash '<ROOT>/plugins/dagents/scripts/review-route' 'docs/dagents/plans/2026-01-12-routes.md' --task 'x' in <TMP>/main": {
+    "status": 2,
+    "stderr": "review-route: not a task id: x\n",
+    "stdout": ""
+  },
+  "review-route --task: bash '<ROOT>/plugins/dagents/scripts/review-route' 'docs/dagents/plans/2026-01-13-codex.md' --task '1' in <TMP>/main": {
+    "status": 2,
+    "stderr": "review-route: a Host: codex plan routes reviews through reference/native-codex.md\n",
+    "stdout": ""
+  },
+  "review-route --task: bash '<ROOT>/plugins/dagents/scripts/review-route' 'docs/dagents/plans/2026-01-14-late.md' --task '1' in <TMP>/main": {
+    "status": 2,
+    "stderr": "review-route: Task 1: the Evaluation line does not parse: **Evaluation:** files 0 - spec 0 - coupling 0 - risk - = 0\n",
+    "stdout": ""
+  },
+  "review-route --task: bash '<ROOT>/plugins/dagents/scripts/review-route' 'docs/dagents/plans/nosuch.md' --task '1' in <TMP>/main": {
+    "status": 2,
+    "stderr": "review-route: no such plan file: docs/dagents/plans/nosuch.md\n",
+    "stdout": ""
+  },
+  "review-route --task: export CLAUDE_CODE_SESSION_ID='s-on'; bash '<ROOT>/plugins/dagents/scripts/review-route' 'docs/dagents/plans/2026-01-02-light.md' --task '1' in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "review-seat task=1 primary=codex:light fallback=dagents:judge-sonnet-high review=task reason=band\n"
+  },
+  "review-route --task: export CLAUDE_CODE_SESSION_ID='s-on'; bash '<ROOT>/plugins/dagents/scripts/review-route' 'docs/dagents/plans/2026-01-03-standard.md' --task '1' '2' in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "review-seat task=1,2 primary=codex:light fallback=dagents:judge-sonnet-high reason=band\n"
+  },
+  "review-route --task: export CLAUDE_CODE_SESSION_ID='s-on'; bash '<ROOT>/plugins/dagents/scripts/review-route' 'docs/dagents/plans/2026-01-03-standard.md' --task '1' in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "review-seat task=1 primary=codex:light fallback=dagents:judge-sonnet-high review=task reason=band\n"
+  },
+  "review-route --task: export CLAUDE_CODE_SESSION_ID='s-on'; bash '<ROOT>/plugins/dagents/scripts/review-route' 'docs/dagents/plans/2026-01-03-standard.md' --task '2' in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "review-seat task=2 primary=codex:light fallback=dagents:judge-sonnet-high review=group reason=band\n"
+  },
+  "review-route --task: export CLAUDE_CODE_SESSION_ID='s-on'; bash '<ROOT>/plugins/dagents/scripts/review-route' 'docs/dagents/plans/2026-01-04-full.md' --task '1' in <TMP>/main": {
+    "status": 2,
+    "stderr": "review-route: an amendment does not apply; run plan-lint\n",
+    "stdout": ""
+  },
+  "review-route --task: export CLAUDE_CODE_SESSION_ID='s-on'; bash '<ROOT>/plugins/dagents/scripts/review-route' 'docs/dagents/plans/2026-01-12-routes.md' --task  in <TMP>/main": {
+    "status": 2,
+    "stderr": "review-route: usage: review-route PLAN_FILE --task ID [ID ...] | --plan-round R | --ruling KIND[,KIND...] [ID ...] | --final | --final-fix FILE [FILE ...]\n",
+    "stdout": ""
+  },
+  "review-route --task: export CLAUDE_CODE_SESSION_ID='s-on'; bash '<ROOT>/plugins/dagents/scripts/review-route' 'docs/dagents/plans/2026-01-12-routes.md' --task '1' '2' in <TMP>/main": {
+    "status": 2,
+    "stderr": "review-route: Task 1 has no **Evaluation:** line\n",
+    "stdout": ""
+  },
+  "review-route --task: export CLAUDE_CODE_SESSION_ID='s-on'; bash '<ROOT>/plugins/dagents/scripts/review-route' 'docs/dagents/plans/2026-01-12-routes.md' --task '1' in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "review-seat task=1 primary=dagents:judge-opus fallback=- review=task reason=unscored\n"
+  },
+  "review-route --task: export CLAUDE_CODE_SESSION_ID='s-on'; bash '<ROOT>/plugins/dagents/scripts/review-route' 'docs/dagents/plans/2026-01-12-routes.md' --task '2' in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "review-seat task=2 primary=dagents:judge-opus fallback=- review=task reason=executor\n"
+  },
+  "review-route --task: export CLAUDE_CODE_SESSION_ID='s-on'; bash '<ROOT>/plugins/dagents/scripts/review-route' 'docs/dagents/plans/2026-01-12-routes.md' --task '3' in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "review-seat task=3 primary=codex:light fallback=dagents:judge-sonnet-high review=task reason=band\n"
+  },
+  "review-route --task: export CLAUDE_CODE_SESSION_ID='s-on'; bash '<ROOT>/plugins/dagents/scripts/review-route' 'docs/dagents/plans/2026-01-12-routes.md' --task '3A' in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "review-seat task=3A primary=codex:light fallback=dagents:judge-sonnet-high review=group reason=band\n"
+  },
+  "review-route --task: export CLAUDE_CODE_SESSION_ID='s-on'; bash '<ROOT>/plugins/dagents/scripts/review-route' 'docs/dagents/plans/2026-01-12-routes.md' --task '3B' in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "review-seat task=3B primary=codex:light fallback=dagents:judge-sonnet-high review=task reason=band\n"
+  },
+  "review-route --task: export CLAUDE_CODE_SESSION_ID='s-on'; bash '<ROOT>/plugins/dagents/scripts/review-route' 'docs/dagents/plans/2026-01-12-routes.md' --task '3C' in <TMP>/main": {
+    "status": 2,
+    "stderr": "review-route: no part C in Task 3\n",
+    "stdout": ""
+  },
+  "review-route --task: export CLAUDE_CODE_SESSION_ID='s-on'; bash '<ROOT>/plugins/dagents/scripts/review-route' 'docs/dagents/plans/2026-01-12-routes.md' --task '4' in <TMP>/main": {
+    "status": 2,
+    "stderr": "review-route: Task 4: the Evaluation line does not parse: **Evaluation:** files x - spec 0 - coupling 0 - risk 0 = 0\n",
+    "stdout": ""
+  },
+  "review-route --task: export CLAUDE_CODE_SESSION_ID='s-on'; bash '<ROOT>/plugins/dagents/scripts/review-route' 'docs/dagents/plans/2026-01-12-routes.md' --task '5' in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "review-seat task=5 primary=dagents:judge-opus fallback=- review=task reason=executor\n"
+  },
+  "review-route --task: export CLAUDE_CODE_SESSION_ID='s-on'; bash '<ROOT>/plugins/dagents/scripts/review-route' 'docs/dagents/plans/2026-01-12-routes.md' --task '9' in <TMP>/main": {
+    "status": 2,
+    "stderr": "review-route: no Task 9 in the plan\n",
+    "stdout": ""
+  },
+  "review-route --task: export CLAUDE_CODE_SESSION_ID='s-on'; bash '<ROOT>/plugins/dagents/scripts/review-route' 'docs/dagents/plans/2026-01-12-routes.md' --task 'x' in <TMP>/main": {
+    "status": 2,
+    "stderr": "review-route: not a task id: x\n",
+    "stdout": ""
+  },
+  "review-route --task: export CLAUDE_CODE_SESSION_ID='s-on'; bash '<ROOT>/plugins/dagents/scripts/review-route' 'docs/dagents/plans/2026-01-13-codex.md' --task '1' in <TMP>/main": {
+    "status": 2,
+    "stderr": "review-route: a Host: codex plan routes reviews through reference/native-codex.md\n",
+    "stdout": ""
+  },
+  "review-route --task: export CLAUDE_CODE_SESSION_ID='s-on'; bash '<ROOT>/plugins/dagents/scripts/review-route' 'docs/dagents/plans/2026-01-14-late.md' --task '1' in <TMP>/main": {
+    "status": 2,
+    "stderr": "review-route: Task 1: the Evaluation line does not parse: **Evaluation:** files 0 - spec 0 - coupling 0 - risk - = 0\n",
+    "stdout": ""
+  },
+  "review-route --task: export CLAUDE_CODE_SESSION_ID='s-on'; bash '<ROOT>/plugins/dagents/scripts/review-route' 'docs/dagents/plans/nosuch.md' --task '1' in <TMP>/main": {
+    "status": 2,
+    "stderr": "review-route: no such plan file: docs/dagents/plans/nosuch.md\n",
+    "stdout": ""
+  },
+  "roadmap_current: roadmap_current '<TMP>/crlf/epic.md' in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": ""
+  },
+  "roadmap_current: roadmap_current '<TMP>/crlf/roadmap.md' in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "M1\tone\tx\tdocs/dagents/registers/m1.md\topen\t-\n"
+  },
+  "roadmap_current: roadmap_current '<TMP>/main/docs/dagents/registers/epic.md' in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": ""
+  },
+  "roadmap_current: roadmap_current '<TMP>/main/docs/dagents/registers/m1.md' in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": ""
+  },
+  "roadmap_current: roadmap_current '<TMP>/main/docs/dagents/roadmap.md' in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "M1\tone\tx\tdocs/dagents/registers/m1.md\topen\t-\n"
+  },
+  "roadmap_file: roadmap_file '<TMP>/bare' in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": ""
+  },
+  "roadmap_file: roadmap_file '<TMP>/lane' in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": ""
+  },
+  "roadmap_file: roadmap_file '<TMP>/main' in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "<TMP>/main/docs/dagents/roadmap.md\n"
+  },
+  "roadmap_file: roadmap_file '<TMP>/outside' in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": ""
+  },
+  "roadmap_file: roadmap_file '<TMP>/ws' in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": ""
+  },
+  "roadmap_file: roadmap_file '<TMP>/wsr' in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "<TMP>/wsr/docs/dagents/roadmap.md\n"
+  },
+  "roadmap_path: roadmap_path '<TMP>/bare' in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "<TMP>/bare/docs/dagents/roadmap.md\n"
+  },
+  "roadmap_path: roadmap_path '<TMP>/bare' in <TMP>/ws": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "<TMP>/bare/docs/dagents/roadmap.md\n"
+  },
+  "roadmap_path: roadmap_path '<TMP>/lane' in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": ""
+  },
+  "roadmap_path: roadmap_path '<TMP>/lane' in <TMP>/ws": {
+    "status": 0,
+    "stderr": "",
+    "stdout": ""
+  },
+  "roadmap_path: roadmap_path '<TMP>/main' in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "<TMP>/main/docs/dagents/roadmap.md\n"
+  },
+  "roadmap_path: roadmap_path '<TMP>/main' in <TMP>/ws": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "<TMP>/main/docs/dagents/roadmap.md\n"
+  },
+  "roadmap_path: roadmap_path '<TMP>/outside' in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "<TMP>/outside/docs/dagents/roadmap.md\n"
+  },
+  "roadmap_path: roadmap_path '<TMP>/outside' in <TMP>/ws": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "<TMP>/outside/docs/dagents/roadmap.md\n"
+  },
+  "roadmap_path: roadmap_path '<TMP>/ws' in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": ""
+  },
+  "roadmap_path: roadmap_path '<TMP>/ws' in <TMP>/ws": {
+    "status": 0,
+    "stderr": "",
+    "stdout": ""
+  },
+  "roadmap_path: roadmap_path '<TMP>/wsr' in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "<TMP>/wsr/docs/dagents/roadmap.md\n"
+  },
+  "roadmap_path: roadmap_path '<TMP>/wsr' in <TMP>/ws": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "<TMP>/wsr/docs/dagents/roadmap.md\n"
+  },
+  "roadmap_registers: roadmap_registers '<TMP>/main' '<TMP>/crlf/m1.md' in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "<TMP>/crlf/m1.md\n<TMP>/main/docs/dagents/registers/epic.md\n<TMP>/main/docs/dagents/registers/light-reg.md\n"
+  },
+  "roadmap_registers: roadmap_registers '<TMP>/main' '<TMP>/main/docs/dagents/registers/epic.md' in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "<TMP>/main/docs/dagents/registers/epic.md\n<TMP>/main/docs/dagents/registers/s3-reg.md\n"
+  },
+  "roadmap_registers: roadmap_registers '<TMP>/main' 'docs/dagents/registers/m1.md' in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "<TMP>/main/docs/dagents/registers/m1.md\n<TMP>/main/docs/dagents/registers/epic.md\n<TMP>/main/docs/dagents/registers/light-reg.md\n"
+  },
+  "roadmap_registers: roadmap_registers '<TMP>/main' 'docs/dagents/registers/m2.md' in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "<TMP>/main/docs/dagents/registers/m2.md\n<TMP>/main/docs/dagents/registers/epic.md\n"
+  },
+  "roadmap_registers: roadmap_registers '<TMP>/main' 'docs/dagents/registers/none.md' in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "<TMP>/main/docs/dagents/registers/none.md\n"
+  },
+  "roadmap_rows: roadmap_rows '<TMP>/crlf/epic.md' in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": ""
+  },
+  "roadmap_rows: roadmap_rows '<TMP>/crlf/roadmap.md' in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "M2\ttwo\tx\tdocs/dagents/registers/m2.md\tclosed\t-\nM1\tone\tx\tdocs/dagents/registers/m1.md\topen\t-\nM3\t\tx\tdocs/dagents/registers/prog-reg.md\topen\t-\n"
+  },
+  "roadmap_rows: roadmap_rows '<TMP>/main/docs/dagents/registers/epic.md' in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": ""
+  },
+  "roadmap_rows: roadmap_rows '<TMP>/main/docs/dagents/registers/m1.md' in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": ""
+  },
+  "roadmap_rows: roadmap_rows '<TMP>/main/docs/dagents/roadmap.md' in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "M2\ttwo\tx\tdocs/dagents/registers/m2.md\tclosed\t-\nM1\tone\tx\tdocs/dagents/registers/m1.md\topen\t-\nM3\t\tx\tdocs/dagents/registers/prog-reg.md\topen\t-\n"
+  },
+  "roadmap_scan: roadmap_scan '<TMP>/crlf/epic.md' in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "5\t8\t#\tItem\tAssigned\tAcceptance\tState\tNote\n7\t8\t1\tlight plan\t`docs/dagents/plans/2026-01-02-light.md`\ta\topen\t-\n8\t8\t2\tspec, no plan\tdocs/dagents/specs/s5.md\ta\topen\t-\n9\t8\t3\tunassigned\t`-`\ta\topen\t-\n10\t8\t4\tlabel\tauth\ta\topen\t-\n11\t8\t5\tspec with plans\tdocs/dagents/specs/s2.md\ta\tdoing\t-\n12\t8\t6\tspec built\t`docs/dagents/specs/s3.md`\ta\topen\t-\n13\t8\t7\telsewhere\tother/elsewhere.md\ta\topen\t-\n14\t8\t8\tunrecorded\t`docs/dagents/specs/s4.md`\ta\topen\t-\n15\t8\t9\tstale\tdocs/dagents/plans/2026-01-01-done.md\ta\topen\t-\n16\t8\t10\twaiting\t-\ta\tverify\tcheck\n17\t8\t11\theld by a run\t`docs/dagents/plans/2026-01-04-full.md`\ta\topen\t-\n18\t8\t12\theld by a claim\tdocs/dagents/plans/2026-01-03-standard.md\ta\topen\t-\n19\t8\t13\tlettered\tdocs/dagents/plans/2026-01-09-lettered.md\ta\topen\t-\n"
+  },
+  "roadmap_scan: roadmap_scan '<TMP>/crlf/roadmap.md' in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "5\t8\tM2\ttwo\tx\t`docs/dagents/registers/m2.md`\tclosed\t-\n6\t8\tM1\tone\tx\tdocs/dagents/registers/m1.md\topen\t-\n7\t8\tM3\t\tx\tdocs/dagents/registers/prog-reg.md\topen\t-\n8\t8\tX4\tno\tx\tdocs/dagents/registers/s3-reg.md\topen\t-\n9\t7\tM5\tshort\tx\tdocs/dagents/registers/s3-reg.md\topen\t\n"
+  },
+  "roadmap_scan: roadmap_scan '<TMP>/main/docs/dagents/registers/epic.md' in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "5\t8\t#\tItem\tAssigned\tAcceptance\tState\tNote\n7\t8\t1\tlight plan\t`docs/dagents/plans/2026-01-02-light.md`\ta\topen\t-\n8\t8\t2\tspec, no plan\tdocs/dagents/specs/s5.md\ta\topen\t-\n9\t8\t3\tunassigned\t`-`\ta\topen\t-\n10\t8\t4\tlabel\tauth\ta\topen\t-\n11\t8\t5\tspec with plans\tdocs/dagents/specs/s2.md\ta\tdoing\t-\n12\t8\t6\tspec built\t`docs/dagents/specs/s3.md`\ta\topen\t-\n13\t8\t7\telsewhere\tother/elsewhere.md\ta\topen\t-\n14\t8\t8\tunrecorded\t`docs/dagents/specs/s4.md`\ta\topen\t-\n15\t8\t9\tstale\tdocs/dagents/plans/2026-01-01-done.md\ta\topen\t-\n16\t8\t10\twaiting\t-\ta\tverify\tcheck\n17\t8\t11\theld by a run\t`docs/dagents/plans/2026-01-04-full.md`\ta\topen\t-\n18\t8\t12\theld by a claim\tdocs/dagents/plans/2026-01-03-standard.md\ta\topen\t-\n19\t8\t13\tlettered\tdocs/dagents/plans/2026-01-09-lettered.md\ta\topen\t-\n"
+  },
+  "roadmap_scan: roadmap_scan '<TMP>/main/docs/dagents/registers/m1.md' in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "5\t8\t#\tItem\tAssigned\tAcceptance\tState\tNote\n7\t8\t1\tepic full\t`docs/dagents/specs/full.md`\ta\topen\t-\n8\t8\t2\tepic light\tdocs/dagents/specs/light.md\ta\tdone\t-\n9\t8\t3\tlater\tdocs/dagents/specs/s2.md\ta\tdeferred\tlater\n10\t8\t4\tnone\t-\ta\topen\t-\n"
+  },
+  "roadmap_scan: roadmap_scan '<TMP>/main/docs/dagents/roadmap.md' in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "5\t8\tM2\ttwo\tx\t`docs/dagents/registers/m2.md`\tclosed\t-\n6\t8\tM1\tone\tx\tdocs/dagents/registers/m1.md\topen\t-\n7\t8\tM3\t\tx\tdocs/dagents/registers/prog-reg.md\topen\t-\n8\t8\tX4\tno\tx\tdocs/dagents/registers/s3-reg.md\topen\t-\n9\t7\tM5\tshort\tx\tdocs/dagents/registers/s3-reg.md\topen\t\n"
+  },
+  "route_rows: ROUTE_ROOT='<TMP>/bare' ROUTE_FINISHED='' ROUTE_MS='' ROUTE_OUTSIDE_MS=''; dagents_stores_init '<TMP>/bare'; route_rows < <(printf '%s' '<TMP>/bare/docs/dagents/registers/epic.md\t1\tlight plan\t`docs/dagents/plans/2026-01-02-light.md`\ta\topen\t-\n<TMP>/bare/docs/dagents/registers/epic.md\t2\tspec, no plan\tdocs/dagents/specs/s5.md\ta\topen\t-\n<TMP>/bare/docs/dagents/registers/epic.md\t3\tunassigned\t`-`\ta\topen\t-\n<TMP>/bare/docs/dagents/registers/epic.md\t4\tlabel\tauth\ta\topen\t-\n<TMP>/bare/docs/dagents/registers/epic.md\t5\tspec with plans\tdocs/dagents/specs/s2.md\ta\tdoing\t-\n<TMP>/bare/docs/dagents/registers/epic.md\t6\tspec built\t`docs/dagents/specs/s3.md`\ta\topen\t-\n<TMP>/bare/docs/dagents/registers/epic.md\t7\telsewhere\tother/elsewhere.md\ta\topen\t-\n<TMP>/bare/docs/dagents/registers/epic.md\t8\tunrecorded\t`docs/dagents/specs/s4.md`\ta\topen\t-\n<TMP>/bare/docs/dagents/registers/epic.md\t9\tstale\tdocs/dagents/plans/2026-01-01-done.md\ta\topen\t-\n<TMP>/bare/docs/dagents/registers/epic.md\t10\twaiting\t-\ta\tverify\tcheck\n<TMP>/bare/docs/dagents/registers/epic.md\t11\theld by a run\t`docs/dagents/plans/2026-01-04-full.md`\ta\topen\t-\n<TMP>/bare/docs/dagents/registers/epic.md\t12\theld by a claim\tdocs/dagents/plans/2026-01-03-standard.md\ta\topen\t-\n<TMP>/bare/docs/dagents/registers/epic.md\t13\tlettered\tdocs/dagents/plans/2026-01-09-lettered.md\ta\topen\t-\n'); printf '%s\\n' \"$ROUTE_KIND\" \"$ROUTE_TARGET\" \"$ROUTE_ACTION\" \"$ROUTE_LAUNCH_CMD\" \"$ROUTE_LAUNCH_PLAN\" \"$ROUTE_LAUNCH_DIR\" \"$ROUTE_HELD\" \"$ROUTE_WAITING\" \"$ROUTE_BUILT\" \"$ROUTE_STALE\" \"$ROUTE_ELSEWHERE\" \"$ROUTE_UNRECORDED\" in <TMP>/lane": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "plan\ndocs/dagents/plans/2026-01-02-light.md\nContinue `docs/dagents/plans/2026-01-02-light.md` with dagents:executing-plans.\nclaude --model sonnet --effort high\ndocs/dagents/plans/2026-01-02-light.md\n\n\n#10\n#6\n#9\n#7\n#8\n"
+  },
+  "route_rows: ROUTE_ROOT='<TMP>/bare' ROUTE_FINISHED='' ROUTE_MS='' ROUTE_OUTSIDE_MS=''; dagents_stores_init '<TMP>/bare'; route_rows < <(printf '%s' '<TMP>/bare/docs/dagents/registers/epic.md\t1\tlight plan\t`docs/dagents/plans/2026-01-02-light.md`\ta\topen\t-\n<TMP>/bare/docs/dagents/registers/epic.md\t2\tspec, no plan\tdocs/dagents/specs/s5.md\ta\topen\t-\n<TMP>/bare/docs/dagents/registers/epic.md\t3\tunassigned\t`-`\ta\topen\t-\n<TMP>/bare/docs/dagents/registers/epic.md\t4\tlabel\tauth\ta\topen\t-\n<TMP>/bare/docs/dagents/registers/epic.md\t5\tspec with plans\tdocs/dagents/specs/s2.md\ta\tdoing\t-\n<TMP>/bare/docs/dagents/registers/epic.md\t6\tspec built\t`docs/dagents/specs/s3.md`\ta\topen\t-\n<TMP>/bare/docs/dagents/registers/epic.md\t7\telsewhere\tother/elsewhere.md\ta\topen\t-\n<TMP>/bare/docs/dagents/registers/epic.md\t8\tunrecorded\t`docs/dagents/specs/s4.md`\ta\topen\t-\n<TMP>/bare/docs/dagents/registers/epic.md\t9\tstale\tdocs/dagents/plans/2026-01-01-done.md\ta\topen\t-\n<TMP>/bare/docs/dagents/registers/epic.md\t10\twaiting\t-\ta\tverify\tcheck\n<TMP>/bare/docs/dagents/registers/epic.md\t11\theld by a run\t`docs/dagents/plans/2026-01-04-full.md`\ta\topen\t-\n<TMP>/bare/docs/dagents/registers/epic.md\t12\theld by a claim\tdocs/dagents/plans/2026-01-03-standard.md\ta\topen\t-\n<TMP>/bare/docs/dagents/registers/epic.md\t13\tlettered\tdocs/dagents/plans/2026-01-09-lettered.md\ta\topen\t-\n'); printf '%s\\n' \"$ROUTE_KIND\" \"$ROUTE_TARGET\" \"$ROUTE_ACTION\" \"$ROUTE_LAUNCH_CMD\" \"$ROUTE_LAUNCH_PLAN\" \"$ROUTE_LAUNCH_DIR\" \"$ROUTE_HELD\" \"$ROUTE_WAITING\" \"$ROUTE_BUILT\" \"$ROUTE_STALE\" \"$ROUTE_ELSEWHERE\" \"$ROUTE_UNRECORDED\" in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "plan\ndocs/dagents/plans/2026-01-02-light.md\nContinue `docs/dagents/plans/2026-01-02-light.md` with dagents:executing-plans.\nclaude --model sonnet --effort high\ndocs/dagents/plans/2026-01-02-light.md\n\n\n#10\n#6\n#9\n#7\n#8\n"
+  },
+  "route_rows: ROUTE_ROOT='<TMP>/main' ROUTE_FINISHED='' ROUTE_MS='' ROUTE_OUTSIDE_MS=''; dagents_stores_init '<TMP>/main'; route_rows < <(printf '%s' ''); printf '%s\\n' \"$ROUTE_KIND\" \"$ROUTE_TARGET\" \"$ROUTE_ACTION\" \"$ROUTE_LAUNCH_CMD\" \"$ROUTE_LAUNCH_PLAN\" \"$ROUTE_LAUNCH_DIR\" \"$ROUTE_HELD\" \"$ROUTE_WAITING\" \"$ROUTE_BUILT\" \"$ROUTE_STALE\" \"$ROUTE_ELSEWHERE\" \"$ROUTE_UNRECORDED\" in <TMP>/lane": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "\n\n\nlaunch-design\n\n\n\n\n\n\n\n\n"
+  },
+  "route_rows: ROUTE_ROOT='<TMP>/main' ROUTE_FINISHED='' ROUTE_MS='' ROUTE_OUTSIDE_MS=''; dagents_stores_init '<TMP>/main'; route_rows < <(printf '%s' ''); printf '%s\\n' \"$ROUTE_KIND\" \"$ROUTE_TARGET\" \"$ROUTE_ACTION\" \"$ROUTE_LAUNCH_CMD\" \"$ROUTE_LAUNCH_PLAN\" \"$ROUTE_LAUNCH_DIR\" \"$ROUTE_HELD\" \"$ROUTE_WAITING\" \"$ROUTE_BUILT\" \"$ROUTE_STALE\" \"$ROUTE_ELSEWHERE\" \"$ROUTE_UNRECORDED\" in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "\n\n\nlaunch-design\n\n\n\n\n\n\n\n\n"
+  },
+  "route_rows: ROUTE_ROOT='<TMP>/main' ROUTE_FINISHED='' ROUTE_MS='' ROUTE_OUTSIDE_MS=''; dagents_stores_init '<TMP>/main'; route_rows < <(printf '%s' '<TMP>/main/docs/dagents/registers/epic.md\t1\tlight plan\t`docs/dagents/plans/2026-01-02-light.md`\ta\topen\t-\n<TMP>/main/docs/dagents/registers/epic.md\t2\tspec, no plan\tdocs/dagents/specs/s5.md\ta\topen\t-\n<TMP>/main/docs/dagents/registers/epic.md\t3\tunassigned\t`-`\ta\topen\t-\n<TMP>/main/docs/dagents/registers/epic.md\t4\tlabel\tauth\ta\topen\t-\n<TMP>/main/docs/dagents/registers/epic.md\t5\tspec with plans\tdocs/dagents/specs/s2.md\ta\tdoing\t-\n<TMP>/main/docs/dagents/registers/epic.md\t6\tspec built\t`docs/dagents/specs/s3.md`\ta\topen\t-\n<TMP>/main/docs/dagents/registers/epic.md\t7\telsewhere\tother/elsewhere.md\ta\topen\t-\n<TMP>/main/docs/dagents/registers/epic.md\t8\tunrecorded\t`docs/dagents/specs/s4.md`\ta\topen\t-\n<TMP>/main/docs/dagents/registers/epic.md\t9\tstale\tdocs/dagents/plans/2026-01-01-done.md\ta\topen\t-\n<TMP>/main/docs/dagents/registers/epic.md\t10\twaiting\t-\ta\tverify\tcheck\n<TMP>/main/docs/dagents/registers/epic.md\t11\theld by a run\t`docs/dagents/plans/2026-01-04-full.md`\ta\topen\t-\n<TMP>/main/docs/dagents/registers/epic.md\t12\theld by a claim\tdocs/dagents/plans/2026-01-03-standard.md\ta\topen\t-\n<TMP>/main/docs/dagents/registers/epic.md\t13\tlettered\tdocs/dagents/plans/2026-01-09-lettered.md\ta\topen\t-\n'); printf '%s\\n' \"$ROUTE_KIND\" \"$ROUTE_TARGET\" \"$ROUTE_ACTION\" \"$ROUTE_LAUNCH_CMD\" \"$ROUTE_LAUNCH_PLAN\" \"$ROUTE_LAUNCH_DIR\" \"$ROUTE_HELD\" \"$ROUTE_WAITING\" \"$ROUTE_BUILT\" \"$ROUTE_STALE\" \"$ROUTE_ELSEWHERE\" \"$ROUTE_UNRECORDED\" in <TMP>/lane": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "plan\ndocs/dagents/plans/2026-01-02-light.md\nOpen a lane for `docs/dagents/plans/2026-01-02-light.md`: run `scripts/workspace lane open --plan docs/dagents/plans/2026-01-02-light.md --launch` in <TMP>/ws.\nclaude --model sonnet --effort high\ndocs/dagents/plans/2026-01-02-light.md\n<TMP>/ws\n\n#10\n#6\n#9\n#7\n#8\n"
+  },
+  "route_rows: ROUTE_ROOT='<TMP>/main' ROUTE_FINISHED='' ROUTE_MS='' ROUTE_OUTSIDE_MS=''; dagents_stores_init '<TMP>/main'; route_rows < <(printf '%s' '<TMP>/main/docs/dagents/registers/epic.md\t1\tlight plan\t`docs/dagents/plans/2026-01-02-light.md`\ta\topen\t-\n<TMP>/main/docs/dagents/registers/epic.md\t2\tspec, no plan\tdocs/dagents/specs/s5.md\ta\topen\t-\n<TMP>/main/docs/dagents/registers/epic.md\t3\tunassigned\t`-`\ta\topen\t-\n<TMP>/main/docs/dagents/registers/epic.md\t4\tlabel\tauth\ta\topen\t-\n<TMP>/main/docs/dagents/registers/epic.md\t5\tspec with plans\tdocs/dagents/specs/s2.md\ta\tdoing\t-\n<TMP>/main/docs/dagents/registers/epic.md\t6\tspec built\t`docs/dagents/specs/s3.md`\ta\topen\t-\n<TMP>/main/docs/dagents/registers/epic.md\t7\telsewhere\tother/elsewhere.md\ta\topen\t-\n<TMP>/main/docs/dagents/registers/epic.md\t8\tunrecorded\t`docs/dagents/specs/s4.md`\ta\topen\t-\n<TMP>/main/docs/dagents/registers/epic.md\t9\tstale\tdocs/dagents/plans/2026-01-01-done.md\ta\topen\t-\n<TMP>/main/docs/dagents/registers/epic.md\t10\twaiting\t-\ta\tverify\tcheck\n<TMP>/main/docs/dagents/registers/epic.md\t11\theld by a run\t`docs/dagents/plans/2026-01-04-full.md`\ta\topen\t-\n<TMP>/main/docs/dagents/registers/epic.md\t12\theld by a claim\tdocs/dagents/plans/2026-01-03-standard.md\ta\topen\t-\n<TMP>/main/docs/dagents/registers/epic.md\t13\tlettered\tdocs/dagents/plans/2026-01-09-lettered.md\ta\topen\t-\n'); printf '%s\\n' \"$ROUTE_KIND\" \"$ROUTE_TARGET\" \"$ROUTE_ACTION\" \"$ROUTE_LAUNCH_CMD\" \"$ROUTE_LAUNCH_PLAN\" \"$ROUTE_LAUNCH_DIR\" \"$ROUTE_HELD\" \"$ROUTE_WAITING\" \"$ROUTE_BUILT\" \"$ROUTE_STALE\" \"$ROUTE_ELSEWHERE\" \"$ROUTE_UNRECORDED\" in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "plan\ndocs/dagents/plans/2026-01-02-light.md\nOpen a lane for `docs/dagents/plans/2026-01-02-light.md`: run `scripts/workspace lane open --plan docs/dagents/plans/2026-01-02-light.md --launch` in <TMP>/ws.\nclaude --model sonnet --effort high\ndocs/dagents/plans/2026-01-02-light.md\n<TMP>/ws\n\n#10\n#6\n#9\n#7\n#8\n"
+  },
+  "route_rows: ROUTE_ROOT='<TMP>/main' ROUTE_FINISHED='' ROUTE_MS='' ROUTE_OUTSIDE_MS=''; dagents_stores_init '<TMP>/main'; route_rows < <(printf '%s' '<TMP>/main/docs/dagents/registers/epic.md\t12\theld by a claim\tdocs/dagents/plans/2026-01-03-standard.md\ta\topen\t-\n'); printf '%s\\n' \"$ROUTE_KIND\" \"$ROUTE_TARGET\" \"$ROUTE_ACTION\" \"$ROUTE_LAUNCH_CMD\" \"$ROUTE_LAUNCH_PLAN\" \"$ROUTE_LAUNCH_DIR\" \"$ROUTE_HELD\" \"$ROUTE_WAITING\" \"$ROUTE_BUILT\" \"$ROUTE_STALE\" \"$ROUTE_ELSEWHERE\" \"$ROUTE_UNRECORDED\" in <TMP>/lane": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "\n\n\nlaunch-design\n\n\n`docs/dagents/plans/2026-01-03-standard.md` in <TMP>/ws (session live2)\n\n\n\n\n\n"
+  },
+  "route_rows: ROUTE_ROOT='<TMP>/main' ROUTE_FINISHED='' ROUTE_MS='' ROUTE_OUTSIDE_MS=''; dagents_stores_init '<TMP>/main'; route_rows < <(printf '%s' '<TMP>/main/docs/dagents/registers/epic.md\t12\theld by a claim\tdocs/dagents/plans/2026-01-03-standard.md\ta\topen\t-\n'); printf '%s\\n' \"$ROUTE_KIND\" \"$ROUTE_TARGET\" \"$ROUTE_ACTION\" \"$ROUTE_LAUNCH_CMD\" \"$ROUTE_LAUNCH_PLAN\" \"$ROUTE_LAUNCH_DIR\" \"$ROUTE_HELD\" \"$ROUTE_WAITING\" \"$ROUTE_BUILT\" \"$ROUTE_STALE\" \"$ROUTE_ELSEWHERE\" \"$ROUTE_UNRECORDED\" in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "\n\n\nlaunch-design\n\n\n`docs/dagents/plans/2026-01-03-standard.md` in <TMP>/ws (session live2)\n\n\n\n\n\n"
+  },
+  "route_rows: ROUTE_ROOT='<TMP>/main' ROUTE_FINISHED='' ROUTE_MS='' ROUTE_OUTSIDE_MS=''; dagents_stores_init '<TMP>/main'; route_rows < <(printf '%s' '<TMP>/main/docs/dagents/registers/epic.md\t2\tspec, no plan\tdocs/dagents/specs/s5.md\ta\topen\t-\n<TMP>/main/docs/dagents/registers/epic.md\t11\theld by a run\t`docs/dagents/plans/2026-01-04-full.md`\ta\topen\t-\n<TMP>/main/docs/dagents/registers/epic.md\t12\theld by a claim\tdocs/dagents/plans/2026-01-03-standard.md\ta\topen\t-\n'); printf '%s\\n' \"$ROUTE_KIND\" \"$ROUTE_TARGET\" \"$ROUTE_ACTION\" \"$ROUTE_LAUNCH_CMD\" \"$ROUTE_LAUNCH_PLAN\" \"$ROUTE_LAUNCH_DIR\" \"$ROUTE_HELD\" \"$ROUTE_WAITING\" \"$ROUTE_BUILT\" \"$ROUTE_STALE\" \"$ROUTE_ELSEWHERE\" \"$ROUTE_UNRECORDED\" in <TMP>/lane": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "spec\ndocs/dagents/specs/s5.md\n`docs/dagents/specs/s5.md`: write its plan with dagents:writing-plans.\nlaunch-design\n\n\n`docs/dagents/plans/2026-01-04-full.md` in <TMP>/wt (session live1); `docs/dagents/plans/2026-01-03-standard.md` in <TMP>/ws (session live2)\n\n\n\n\n\n"
+  },
+  "route_rows: ROUTE_ROOT='<TMP>/main' ROUTE_FINISHED='' ROUTE_MS='' ROUTE_OUTSIDE_MS=''; dagents_stores_init '<TMP>/main'; route_rows < <(printf '%s' '<TMP>/main/docs/dagents/registers/epic.md\t2\tspec, no plan\tdocs/dagents/specs/s5.md\ta\topen\t-\n<TMP>/main/docs/dagents/registers/epic.md\t11\theld by a run\t`docs/dagents/plans/2026-01-04-full.md`\ta\topen\t-\n<TMP>/main/docs/dagents/registers/epic.md\t12\theld by a claim\tdocs/dagents/plans/2026-01-03-standard.md\ta\topen\t-\n'); printf '%s\\n' \"$ROUTE_KIND\" \"$ROUTE_TARGET\" \"$ROUTE_ACTION\" \"$ROUTE_LAUNCH_CMD\" \"$ROUTE_LAUNCH_PLAN\" \"$ROUTE_LAUNCH_DIR\" \"$ROUTE_HELD\" \"$ROUTE_WAITING\" \"$ROUTE_BUILT\" \"$ROUTE_STALE\" \"$ROUTE_ELSEWHERE\" \"$ROUTE_UNRECORDED\" in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "spec\ndocs/dagents/specs/s5.md\n`docs/dagents/specs/s5.md`: write its plan with dagents:writing-plans.\nlaunch-design\n\n\n`docs/dagents/plans/2026-01-04-full.md` in <TMP>/wt (session live1); `docs/dagents/plans/2026-01-03-standard.md` in <TMP>/ws (session live2)\n\n\n\n\n\n"
+  },
+  "route_rows: ROUTE_ROOT='<TMP>/main' ROUTE_FINISHED='' ROUTE_MS='' ROUTE_OUTSIDE_MS=''; dagents_stores_init '<TMP>/main'; route_rows < <(printf '%s' '<TMP>/main/docs/dagents/registers/epic.md\t3\tunassigned\t`-`\ta\topen\t-\n'); printf '%s\\n' \"$ROUTE_KIND\" \"$ROUTE_TARGET\" \"$ROUTE_ACTION\" \"$ROUTE_LAUNCH_CMD\" \"$ROUTE_LAUNCH_PLAN\" \"$ROUTE_LAUNCH_DIR\" \"$ROUTE_HELD\" \"$ROUTE_WAITING\" \"$ROUTE_BUILT\" \"$ROUTE_STALE\" \"$ROUTE_ELSEWHERE\" \"$ROUTE_UNRECORDED\" in <TMP>/lane": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "rule\n-\nRule on the open rows with dagents:brainstorming.\nlaunch-design\n\n\n\n\n\n\n\n\n"
+  },
+  "route_rows: ROUTE_ROOT='<TMP>/main' ROUTE_FINISHED='' ROUTE_MS='' ROUTE_OUTSIDE_MS=''; dagents_stores_init '<TMP>/main'; route_rows < <(printf '%s' '<TMP>/main/docs/dagents/registers/epic.md\t3\tunassigned\t`-`\ta\topen\t-\n'); printf '%s\\n' \"$ROUTE_KIND\" \"$ROUTE_TARGET\" \"$ROUTE_ACTION\" \"$ROUTE_LAUNCH_CMD\" \"$ROUTE_LAUNCH_PLAN\" \"$ROUTE_LAUNCH_DIR\" \"$ROUTE_HELD\" \"$ROUTE_WAITING\" \"$ROUTE_BUILT\" \"$ROUTE_STALE\" \"$ROUTE_ELSEWHERE\" \"$ROUTE_UNRECORDED\" in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "rule\n-\nRule on the open rows with dagents:brainstorming.\nlaunch-design\n\n\n\n\n\n\n\n\n"
+  },
+  "route_rows: ROUTE_ROOT='<TMP>/main' ROUTE_FINISHED='' ROUTE_MS='' ROUTE_OUTSIDE_MS=''; dagents_stores_init '<TMP>/main'; route_rows < <(printf '%s' '<TMP>/main/docs/dagents/registers/epic.md\t3\tunassigned\t`-`\ta\topen\t-\n<TMP>/main/docs/dagents/registers/epic.md\t4\tlabel\tauth\ta\topen\t-\n'); printf '%s\\n' \"$ROUTE_KIND\" \"$ROUTE_TARGET\" \"$ROUTE_ACTION\" \"$ROUTE_LAUNCH_CMD\" \"$ROUTE_LAUNCH_PLAN\" \"$ROUTE_LAUNCH_DIR\" \"$ROUTE_HELD\" \"$ROUTE_WAITING\" \"$ROUTE_BUILT\" \"$ROUTE_STALE\" \"$ROUTE_ELSEWHERE\" \"$ROUTE_UNRECORDED\" in <TMP>/lane": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "label\nauth\n`auth`: write its spec in a fresh session.\nlaunch-design\n\n\n\n\n\n\n\n\n"
+  },
+  "route_rows: ROUTE_ROOT='<TMP>/main' ROUTE_FINISHED='' ROUTE_MS='' ROUTE_OUTSIDE_MS=''; dagents_stores_init '<TMP>/main'; route_rows < <(printf '%s' '<TMP>/main/docs/dagents/registers/epic.md\t3\tunassigned\t`-`\ta\topen\t-\n<TMP>/main/docs/dagents/registers/epic.md\t4\tlabel\tauth\ta\topen\t-\n'); printf '%s\\n' \"$ROUTE_KIND\" \"$ROUTE_TARGET\" \"$ROUTE_ACTION\" \"$ROUTE_LAUNCH_CMD\" \"$ROUTE_LAUNCH_PLAN\" \"$ROUTE_LAUNCH_DIR\" \"$ROUTE_HELD\" \"$ROUTE_WAITING\" \"$ROUTE_BUILT\" \"$ROUTE_STALE\" \"$ROUTE_ELSEWHERE\" \"$ROUTE_UNRECORDED\" in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "label\nauth\n`auth`: write its spec in a fresh session.\nlaunch-design\n\n\n\n\n\n\n\n\n"
+  },
+  "route_rows: ROUTE_ROOT='<TMP>/main' ROUTE_FINISHED='' ROUTE_MS='' ROUTE_OUTSIDE_MS=''; dagents_stores_init '<TMP>/main'; route_rows < <(printf '%s' '<TMP>/main/docs/dagents/registers/epic.md\t5\tspec with plans\tdocs/dagents/specs/s2.md\ta\tdoing\t-\n<TMP>/main/docs/dagents/registers/epic.md\t11\theld by a run\t`docs/dagents/plans/2026-01-04-full.md`\ta\topen\t-\n'); printf '%s\\n' \"$ROUTE_KIND\" \"$ROUTE_TARGET\" \"$ROUTE_ACTION\" \"$ROUTE_LAUNCH_CMD\" \"$ROUTE_LAUNCH_PLAN\" \"$ROUTE_LAUNCH_DIR\" \"$ROUTE_HELD\" \"$ROUTE_WAITING\" \"$ROUTE_BUILT\" \"$ROUTE_STALE\" \"$ROUTE_ELSEWHERE\" \"$ROUTE_UNRECORDED\" in <TMP>/lane": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "plan\ndocs/dagents/plans/2026-01-06-s2b.md\nResume `docs/dagents/plans/2026-01-06-s2b.md` in <TMP>/wt (no live session) with dagents:resume-execution. If it was abandoned, record it in completed.md or delete it.\n\ndocs/dagents/plans/2026-01-06-s2b.md\n<TMP>/wt\n\n\n\n\n\n\n"
+  },
+  "route_rows: ROUTE_ROOT='<TMP>/main' ROUTE_FINISHED='' ROUTE_MS='' ROUTE_OUTSIDE_MS=''; dagents_stores_init '<TMP>/main'; route_rows < <(printf '%s' '<TMP>/main/docs/dagents/registers/epic.md\t5\tspec with plans\tdocs/dagents/specs/s2.md\ta\tdoing\t-\n<TMP>/main/docs/dagents/registers/epic.md\t11\theld by a run\t`docs/dagents/plans/2026-01-04-full.md`\ta\topen\t-\n'); printf '%s\\n' \"$ROUTE_KIND\" \"$ROUTE_TARGET\" \"$ROUTE_ACTION\" \"$ROUTE_LAUNCH_CMD\" \"$ROUTE_LAUNCH_PLAN\" \"$ROUTE_LAUNCH_DIR\" \"$ROUTE_HELD\" \"$ROUTE_WAITING\" \"$ROUTE_BUILT\" \"$ROUTE_STALE\" \"$ROUTE_ELSEWHERE\" \"$ROUTE_UNRECORDED\" in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "plan\ndocs/dagents/plans/2026-01-06-s2b.md\nResume `docs/dagents/plans/2026-01-06-s2b.md` in <TMP>/wt (no live session) with dagents:resume-execution. If it was abandoned, record it in completed.md or delete it.\n\ndocs/dagents/plans/2026-01-06-s2b.md\n<TMP>/wt\n\n\n\n\n\n\n"
+  },
+  "route_rows: ROUTE_ROOT='<TMP>/main' ROUTE_FINISHED='' ROUTE_MS='' ROUTE_OUTSIDE_MS=''; dagents_stores_init '<TMP>/main'; route_rows < <(printf '%s' '<TMP>/main/docs/dagents/registers/epic.md\t6\tspec built\t`docs/dagents/specs/s3.md`\ta\topen\t-\n<TMP>/main/docs/dagents/registers/epic.md\t7\telsewhere\tother/elsewhere.md\ta\topen\t-\n<TMP>/main/docs/dagents/registers/epic.md\t8\tunrecorded\t`docs/dagents/specs/s4.md`\ta\topen\t-\n<TMP>/main/docs/dagents/registers/epic.md\t9\tstale\tdocs/dagents/plans/2026-01-01-done.md\ta\topen\t-\n<TMP>/main/docs/dagents/registers/epic.md\t10\twaiting\t-\ta\tverify\tcheck\n'); printf '%s\\n' \"$ROUTE_KIND\" \"$ROUTE_TARGET\" \"$ROUTE_ACTION\" \"$ROUTE_LAUNCH_CMD\" \"$ROUTE_LAUNCH_PLAN\" \"$ROUTE_LAUNCH_DIR\" \"$ROUTE_HELD\" \"$ROUTE_WAITING\" \"$ROUTE_BUILT\" \"$ROUTE_STALE\" \"$ROUTE_ELSEWHERE\" \"$ROUTE_UNRECORDED\" in <TMP>/lane": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "\n\nAwaiting your check (verify): #10. Assigned outside this repository: #7. Spec plans exist, outcome unrecorded: #8.\nlaunch-design\n\n\n\n#10\n#6\n#9\n#7\n#8\n"
+  },
+  "route_rows: ROUTE_ROOT='<TMP>/main' ROUTE_FINISHED='' ROUTE_MS='' ROUTE_OUTSIDE_MS=''; dagents_stores_init '<TMP>/main'; route_rows < <(printf '%s' '<TMP>/main/docs/dagents/registers/epic.md\t6\tspec built\t`docs/dagents/specs/s3.md`\ta\topen\t-\n<TMP>/main/docs/dagents/registers/epic.md\t7\telsewhere\tother/elsewhere.md\ta\topen\t-\n<TMP>/main/docs/dagents/registers/epic.md\t8\tunrecorded\t`docs/dagents/specs/s4.md`\ta\topen\t-\n<TMP>/main/docs/dagents/registers/epic.md\t9\tstale\tdocs/dagents/plans/2026-01-01-done.md\ta\topen\t-\n<TMP>/main/docs/dagents/registers/epic.md\t10\twaiting\t-\ta\tverify\tcheck\n'); printf '%s\\n' \"$ROUTE_KIND\" \"$ROUTE_TARGET\" \"$ROUTE_ACTION\" \"$ROUTE_LAUNCH_CMD\" \"$ROUTE_LAUNCH_PLAN\" \"$ROUTE_LAUNCH_DIR\" \"$ROUTE_HELD\" \"$ROUTE_WAITING\" \"$ROUTE_BUILT\" \"$ROUTE_STALE\" \"$ROUTE_ELSEWHERE\" \"$ROUTE_UNRECORDED\" in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "\n\nAwaiting your check (verify): #10. Assigned outside this repository: #7. Spec plans exist, outcome unrecorded: #8.\nlaunch-design\n\n\n\n#10\n#6\n#9\n#7\n#8\n"
+  },
+  "route_rows: ROUTE_ROOT='<TMP>/main' ROUTE_FINISHED='' ROUTE_MS='' ROUTE_OUTSIDE_MS=''; dagents_stores_init '<TMP>/main'; route_rows < <(printf '%s' '<TMP>/main/docs/dagents/registers/s3-reg.md\t1\tfollow\tdocs/dagents/specs/s3.md\ta\topen\t-\n<TMP>/main/docs/dagents/registers/s3-reg.md\t2\tfollow too\tdocs/dagents/specs/s3.md\ta\topen\t-\n<TMP>/main/docs/dagents/registers/epic.md\t4\tlabel\tauth\ta\topen\t-\n'); printf '%s\\n' \"$ROUTE_KIND\" \"$ROUTE_TARGET\" \"$ROUTE_ACTION\" \"$ROUTE_LAUNCH_CMD\" \"$ROUTE_LAUNCH_PLAN\" \"$ROUTE_LAUNCH_DIR\" \"$ROUTE_HELD\" \"$ROUTE_WAITING\" \"$ROUTE_BUILT\" \"$ROUTE_STALE\" \"$ROUTE_ELSEWHERE\" \"$ROUTE_UNRECORDED\" in <TMP>/lane": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "followup\ndocs/dagents/specs/s3.md\n`docs/dagents/specs/s3.md`: write a follow-up plan for rows #1, #2 with dagents:writing-plans.\nlaunch-design\n\n\n\n\n\n\n\n\n"
+  },
+  "route_rows: ROUTE_ROOT='<TMP>/main' ROUTE_FINISHED='' ROUTE_MS='' ROUTE_OUTSIDE_MS=''; dagents_stores_init '<TMP>/main'; route_rows < <(printf '%s' '<TMP>/main/docs/dagents/registers/s3-reg.md\t1\tfollow\tdocs/dagents/specs/s3.md\ta\topen\t-\n<TMP>/main/docs/dagents/registers/s3-reg.md\t2\tfollow too\tdocs/dagents/specs/s3.md\ta\topen\t-\n<TMP>/main/docs/dagents/registers/epic.md\t4\tlabel\tauth\ta\topen\t-\n'); printf '%s\\n' \"$ROUTE_KIND\" \"$ROUTE_TARGET\" \"$ROUTE_ACTION\" \"$ROUTE_LAUNCH_CMD\" \"$ROUTE_LAUNCH_PLAN\" \"$ROUTE_LAUNCH_DIR\" \"$ROUTE_HELD\" \"$ROUTE_WAITING\" \"$ROUTE_BUILT\" \"$ROUTE_STALE\" \"$ROUTE_ELSEWHERE\" \"$ROUTE_UNRECORDED\" in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "followup\ndocs/dagents/specs/s3.md\n`docs/dagents/specs/s3.md`: write a follow-up plan for rows #1, #2 with dagents:writing-plans.\nlaunch-design\n\n\n\n\n\n\n\n\n"
+  },
+  "route_rows: ROUTE_ROOT='<TMP>/main' ROUTE_FINISHED='' ROUTE_MS='M1\tone\tx\tdocs/dagents/registers/m1.md\topen\t-' ROUTE_OUTSIDE_MS=''; dagents_stores_init '<TMP>/main'; route_rows < <(printf '%s' '<TMP>/main/docs/dagents/registers/epic.md\t6\tspec built\t`docs/dagents/specs/s3.md`\ta\topen\t-\n<TMP>/main/docs/dagents/registers/epic.md\t10\twaiting\t-\ta\tverify\tcheck\n'); printf '%s\\n' \"$ROUTE_KIND\" \"$ROUTE_TARGET\" \"$ROUTE_ACTION\" \"$ROUTE_LAUNCH_CMD\" \"$ROUTE_LAUNCH_PLAN\" \"$ROUTE_LAUNCH_DIR\" \"$ROUTE_HELD\" \"$ROUTE_WAITING\" \"$ROUTE_BUILT\" \"$ROUTE_STALE\" \"$ROUTE_ELSEWHERE\" \"$ROUTE_UNRECORDED\" in <TMP>/lane": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "milestone\n\nAwaiting your check (verify): #10. Built, awaiting the audit: #6. Milestone M1 (one) has nothing else open: audit and close it with dagents:closing-a-milestone.\nlaunch-design\n\n\n\n#10\n#6\n\n\n\n"
+  },
+  "route_rows: ROUTE_ROOT='<TMP>/main' ROUTE_FINISHED='' ROUTE_MS='M1\tone\tx\tdocs/dagents/registers/m1.md\topen\t-' ROUTE_OUTSIDE_MS=''; dagents_stores_init '<TMP>/main'; route_rows < <(printf '%s' '<TMP>/main/docs/dagents/registers/epic.md\t6\tspec built\t`docs/dagents/specs/s3.md`\ta\topen\t-\n<TMP>/main/docs/dagents/registers/epic.md\t10\twaiting\t-\ta\tverify\tcheck\n'); printf '%s\\n' \"$ROUTE_KIND\" \"$ROUTE_TARGET\" \"$ROUTE_ACTION\" \"$ROUTE_LAUNCH_CMD\" \"$ROUTE_LAUNCH_PLAN\" \"$ROUTE_LAUNCH_DIR\" \"$ROUTE_HELD\" \"$ROUTE_WAITING\" \"$ROUTE_BUILT\" \"$ROUTE_STALE\" \"$ROUTE_ELSEWHERE\" \"$ROUTE_UNRECORDED\" in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "milestone\n\nAwaiting your check (verify): #10. Built, awaiting the audit: #6. Milestone M1 (one) has nothing else open: audit and close it with dagents:closing-a-milestone.\nlaunch-design\n\n\n\n#10\n#6\n\n\n\n"
+  },
+  "route_rows: ROUTE_ROOT='<TMP>/main' ROUTE_FINISHED='' ROUTE_MS='M1\tone' ROUTE_OUTSIDE_MS='yes'; dagents_stores_init '<TMP>/main'; route_rows < <(printf '%s' '<TMP>/main/docs/dagents/registers/epic.md\t6\tspec built\t`docs/dagents/specs/s3.md`\ta\topen\t-\n<TMP>/main/docs/dagents/registers/epic.md\t10\twaiting\t-\ta\tverify\tcheck\n'); printf '%s\\n' \"$ROUTE_KIND\" \"$ROUTE_TARGET\" \"$ROUTE_ACTION\" \"$ROUTE_LAUNCH_CMD\" \"$ROUTE_LAUNCH_PLAN\" \"$ROUTE_LAUNCH_DIR\" \"$ROUTE_HELD\" \"$ROUTE_WAITING\" \"$ROUTE_BUILT\" \"$ROUTE_STALE\" \"$ROUTE_ELSEWHERE\" \"$ROUTE_UNRECORDED\" in <TMP>/lane": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "\n\nAwaiting your check (verify): #10.\nlaunch-design\n\n\n\n#10\n#6\n\n\n\n"
+  },
+  "route_rows: ROUTE_ROOT='<TMP>/main' ROUTE_FINISHED='' ROUTE_MS='M1\tone' ROUTE_OUTSIDE_MS='yes'; dagents_stores_init '<TMP>/main'; route_rows < <(printf '%s' '<TMP>/main/docs/dagents/registers/epic.md\t6\tspec built\t`docs/dagents/specs/s3.md`\ta\topen\t-\n<TMP>/main/docs/dagents/registers/epic.md\t10\twaiting\t-\ta\tverify\tcheck\n'); printf '%s\\n' \"$ROUTE_KIND\" \"$ROUTE_TARGET\" \"$ROUTE_ACTION\" \"$ROUTE_LAUNCH_CMD\" \"$ROUTE_LAUNCH_PLAN\" \"$ROUTE_LAUNCH_DIR\" \"$ROUTE_HELD\" \"$ROUTE_WAITING\" \"$ROUTE_BUILT\" \"$ROUTE_STALE\" \"$ROUTE_ELSEWHERE\" \"$ROUTE_UNRECORDED\" in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "\n\nAwaiting your check (verify): #10.\nlaunch-design\n\n\n\n#10\n#6\n\n\n\n"
+  },
+  "route_rows: ROUTE_ROOT='<TMP>/main' ROUTE_FINISHED='' ROUTE_MS='M1 only' ROUTE_OUTSIDE_MS=''; dagents_stores_init '<TMP>/main'; route_rows < <(printf '%s' '<TMP>/main/docs/dagents/registers/epic.md\t10\twaiting\t-\ta\tverify\tcheck\n'); printf '%s\\n' \"$ROUTE_KIND\" \"$ROUTE_TARGET\" \"$ROUTE_ACTION\" \"$ROUTE_LAUNCH_CMD\" \"$ROUTE_LAUNCH_PLAN\" \"$ROUTE_LAUNCH_DIR\" \"$ROUTE_HELD\" \"$ROUTE_WAITING\" \"$ROUTE_BUILT\" \"$ROUTE_STALE\" \"$ROUTE_ELSEWHERE\" \"$ROUTE_UNRECORDED\" in <TMP>/lane": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "milestone\n\nAwaiting your check (verify): #10. Milestone M1 only (M1 only) has nothing else open: audit and close it with dagents:closing-a-milestone.\nlaunch-design\n\n\n\n#10\n\n\n\n\n"
+  },
+  "route_rows: ROUTE_ROOT='<TMP>/main' ROUTE_FINISHED='' ROUTE_MS='M1 only' ROUTE_OUTSIDE_MS=''; dagents_stores_init '<TMP>/main'; route_rows < <(printf '%s' '<TMP>/main/docs/dagents/registers/epic.md\t10\twaiting\t-\ta\tverify\tcheck\n'); printf '%s\\n' \"$ROUTE_KIND\" \"$ROUTE_TARGET\" \"$ROUTE_ACTION\" \"$ROUTE_LAUNCH_CMD\" \"$ROUTE_LAUNCH_PLAN\" \"$ROUTE_LAUNCH_DIR\" \"$ROUTE_HELD\" \"$ROUTE_WAITING\" \"$ROUTE_BUILT\" \"$ROUTE_STALE\" \"$ROUTE_ELSEWHERE\" \"$ROUTE_UNRECORDED\" in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "milestone\n\nAwaiting your check (verify): #10. Milestone M1 only (M1 only) has nothing else open: audit and close it with dagents:closing-a-milestone.\nlaunch-design\n\n\n\n#10\n\n\n\n\n"
+  },
+  "route_rows: ROUTE_ROOT='<TMP>/main' ROUTE_FINISHED='docs/dagents/plans/2026-01-02-light.md' ROUTE_MS='' ROUTE_OUTSIDE_MS=''; dagents_stores_init '<TMP>/main'; route_rows < <(printf '%s' '<TMP>/main/docs/dagents/registers/epic.md\t1\tlight plan\t`docs/dagents/plans/2026-01-02-light.md`\ta\topen\t-\n<TMP>/main/docs/dagents/registers/epic.md\t13\tlettered\tdocs/dagents/plans/2026-01-09-lettered.md\ta\topen\t-\n'); printf '%s\\n' \"$ROUTE_KIND\" \"$ROUTE_TARGET\" \"$ROUTE_ACTION\" \"$ROUTE_LAUNCH_CMD\" \"$ROUTE_LAUNCH_PLAN\" \"$ROUTE_LAUNCH_DIR\" \"$ROUTE_HELD\" \"$ROUTE_WAITING\" \"$ROUTE_BUILT\" \"$ROUTE_STALE\" \"$ROUTE_ELSEWHERE\" \"$ROUTE_UNRECORDED\" in <TMP>/lane": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "plan\ndocs/dagents/plans/2026-01-09-lettered.md\nContinue `docs/dagents/plans/2026-01-09-lettered.md` with dagents:subagent-driven-development.\n\ndocs/dagents/plans/2026-01-09-lettered.md\n\n\n\n\n#1\n\n\n"
+  },
+  "route_rows: ROUTE_ROOT='<TMP>/main' ROUTE_FINISHED='docs/dagents/plans/2026-01-02-light.md' ROUTE_MS='' ROUTE_OUTSIDE_MS=''; dagents_stores_init '<TMP>/main'; route_rows < <(printf '%s' '<TMP>/main/docs/dagents/registers/epic.md\t1\tlight plan\t`docs/dagents/plans/2026-01-02-light.md`\ta\topen\t-\n<TMP>/main/docs/dagents/registers/epic.md\t13\tlettered\tdocs/dagents/plans/2026-01-09-lettered.md\ta\topen\t-\n'); printf '%s\\n' \"$ROUTE_KIND\" \"$ROUTE_TARGET\" \"$ROUTE_ACTION\" \"$ROUTE_LAUNCH_CMD\" \"$ROUTE_LAUNCH_PLAN\" \"$ROUTE_LAUNCH_DIR\" \"$ROUTE_HELD\" \"$ROUTE_WAITING\" \"$ROUTE_BUILT\" \"$ROUTE_STALE\" \"$ROUTE_ELSEWHERE\" \"$ROUTE_UNRECORDED\" in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "plan\ndocs/dagents/plans/2026-01-09-lettered.md\nContinue `docs/dagents/plans/2026-01-09-lettered.md` with dagents:subagent-driven-development.\n\ndocs/dagents/plans/2026-01-09-lettered.md\n\n\n\n\n#1\n\n\n"
+  },
+  "route_rows: ROUTE_ROOT='<TMP>/ws' ROUTE_FINISHED='' ROUTE_MS='' ROUTE_OUTSIDE_MS=''; dagents_stores_init '<TMP>/ws'; route_rows < <(printf '%s' '<TMP>/main/docs/dagents/registers/epic.md\t3\tunassigned\t`-`\ta\topen\t-\n'); printf '%s\\n' \"$ROUTE_KIND\" \"$ROUTE_TARGET\" \"$ROUTE_ACTION\" \"$ROUTE_LAUNCH_CMD\" \"$ROUTE_LAUNCH_PLAN\" \"$ROUTE_LAUNCH_DIR\" \"$ROUTE_HELD\" \"$ROUTE_WAITING\" \"$ROUTE_BUILT\" \"$ROUTE_STALE\" \"$ROUTE_ELSEWHERE\" \"$ROUTE_UNRECORDED\" in <TMP>/lane": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "rule\n-\nRule on the open rows with dagents:brainstorming.\nlaunch-design\n\n\n\n\n\n\n\n\n"
+  },
+  "route_rows: ROUTE_ROOT='<TMP>/ws' ROUTE_FINISHED='' ROUTE_MS='' ROUTE_OUTSIDE_MS=''; dagents_stores_init '<TMP>/ws'; route_rows < <(printf '%s' '<TMP>/main/docs/dagents/registers/epic.md\t3\tunassigned\t`-`\ta\topen\t-\n'); printf '%s\\n' \"$ROUTE_KIND\" \"$ROUTE_TARGET\" \"$ROUTE_ACTION\" \"$ROUTE_LAUNCH_CMD\" \"$ROUTE_LAUNCH_PLAN\" \"$ROUTE_LAUNCH_DIR\" \"$ROUTE_HELD\" \"$ROUTE_WAITING\" \"$ROUTE_BUILT\" \"$ROUTE_STALE\" \"$ROUTE_ELSEWHERE\" \"$ROUTE_UNRECORDED\" in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "rule\n-\nRule on the open rows with dagents:brainstorming.\nlaunch-design\n\n\n\n\n\n\n\n\n"
+  },
+  "route_rows: ROUTE_ROOT='<TMP>/ws' ROUTE_FINISHED='docs/dagents/plans/2026-01-03-standard.md' ROUTE_MS='' ROUTE_OUTSIDE_MS=''; dagents_stores_init '<TMP>/ws'; route_rows < <(printf '%s' '<TMP>/main/docs/dagents/registers/epic.md\t4\tlabel\tauth\ta\topen\t-\n<TMP>/main/docs/dagents/registers/epic.md\t13\tlettered\tdocs/dagents/plans/2026-01-09-lettered.md\ta\topen\t-\n'); printf '%s\\n' \"$ROUTE_KIND\" \"$ROUTE_TARGET\" \"$ROUTE_ACTION\" \"$ROUTE_LAUNCH_CMD\" \"$ROUTE_LAUNCH_PLAN\" \"$ROUTE_LAUNCH_DIR\" \"$ROUTE_HELD\" \"$ROUTE_WAITING\" \"$ROUTE_BUILT\" \"$ROUTE_STALE\" \"$ROUTE_ELSEWHERE\" \"$ROUTE_UNRECORDED\" in <TMP>/lane": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "lane\ndocs/dagents/plans/2026-01-09-lettered.md\nMerge the lane of `docs/dagents/plans/2026-01-09-lettered.md` (kept workspace-busy) into feat/ws with dagents:finishing-a-development-branch.\n\ndocs/dagents/plans/2026-01-09-lettered.md\n<TMP>/ws\n\n\n\n\n\n\n"
+  },
+  "route_rows: ROUTE_ROOT='<TMP>/ws' ROUTE_FINISHED='docs/dagents/plans/2026-01-03-standard.md' ROUTE_MS='' ROUTE_OUTSIDE_MS=''; dagents_stores_init '<TMP>/ws'; route_rows < <(printf '%s' '<TMP>/main/docs/dagents/registers/epic.md\t4\tlabel\tauth\ta\topen\t-\n<TMP>/main/docs/dagents/registers/epic.md\t13\tlettered\tdocs/dagents/plans/2026-01-09-lettered.md\ta\topen\t-\n'); printf '%s\\n' \"$ROUTE_KIND\" \"$ROUTE_TARGET\" \"$ROUTE_ACTION\" \"$ROUTE_LAUNCH_CMD\" \"$ROUTE_LAUNCH_PLAN\" \"$ROUTE_LAUNCH_DIR\" \"$ROUTE_HELD\" \"$ROUTE_WAITING\" \"$ROUTE_BUILT\" \"$ROUTE_STALE\" \"$ROUTE_ELSEWHERE\" \"$ROUTE_UNRECORDED\" in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "lane\ndocs/dagents/plans/2026-01-09-lettered.md\nMerge the lane of `docs/dagents/plans/2026-01-09-lettered.md` (kept workspace-busy) into feat/ws with dagents:finishing-a-development-branch.\n\ndocs/dagents/plans/2026-01-09-lettered.md\n<TMP>/ws\n\n\n\n\n\n\n"
+  },
+  "route_rows: ROUTE_ROOT='<TMP>/wt' ROUTE_FINISHED='' ROUTE_MS='' ROUTE_OUTSIDE_MS=''; dagents_stores_init '<TMP>/wt'; route_rows < <(printf '%s' '<TMP>/main/docs/dagents/registers/epic.md\t5\tspec with plans\tdocs/dagents/specs/s2.md\ta\tdoing\t-\n'); printf '%s\\n' \"$ROUTE_KIND\" \"$ROUTE_TARGET\" \"$ROUTE_ACTION\" \"$ROUTE_LAUNCH_CMD\" \"$ROUTE_LAUNCH_PLAN\" \"$ROUTE_LAUNCH_DIR\" \"$ROUTE_HELD\" \"$ROUTE_WAITING\" \"$ROUTE_BUILT\" \"$ROUTE_STALE\" \"$ROUTE_ELSEWHERE\" \"$ROUTE_UNRECORDED\" in <TMP>/lane": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "plan\ndocs/dagents/plans/2026-01-06-s2b.md\nResume `docs/dagents/plans/2026-01-06-s2b.md` with dagents:resume-execution. If it was abandoned, record it in completed.md or delete it.\n\ndocs/dagents/plans/2026-01-06-s2b.md\n\n\n\n\n\n\n\n"
+  },
+  "route_rows: ROUTE_ROOT='<TMP>/wt' ROUTE_FINISHED='' ROUTE_MS='' ROUTE_OUTSIDE_MS=''; dagents_stores_init '<TMP>/wt'; route_rows < <(printf '%s' '<TMP>/main/docs/dagents/registers/epic.md\t5\tspec with plans\tdocs/dagents/specs/s2.md\ta\tdoing\t-\n'); printf '%s\\n' \"$ROUTE_KIND\" \"$ROUTE_TARGET\" \"$ROUTE_ACTION\" \"$ROUTE_LAUNCH_CMD\" \"$ROUTE_LAUNCH_PLAN\" \"$ROUTE_LAUNCH_DIR\" \"$ROUTE_HELD\" \"$ROUTE_WAITING\" \"$ROUTE_BUILT\" \"$ROUTE_STALE\" \"$ROUTE_ELSEWHERE\" \"$ROUTE_UNRECORDED\" in <TMP>/main": {
+    "status": 0,
+    "stderr": "",
+    "stdout": "plan\ndocs/dagents/plans/2026-01-06-s2b.md\nResume `docs/dagents/plans/2026-01-06-s2b.md` with dagents:resume-execution. If it was abandoned, record it in completed.md or delete it.\n\ndocs/dagents/plans/2026-01-06-s2b.md\n\n\n\n\n\n\n\n"
+  }
+}

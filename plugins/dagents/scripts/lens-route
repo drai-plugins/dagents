@@ -1,0 +1,199 @@
+#!/usr/bin/env bash
+# Print the specialist review lenses for a final review or a risk-3 task.
+#
+# A lens is criteria/lenses/<id>.md: defect patterns a judge reads as review
+# lenses, with an Applies: line saying when the final review needs it. The
+# selection lives here rather than in prose for the reason review-route gives:
+# a rule a seat must follow is only reachable when a test can reach it.
+#
+# Usage: lens-route PLAN_FILE --final BASE HEAD
+#        lens-route PLAN_FILE --task ID
+# Output: lens <id> criteria=<path> seat=<seat> reason=<always|paths:<glob>|added|ui-paths|shebang>
+#         lens-skipped <id> reason=cap      (--final, past the lensCap setting, or
+#                                           at standard depth past 2 lenses
+#                                           besides test-quality)
+#         lens-skipped <id> reason=depth    (--final, a lens other than security
+#                                           that applied, at light depth)
+#         lens-floor important tasks=<n> from=<m>
+#                                           (--final, after the lens lines, when
+#                                           the plan has fewer tasks than the
+#                                           lensMinorFrom setting)
+#         lenses off                        (--final, lensCap 0)
+#         lens <id> criteria=<path>         (--task, one per id on the task's **Lenses:**
+#                                           lines, each part's for a split task, in
+#                                           order, repeats dropped)
+# The depth (scripts/depth-route) sizes --final: light keeps only security,
+# standard keeps at most 2 lenses besides test-quality, which it adds when it
+# applies, up to lensCap in all; full keeps up to lensCap.
+# Exit: 0 routed, also when no lens applies; 2 usage error, a missing plan or
+# task, an unknown lens id, a Host: codex plan, or a change set git cannot read.
+set -uo pipefail
+
+HERE="$(cd "$(dirname "$0")" && pwd)"
+. "$HERE/lib/plan.sh"
+. "$HERE/lib/depth.sh"
+. "$HERE/lib/dagents-env.sh"
+LENSES="$(cd "$HERE/../criteria/lenses" 2>/dev/null && pwd)"
+SEAT=dagents:judge-sonnet-high
+
+die() { printf 'lens-route: %s\n' "$1" >&2; exit 2; }
+usage() { die "usage: lens-route PLAN_FILE --final BASE HEAD | --task ID"; }
+
+[ $# -ge 2 ] || usage
+[ -n "$LENSES" ] || die "no criteria/lenses directory next to this script"
+plan=$(plan_locate "$1"); shift
+[ -f "$plan" ] || die "no such plan file: $plan"
+
+TMP=$(mktemp -d)
+trap 'rm -rf "$TMP"' EXIT
+src="$TMP/plan.md"
+plan_amendments_ready "$plan"
+plan_apply_amendments "$plan" "$(plan_amendments_file "$plan")" > "$src" 2>/dev/null \
+  || die "an amendment does not apply; run plan-lint"
+header=$(plan_header "$src")
+if plan_is_codex "$header"; then
+  die "a Host: codex plan routes reviews through reference/native-codex.md"
+fi
+
+# lens_order — every lens id, highest priority first: four fixed leaders
+# (security, then ui-ux, so the cap keeps the UI lens on a UI branch), the
+# language lenses alphabetically, two fixed trailers, then any other lens.
+lens_order() {
+  local all id
+  all=$(for f in "$LENSES"/*.md; do [ -e "$f" ] && basename "$f" .md; done | LC_ALL=C sort)
+  for id in security ui-ux silent-failures test-quality; do grep -qxF "$id" <<<"$all" && echo "$id"; done
+  grep -E '^lang-' <<<"$all"
+  for id in type-design docs-comments; do grep -qxF "$id" <<<"$all" && echo "$id"; done
+  grep -vxE 'security|ui-ux|silent-failures|test-quality|type-design|docs-comments|lang-.*' <<<"$all"
+}
+
+# lens_match ID — print the first Applies clause that matches the change set
+# ($changed: file names; $added: added lines without their +; $firsts: the
+# first line of each changed file HEAD still holds); status 1 when none does.
+# Globs are bash case patterns, so * crosses /. A ui-paths clause matches a
+# changed UI file (scripts/ui-proof paths) only when the project has a UI
+# profile or the plan's spec has a UI/UX contract.
+lens_match() {
+  local value clause kind arg glob f
+  value=$(sed -n 's/^Applies: //p' "$LENSES/$1.md" | head -n 1 | tr -d '\r')
+  [ -n "$value" ] || return 1
+  while IFS= read -r clause; do
+    clause=${clause#"${clause%%[![:space:]]*}"}
+    clause=${clause%"${clause##*[![:space:]]}"}
+    kind=${clause%% *}
+    arg=${clause#"$kind"}; arg=${arg# }
+    case $kind in
+      always) echo always; return 0 ;;
+      paths)
+        set -f
+        for glob in $arg; do
+          while IFS= read -r f; do
+            [ -n "$f" ] || continue
+            # shellcheck disable=SC2254
+            case $f in $glob) set +f; echo "paths:$glob"; return 0 ;; esac
+          done <<<"$changed"
+        done
+        set +f ;;
+      ui-paths)
+        [ "${ui_active:-0}" = 1 ] || continue
+        while IFS= read -r f; do
+          [ -n "$f" ] || continue
+          if uiux_is_ui "$f" "$ui_globs"; then echo ui-paths; return 0; fi
+        done <<<"$changed" ;;
+      added)
+        if grep -qE -- "$arg" <<<"$added"; then echo added; return 0; fi ;;
+      shebang)
+        if grep -qE -- "$arg" <<<"$firsts"; then echo shebang; return 0; fi ;;
+    esac
+  done < <(awk '{ gsub(/ ; /, "\n"); print }' <<<"$value")
+  return 1
+}
+
+# first_lines - the first line of each file in $changed that exists at $head,
+# its CR dropped. A deleted path is skipped; head closing the pipe is no error.
+first_lines() {
+  local f line
+  while IFS= read -r f; do
+    [ -n "$f" ] || continue
+    git cat-file -e "$head:$f" 2>/dev/null || continue
+    line=$({ git show "$head:$f" 2>/dev/null || true; } | head -n 1 | tr -d '\r')
+    printf '%s\n' "$line"
+  done <<<"$changed"
+}
+
+case $1 in
+  --final)
+    [ $# -eq 3 ] || usage
+    base=$2 head=$3
+    git rev-parse --verify --quiet "$base^{commit}" >/dev/null || die "bad BASE: $base"
+    git rev-parse --verify --quiet "$head^{commit}" >/dev/null || die "bad HEAD: $head"
+    cap=${DAGENTS_LENS_CAP:-$(dagents_setting lensCap 4)}
+    [[ "$cap" =~ ^[0-9]+$ ]] || cap=4
+    if [ "$cap" -eq 0 ]; then echo "lenses off"; exit 0; fi
+    depth=$(depth_plan_depth "$src" "$(git -C "$(dirname "$plan")" rev-parse --show-toplevel 2>/dev/null || git rev-parse --show-toplevel 2>/dev/null || pwd)")
+    changed=$(git -c core.quotepath=off diff --name-only "$base..$head") \
+      || die "cannot read the change set $base..$head"
+    added=$(git diff -U0 "$base..$head" | awk '/^\+\+\+ /{next} /^\+/{print substr($0, 2)}') \
+      || die "cannot read the change set $base..$head"
+    firsts=""
+    if grep -qE '^Applies: (.* ; )?shebang ' "$LENSES"/*.md 2>/dev/null; then
+      firsts=$(first_lines)
+    fi
+    # dagents:ui-ux — the UI lens applies where the UI gate does.
+    . "$HERE/lib/ui-ux.sh"
+    ui_top=$(git rev-parse --show-toplevel)
+    ui_globs=$(uiux_globs "$ui_top") ui_active=0
+    [ ! -f "$(uiux_profile "$ui_top")" ] || ui_active=1
+    ui_spec_line=$(plan_header_line "$src" Spec)
+    if [ "$ui_active" = 0 ] && [ -n "$ui_spec_line" ]; then
+      ui_spec=$(sed -E 's/^\*\*Spec:\*\*[[:blank:]]*(`([^`]+)`|([^[:blank:]]+)).*/\2\3/' <<<"$ui_spec_line")
+      ui_spec=$(dagents_resolve "$ui_spec" "$ui_top")
+      [ ! -f "$ui_spec" ] || [ -z "$(uiux_contract_ids "$ui_spec")" ] || ui_active=1
+    fi
+    n=0 others=0
+    while IFS= read -r id; do
+      [ -n "$id" ] || continue
+      reason=$(lens_match "$id") || continue
+      if [ "$depth" = light ] && [ "$id" != security ]; then
+        printf 'lens-skipped %s reason=depth\n' "$id"
+      elif [ "$n" -lt "$cap" ] && { [ "$depth" != standard ] || [ "$id" = test-quality ] || [ "$others" -lt 2 ]; }; then
+        printf 'lens %s criteria=%s seat=%s reason=%s\n' "$id" "$LENSES/$id.md" "$SEAT" "$reason"
+        n=$((n + 1))
+        [ "$id" = test-quality ] || others=$((others + 1))
+      else
+        printf 'lens-skipped %s reason=cap\n' "$id"
+      fi
+    done <<<"$(lens_order)"
+    # Task count, not diff size: generated files make a short plan's diff as
+    # large as a long one's.
+    from=${DAGENTS_LENS_MINOR_FROM:-$(dagents_setting lensMinorFrom 20)}
+    [[ "$from" =~ ^[0-9]+$ ]] || from=20
+    tasks=$(( $(plan_tasks "$src" | grep -c .) + $(plan_lettered "$src" | grep -c .) ))
+    if [ "$n" -gt 0 ] && [ "$tasks" -lt "$from" ]; then
+      printf 'lens-floor important tasks=%s from=%s\n' "$tasks" "$from"
+    fi
+    exit 0 ;;
+  --task)
+    [ $# -eq 2 ] || usage
+    id=$2
+    [[ "$id" =~ ^[0-9]+$ ]] || die "not a task id: $id"
+    text=$(plan_task_text "$src" "$id") || die "no Task $id in the plan"
+    # A split task's Lenses lines are its parts' own; one left above Part A
+    # describes the task before the split, as plan-lint reads it.
+    parts=$(plan_task_parts <<<"$text")
+    if [ -n "$parts" ]; then
+      lines=$(for p in $parts; do plan_part_text "$p" <<<"$text" | plan_lines Lenses; done)
+    else
+      lines=$(plan_lines Lenses <<<"$text")
+    fi
+    [ -n "$lines" ] || exit 0
+    ids=""
+    for lid in $(sed 's/^\*\*Lenses:\*\*//' <<<"$lines" | tr ',' ' '); do
+      case " $ids " in *" $lid "*) continue ;; esac
+      ids="${ids:+$ids }$lid"
+    done
+    for lid in $ids; do [ -f "$LENSES/$lid.md" ] || die "unknown lens id: $lid"; done
+    for lid in $ids; do printf 'lens %s criteria=%s\n' "$lid" "$LENSES/$lid.md"; done
+    exit 0 ;;
+  *) usage ;;
+esac

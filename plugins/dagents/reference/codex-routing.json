@@ -1,0 +1,21 @@
+{
+  "version": "codex-v5",
+  "execution": [
+    {"rank":0,"model":"gpt-6-luna","effort":"low"},
+    {"rank":1,"model":"gpt-6-luna","effort":"medium"},
+    {"rank":2,"model":"gpt-6-luna","effort":"high"},
+    {"rank":3,"model":"gpt-6.2-sol","effort":"low"},
+    {"rank":4,"model":"gpt-6.2-sol","effort":"medium"},
+    {"rank":5,"model":"gpt-6.2-sol","effort":"high"},
+    {"rank":6,"model":"gpt-6.2-sol","effort":"xhigh"},
+    {"rank":7,"model":"gpt-6.2-astra","effort":"medium"},
+    {"rank":8,"model":"gpt-6.2-astra","effort":"high"},
+    {"rank":9,"model":"gpt-6.2-astra","effort":"xhigh"}
+  ],
+  "reserve": [
+    {"model":"gpt-6.2-astra","effort":"max"},
+    {"model":"gpt-6.2-astra","effort":"ultra"}
+  ],
+  "role_floors": {"implementer":0,"judge":8},
+  "review_cap": 5
+}

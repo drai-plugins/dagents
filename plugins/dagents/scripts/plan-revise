@@ -1,0 +1,410 @@
+#!/usr/bin/env bash
+# Report what a plan written before the external executor lane is missing, and
+# which of its scoring units the lane gate would admit, so
+# dagents:revising-plans edits from a computed answer rather than from
+# arithmetic done by hand across a long plan.
+#
+# This script writes nothing. Every mechanical rule lives here, where a test can
+# reach it, including the choice between eligible executors: a unit's rungs are
+# listed in `executors ranked` order, so the first one is the executor the unit
+# goes to. Every judgment — scoring a task, splitting one, and the edits
+# themselves — stays with the skill.
+#
+# Usage: plan-revise PLAN_FILE
+#        plan-revise --survey DIR
+# Exit: 0 reported; 1 nothing to revise; 2 usage or a missing path.
+set -uo pipefail
+
+HERE="$(cd "$(dirname "$0")" && pwd)"
+. "$HERE/lib/plan.sh"
+. "$HERE/lib/dagents-env.sh"
+# Tests point this at a fixture ladder; production reads the shipped blocks.
+LADDER="${DAGENTS_PLAN_REVISE_LADDER:-$HERE/../reference/ladder.md}"
+
+die() { printf 'plan-revise: %s\n' "$1" >&2; exit 2; }
+usage() { die "usage: plan-revise PLAN_FILE | plan-revise --survey DIR"; }
+
+# A Codex-host plan carries the weighted native Evaluation form, which this
+# script reads as unscored and then answers with a Claude Execution line. Fenced
+# lines are skipped so a plan quoting a Codex header is not mistaken for one.
+is_codex_plan() { plan_is_codex "$(plan_header "$1")"; }
+
+# block NAME — the body of the ```NAME fenced block in the ladder, blank lines
+# dropped. The ladder is the single source for thresholds and rungs; a constant
+# copied into a script is a constant that drifts.
+block() {
+  awk -v want="$1" '
+    $0 == "```" want { f = 1; next }
+    f && $0 == "```" { exit }
+    f && NF { print }
+  ' "$LADDER"
+}
+
+EXEC_IDS=$(bash "$HERE/executors" list 2>/dev/null)
+[ -n "$EXEC_IDS" ] || die "no executor is registered"
+
+# Each executor's thresholds and rungs come from its own registry entry, so a
+# second registered executor needs no change here.
+exec_gate() { # exec_gate <id> <key>
+  local b; b=$(bash "$HERE/executors" get "$1" blocks.gate 2>/dev/null)
+  [ -n "$b" ] || return 1
+  block "$b" | awk -v k="$2" '$1 == k { print $2; exit }'
+}
+exec_rung() { # exec_rung <id> <total>
+  local b; b=$(bash "$HERE/executors" get "$1" blocks.assignment 2>/dev/null)
+  [ -n "$b" ] || return 1
+  block "$b" | awk -v t="$2" '$1 == t { print $2 "/" $3; exit }'
+}
+
+# EXEC_TABLE — "<id> <min_score> <max_risk> <max_score>" per registered
+# executor, read once. Every exec_gate call is three subprocesses, and the
+# survey would otherwise pay them once per executor per unit across a whole
+# directory of plans.
+EXEC_TABLE=$(for _eid in $EXEC_IDS; do
+  _mn=$(exec_gate "$_eid" min_score) || true
+  _mx=$(exec_gate "$_eid" max_risk) || true
+  _top=$(exec_gate "$_eid" max_score) || true
+  [ -n "$_mn" ] && [ -n "$_mx" ] && [ -n "$_top" ] && printf '%s %s %s %s\n' "$_eid" "$_mn" "$_mx" "$_top"
+done)
+
+# effort_of TOTAL — the assignment table's effort for a total, which is the
+# suffix of the agent name. impl-haiku carries no suffix and counts as low.
+effort_of() {
+  case "$(block assignment | awk -v t="$1" '$1 == t { print $2; exit }')" in
+    impl-haiku|*-low) printf 'low\n' ;;
+    *-medium) printf 'medium\n' ;;
+    *) printf 'high\n' ;;
+  esac
+}
+
+# axes — reads Evaluation lines on stdin; prints "files spec coupling risk total"
+# taking the highest total and the highest risk INDEPENDENTLY, exactly as
+# plan_scores does, so a disqualifying risk on a lower-total line is not lost.
+# Prints "?" when any line does not parse and "-" when there are none.
+axes() {
+  local sep='( — | – | - | -- )' line any=0
+  local bt=-1 br=-1 bf=0 bs=0 bc=0
+  while IFS= read -r line; do
+    [ -n "$line" ] || continue
+    any=1
+    if [[ "$line" =~ ^\*\*Evaluation:\*\*\ files\ ([0-9]+)$sep"spec "([0-9]+)$sep"coupling "([0-9]+)$sep"risk "([0-9]+)\ =\ ([0-9]+) ]]; then
+      [ "${BASH_REMATCH[7]}" -le "$br" ] || br=${BASH_REMATCH[7]}
+      if [ "${BASH_REMATCH[8]}" -gt "$bt" ]; then
+        bt=${BASH_REMATCH[8]}
+        bf=${BASH_REMATCH[1]} bs=${BASH_REMATCH[3]} bc=${BASH_REMATCH[5]}
+      fi
+    else
+      printf '?\n'; return 0
+    fi
+  done
+  [ "$any" -eq 1 ] || { printf -- '-\n'; return 0; }
+  printf '%s %s %s %s %s\n' "$bf" "$bs" "$bc" "$br" "$bt"
+}
+
+# header_executors PLAN — the ids on the header's External executors line,
+# space separated. Read from the header only and outside fences, so a fenced
+# example in a task body is never mistaken for the plan's selection.
+header_executors() {
+  plan_header "$1" | awk "$_PLAN_AWK"'
+    in_fence($0) { next }
+    index($0, "> **External executors:**") == 1 {
+      sub(/^> \*\*External executors:\*\*[ \t]*/, "")
+      print; exit
+    }
+  '
+}
+
+# plan_units PLAN — "id<TAB>text" per scoring unit: one row per part when the
+# task has parts, otherwise one row for the task. Newlines travel as \v so one
+# unit stays one line.
+plan_units() {
+  local n _title text parts part
+  while IFS=$'\t' read -r n _title; do
+    [ -n "$n" ] || continue
+    text=$(plan_task_text "$1" "$n")
+    parts=$(plan_task_parts <<<"$text")
+    if [ -z "$parts" ]; then
+      printf '%s\t%s\n' "$n" "$(printf '%s' "$text" | tr '\n' '\v')"
+    else
+      while IFS= read -r part; do
+        [ -n "$part" ] || continue
+        printf '%s%s\t%s\n' "$n" "$part" \
+          "$(plan_part_text "$part" <<<"$text" | tr '\n' '\v')"
+      done <<<"$parts"
+    fi
+  done < <(plan_tasks "$1")
+}
+
+# ledger_for PLAN — "<where>\t<ledger>" for the ledger whose identity line
+# names PLAN: every worktree's ledgers (execution may run in a linked worktree
+# while the plan is read from the primary checkout). Identities compare as
+# name keys, so either
+# docs prefix matches; an absolute local identity is stripped of the longest
+# worktree root it lies under, since
+# a worktree created inside the primary checkout has the primary root as a
+# prefix of its own.
+ledger_for() {
+  local ctx slug want ledger where named best wt roots
+  ctx=$(_plan_ctx "$1")
+  slug=$(basename "$1" .md)
+  want=$(dagents_name_key "$(dagents_name "$1" "$ctx")")
+  roots=$(git -C "$ctx" worktree list --porcelain 2>/dev/null | tr -d '\r' | sed -n 's/^worktree //p')
+  while IFS=$'\t' read -r ledger where; do
+    [ -n "$ledger" ] || continue
+    [ "$(basename "$(dirname "$ledger")")" = "$slug" ] || continue
+    named=$(ledger_plan "$ledger")
+    [ -n "$named" ] || continue
+    case $named in /*)
+      best=""
+      while IFS= read -r wt; do
+        [ -n "$wt" ] || continue
+        case $named in "$wt"/*) [ "${#wt}" -gt "${#best}" ] && best=$wt ;; esac
+      done <<<"$roots"
+      if [ -n "$best" ]; then named=${named#"$best"/}; else named=$(dagents_name "$named" "$ctx"); fi ;;
+    esac
+    [ "$(dagents_name_key "$named")" = "$want" ] || continue
+    printf '%s\t%s\n' "$where" "$ledger"
+    return 0
+  done < <(dagents_ledger_files "$ctx")
+}
+
+# completed_form PLAN — "merged", "pr" or nothing, from the completed.md beside
+# the plan. The entry is matched on the plan's name under either docs prefix,
+# not a basename substring: "docs/scored.md" is a substring of
+# "docs/unscored.md" and would otherwise claim another plan's outcome. Merged
+# outranks via PR whatever their order, because finishing-a-development-branch
+# writes the via-PR line before the push and the merged line after the merge.
+completed_form() {
+  local f rel hits s
+  f="$(cd "$(dirname "$1")" && pwd)/completed.md"
+  [ -f "$f" ] || return 0
+  rel=$(dagents_name "$1" "$(_plan_ctx "$1")")
+  hits=$(while IFS= read -r s; do grep -F "\`$s\`" "$f" 2>/dev/null; done < <(dagents_name_spellings "$rel"))
+  [ -n "$hits" ] || return 0
+  if grep -qF 'merged into' <<<"$hits"; then printf 'merged\n'
+  elif grep -qF 'via PR' <<<"$hits"; then printf 'pr\n'
+  fi
+}
+
+# steps PLAN — "<checked> <unchecked>" step counts outside fences. Evidence
+# only: a subagent-mode plan records its progress in the ledger, not the file.
+steps() {
+  awk "$_PLAN_AWK"'
+    in_fence($0) { next }
+    /^- \[x\]/ { d++ }
+    /^- \[ \]/ { o++ }
+    END { printf "%d %d\n", d + 0, o + 0 }
+  ' "$1"
+}
+
+survey() {
+  local dir=$1 f rows=0 a score risk fl sp cp
+  local tasks scored unparsed eligible live evidence lf form execution exec_mode ok
+  dagents_stores_init "$(_plan_ctx "$dir/x")"
+  for f in "$dir"/*.md; do
+    [ -f "$f" ] || continue
+    tasks=$(plan_tasks "$f" | grep -c .)
+    if [ "$tasks" -eq 0 ]; then
+      [ -n "$(plan_lettered "$f")" ] || continue
+      rows=$((rows + 1))
+      printf 'plan  %s  headings=lettered  skipped\n' "$(basename "$f")"
+      continue
+    fi
+    rows=$((rows + 1))
+    if is_codex_plan "$f"; then
+      printf 'plan  %s  host=codex  skipped\n' "$(basename "$f")"
+      continue
+    fi
+    scored=0 unparsed=0 eligible=0
+    while IFS=$'\t' read -r _id text; do
+      [ -n "$_id" ] || continue
+      a=$(plan_eval_lines <<<"$(printf '%s' "$text" | tr '\v' '\n')" | axes)
+      case "$a" in '?'|'-') unparsed=$((unparsed + 1)); continue ;; esac
+      scored=$((scored + 1))
+      set -- $a
+      fl=$1 sp=$2 cp=$3 risk=$4 score=$5
+      [ $((fl + sp + cp)) -ge 6 ] && continue
+      [ "$sp" -eq 3 ] && continue
+      # Potential eligibility: any registered executor, ticked or not, because
+      # the survey answers how much COULD be delegated.
+      ok=$(awk -v t="$score" -v r="$risk" 'NF && $2 <= t && t <= $4 && r <= $3 { print 1; exit }' <<<"$EXEC_TABLE")
+      [ -n "$ok" ] && eligible=$((eligible + 1))
+    done <<<"$(plan_units "$f")"
+
+    if [ "$scored" -eq 0 ]; then eligible=-
+    elif [ "$unparsed" -gt 0 ]; then eligible="$eligible+?"
+    fi
+
+    lf=$(ledger_for "$f")
+    form=$(completed_form "$f")
+    if [ -n "$lf" ]; then
+      live=yes evidence="ledger in $(cut -f1 <<<"$lf")"
+    elif [ "$form" = merged ]; then
+      live=no evidence="completed.md merged"
+    elif [ "$form" = pr ]; then
+      live=unknown evidence="completed.md via PR, no ledger"
+    else
+      live=unknown evidence="steps $(steps "$f") (done open), no ledger"
+    fi
+
+    exec_mode=-
+    if [[ "$(plan_header_line "$f" Execution)" =~ ^\*\*Execution:\*\*[[:space:]]+(inline|subagent) ]]; then
+      exec_mode=${BASH_REMATCH[1]}
+    fi
+    execution=$(header_executors "$f")
+    [ -n "$execution" ] && execution=$(tr -s ' ' ',' <<<"$execution" | sed 's/,$//') || execution=-
+
+    printf 'plan  %s  tasks=%s  scored=%s  unparsed=%s  eligible=%s  exec=%s  executors=%s  live=%s  %s\n' \
+      "$(basename "$f")" "$tasks" "$scored" "$unparsed" "$eligible" \
+      "$exec_mode" "$execution" "$live" "$evidence"
+  done
+  [ "$rows" -gt 0 ] || return 1
+  printf 'surveyed  plans=%s\n' "$rows"
+  return 0
+}
+
+if [ "${1:-}" = --survey ]; then
+  [ $# -eq 2 ] || usage
+  [ -d "$2" ] || die "no such directory: $2"
+  survey "$2"
+  exit $?
+fi
+
+[ $# -eq 1 ] || usage
+plan=$(plan_locate "$1")
+[ -f "$plan" ] || die "no such plan file: $plan"
+is_codex_plan "$plan" && die "$plan is a Codex-host plan; convert it per reference/native-codex.md §Existing plans"
+
+# --- header ---
+# The mode is the token after the label. A glob over the whole line reads the
+# reason prose, where an inline plan may well name subagent mode.
+exec_mode=missing
+if [[ "$(plan_header_line "$plan" Execution)" =~ ^\*\*Execution:\*\*[[:space:]]+(inline|subagent) ]]; then
+  exec_mode=${BASH_REMATCH[1]}
+fi
+
+ticked=$(header_executors "$plan")
+if [ -n "$ticked" ]; then execs=$(tr -s ' ' ',' <<<"$ticked" | sed 's/,$//'); else execs=missing; fi
+# Priority, not the order the header lists them in, decides which admitting
+# executor comes first. Every other word of the line is kept after the ranked
+# ids, as written and repeats included, exactly as the line was read before
+# ranking: the missing-thresholds diagnostic then names each word of a prose
+# header line once per occurrence, as it always has.
+ticked_ids=$(tr ', \t' '\n\n\n' <<<"$ticked" | grep -v '^$')
+ranked_ticked=""
+for eid in $(bash "$HERE/executors" ranked 2>/dev/null); do
+  grep -qxF "$eid" <<<"$ticked_ids" && ranked_ticked="$ranked_ticked $eid"
+done
+ranked_only=$ranked_ticked
+for word in $ticked; do
+  [[ " $ranked_only " == *" ${word%,} "* ]] || ranked_ticked="$ranked_ticked $word"
+done
+
+header_headings=$(plan_header "$plan" | awk "$_PLAN_AWK"'in_fence($0) { next } /^## / { print }')
+missing_sections=""
+for section in "Global Constraints" "Contracts" "Assumptions (evidence)" "Task index"; do
+  grep -qxF "## $section" <<<"$header_headings" \
+    || missing_sections="${missing_sections:+$missing_sections,}$section"
+done
+printf 'header  execution=%s  executors=%s  sections=%s\n' \
+  "$exec_mode" "$execs" "${missing_sections:-ok}"
+
+# --- units ---
+units=$(plan_units "$plan")
+[ -n "$units" ] || { printf 'plan-revise: no task in %s\n' "$plan" >&2; exit 1; }
+
+tasks=$(plan_tasks "$plan" | grep -c .)
+while IFS=$'\t' read -r id text; do
+  [ -n "$id" ] || continue
+  body=$(printf '%s' "$text" | tr '\v' '\n')
+  a=$(plan_eval_lines <<<"$body" | axes)
+  ex=$(plan_lines Executor <<<"$body" | head -n 1 | sed 's/^\*\*Executor:\*\*[[:space:]]*//' | awk '{ print $1 }')
+  [ -n "$ex" ] || ex=none
+  rungs=""
+  case "$a" in
+    '?') score='?' risk='?' rules=unknown gate=unknown ;;
+    '-') score='-' risk='-' rules=unknown gate=unknown ;;
+    *)
+      set -- $a
+      f=$1 s=$2 c=$3 risk=$4 score=$5
+      if [ $((f + s + c)) -ge 6 ] || [ "$s" -eq 3 ]; then rules=violated; else rules=ok; fi
+      if [ "$rules" = violated ]; then gate=fail:rule_s
+      elif [ -n "$(plan_lines Override <<<"$body")" ]; then
+        # plan-lint makes any Executor line on an overridden task a hard error,
+        # whatever the scores say, so this unit can never carry one.
+        gate=fail:override
+      else
+        # Each ticked executor is asked on its own thresholds; a unit no ticked
+        # executor admits has not passed, whatever its score.
+        gate="" asked=0
+        for eid in $ranked_ticked; do
+          mn=$(exec_gate "$eid" min_score) || true
+          mx=$(exec_gate "$eid" max_risk) || true
+          top=$(exec_gate "$eid" max_score) || true
+          # A ticked id this installation does not register, or whose registry
+          # entry names an absent ladder block, yields no thresholds. Saying
+          # "fail:total" there would contradict the scores on screen.
+          if [ -z "$mn" ] || [ -z "$mx" ] || [ -z "$top" ]; then
+            printf 'plan-revise: %s: no gate thresholds for ticked executor %s\n' "$id" "$eid" >&2
+            continue
+          fi
+          if [ "$score" -lt "$mn" ]; then asked=1 gate=${gate:-fail:total}; continue; fi
+          if [ "$score" -gt "$top" ]; then asked=1 gate=${gate:-fail:total}; continue; fi
+          if [ "$risk" -gt "$mx" ]; then asked=1 gate=fail:risk; continue; fi
+          r=$(exec_rung "$eid" "$score") || true
+          # A missing rung is an incomplete table, not a judgment about the
+          # unit, so it leaves asked alone exactly as unreadable thresholds do.
+          [ -n "$r" ] || { printf 'plan-revise: %s: %s states no rung for total %s\n' "$id" "$eid" "$score" >&2; continue; }
+          asked=1
+          rungs="${rungs:+$rungs,}$eid:$r"
+        done
+        # No threshold could be read from anything ticked, so the lane is shut
+        # for this plan whatever the scores are. No floor is written here: the
+        # thresholds live in the ladder.
+        if [ -n "$rungs" ]; then gate=pass
+        elif [ "$asked" -eq 0 ]; then gate=fail:not_enabled
+        else gate=${gate:-fail:total}; fi
+      fi ;;
+  esac
+  if [ -n "$rungs" ]; then
+    printf 'unit %s  score=%s  risk=%s  rule_s=%s  gate=%s  executor=%s  rungs=%s\n' \
+      "$id" "$score" "$risk" "$rules" "$gate" "$ex" "$rungs"
+  else
+    printf 'unit %s  score=%s  risk=%s  rule_s=%s  gate=%s  executor=%s  rungs=\n' \
+      "$id" "$score" "$risk" "$rules" "$gate" "$ex"
+  fi
+done <<<"$units"
+
+# --- the recommendation ---
+# It counts tasks, not units. plan_delegated (executor tasks only) and
+# plan_scores already reduce a split task to its highest band, so reading them
+# here keeps this report, plan-lint's R5 floor and the execution skills agreeing.
+deleg_ids=$(plan_delegated "$plan" | cut -f1 | tr '\n' ' ')
+delegated=$(printf '%s' "$deleg_ids" | wc -w | tr -d ' ')
+max_self=-1 self_risk3=0
+while IFS=$'\t' read -r tn total trisk; do
+  [ -n "$tn" ] || continue
+  case "$total" in '-'|'?') continue ;; esac
+  case " $deleg_ids " in *" $tn "*) continue ;; esac
+  [ "$total" -gt "$max_self" ] && max_self=$total
+  [ "$trisk" != 3 ] || self_risk3=1
+done <<<"$(plan_scores "$plan")"
+
+# writing-plans' execution-line rule: subagent unless executionMode is
+# inline. A subagent session only coordinates, so it runs on sonnet/high; an
+# inline session implements, so its pair covers the hardest task it keeps.
+rec_model=sonnet rec_effort=high
+if [ "$(dagents_setting executionMode auto)" = inline ]; then
+  rec_mode=inline
+  case "$(block assignment | awk -v t="$max_self" '$1 == t { print $2; exit }')" in
+    impl-opus-*) rec_model=opus ;;
+  esac
+  if [ "$delegated" -eq 0 ] && [ "$self_risk3" -eq 0 ] && [ "$max_self" -ge 0 ]; then
+    rec_effort=$(effort_of "$max_self")
+  fi
+else
+  rec_mode=subagent
+fi
+printf 'recommend  execution=%s  model=%s  effort=%s  delegated=%s/%s\n' \
+  "$rec_mode" "$rec_model" "$rec_effort" "$delegated" "$tasks"
+exit 0

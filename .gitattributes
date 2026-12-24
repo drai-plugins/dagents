@@ -1,0 +1,2 @@
+# LF everywhere, whatever core.autocrlf says: shell scripts run on every system.
+* text=auto eol=lf

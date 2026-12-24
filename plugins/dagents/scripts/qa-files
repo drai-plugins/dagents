@@ -1,0 +1,219 @@
+#!/usr/bin/env bash
+# Acceptance QA's file manifest (reference/final-review.md step 0.5). QA lists
+# every repository-relative path it writes, creates or deletes in
+# <workspace>/qa-touched.txt, one per line. When QA is stopped before it
+# commits, `clean` undoes only those paths, and only where they turned dirty
+# after `begin`: an edit the person made meanwhile, or a path that was dirty
+# before QA started, is never touched, and neither is a path the auto run
+# carried in (scripts/auto-run carried). After each write, create or delete,
+# QA marks the path with `mark`, recording its state then; `clean` undoes a
+# marked path only while it is still in its last marked state, so an edit the
+# person made after QA's is kept.
+#
+# Usage: qa-files begin WORKSPACE   snapshot `git status` and the empty
+#                                   directories, and empty the manifest
+#        qa-files mark WORKSPACE PATH...
+#                                   record each PATH's state (its blob hash,
+#                                   dir, or absent) in <workspace>/qa-marks.txt
+#        qa-files clean WORKSPACE   restore or delete QA's listed paths
+# clean prints "qa-files: removed <path>" for each path it restored or
+# deleted, and "qa-files: left <path>" for every other path that turned dirty
+# since begin, carried ones included, for each listed path that was already
+# dirty at begin, and for each listed path changed since its last mark.
+# Exit: 0 done; 2 usage, no git checkout, or no snapshot from begin.
+set -uo pipefail
+
+HERE="$(cd "$(dirname "$0")" && pwd)"
+
+usage() { echo "usage: qa-files begin|clean WORKSPACE | qa-files mark WORKSPACE PATH..." >&2; exit 2; }
+[ $# -ge 2 ] && [ -n "$2" ] || usage
+cmd=$1 ws=$2
+case $cmd in
+  begin | clean) [ $# -eq 2 ] || usage ;;
+  mark) [ $# -ge 3 ] || usage ;;
+  *) usage ;;
+esac
+shift 2
+[ -d "$ws" ] || { echo "qa-files: no workspace directory $ws" >&2; exit 2; }
+ws=$(cd "$ws" && pwd)
+before="$ws/qa-status-before.txt" touched="$ws/qa-touched.txt" empty_before="$ws/qa-empty-dirs-before.txt"
+marks="$ws/qa-marks.txt"
+
+top=$(git rev-parse --show-toplevel 2>/dev/null | tr -d '\r') && [ -n "$top" ] \
+  || { echo "qa-files: not inside a git checkout" >&2; exit 2; }
+cd "$top" || exit 2
+
+# path_state PATH — the blob hash of a file, "dir" for a directory, "absent".
+path_state() {
+  local p=${1%/}
+  if [ -d "$p" ] && [ ! -L "$p" ]; then echo dir
+  elif [ -e "$p" ] || [ -L "$p" ]; then git hash-object --no-filters -- "$p" | tr -d '\r'
+  else echo absent; fi
+}
+
+if [ "$cmd" = mark ]; then
+  for p in "$@"; do
+    p=${p#./}
+    st=$(path_state "$p") && [ -n "$st" ] || { echo "qa-files: could not read $p" >&2; exit 2; }
+    printf '%s\t%s\n' "$st" "$p" >> "$marks" || exit 2
+  done
+  exit 0
+fi
+
+# Porcelain paths are relative to the top level and never quoted under -z.
+status() { git status --porcelain=v1 -z --untracked-files=all; }
+
+if [ "$cmd" = begin ]; then
+  status > "$before" || { echo "qa-files: git status failed" >&2; exit 2; }
+  # git status never names an empty directory, so the ones that were already
+  # empty are recorded apart: clean must not take them for QA's. An unreadable
+  # directory only shortens the list, so find's status is not checked.
+  find . -name .git -prune -o -type d -empty -print0 > "$empty_before" 2>/dev/null
+  : > "$touched" || exit 2
+  : > "$marks" || exit 2
+  exit 0
+fi
+
+[ -f "$before" ] || { echo "qa-files: no snapshot $before; run qa-files begin first" >&2; exit 2; }
+
+# parse_status — status records on stdin; sets PATHS (every path named) and
+# CODES (the record's XY code for each, ?? for an untracked file). A rename
+# or copy record is followed by its source path, which is listed too.
+parse_status() {
+  PATHS=() CODES=()
+  local rec xy src
+  while IFS= read -r -d '' rec; do
+    xy=${rec:0:2}
+    PATHS+=("${rec:3}") CODES+=("$xy")
+    case $xy in
+      *R* | *C*) IFS= read -r -d '' src && { PATHS+=("$src") CODES+=("$xy"); } ;;
+    esac
+  done
+}
+
+has() { # has NEEDLE ITEM... — status 0 when NEEDLE is one of the items
+  local needle=$1 item
+  shift
+  for item in "$@"; do [ "$item" = "$needle" ] && return 0; done
+  return 1
+}
+
+parse_status < "$before"
+old=("${PATHS[@]+"${PATHS[@]}"}")
+now=$(mktemp) || exit 2
+trap 'rm -f "$now"' EXIT
+status > "$now" || { echo "qa-files: git status failed" >&2; exit 2; }
+parse_status < "$now"
+
+listed=()
+if [ -f "$touched" ]; then
+  while IFS= read -r line || [ -n "$line" ]; do
+    line=${line%$'\r'}
+    line=${line#./}
+    [ -n "$line" ] && listed+=("$line")
+  done < "$touched"
+fi
+
+carried=() blocked=0
+if out=$(bash "$HERE/auto-run" carried 2>/dev/null); then
+  while IFS= read -r line; do
+    line=${line%$'\r'}
+    [ -n "$line" ] && carried+=("$line")
+  done <<<"$out"
+elif [ $? -eq 2 ] && { ar_err=$(bash "$HERE/auto-run" carried 2>&1 >/dev/null); missing=$(grep -m 1 -E 'node (is required but not on PATH|[0-9]+ or newer is required)' <<<"$ar_err"); }; then
+  # Without node auto-run cannot read the carried paths, and nothing here can.
+  printf '%s\n' "$missing" >&2
+  exit 2
+else
+  # A failed read means nothing is carried only when no run here is active: a
+  # stopped run keeps its file with active false. An active run bound to
+  # another session, an unparseable run file or a missing jq could hide
+  # carried paths, so nothing is cleaned then. ar_runs_json leaves an
+  # unparseable file out, so each file is read here as well.
+  . "$HERE/lib/auto-run.sh"
+  runs=$(ar_runs_json 2>/dev/null) || runs=""
+  unreadable=""
+  for f in "$(ar_run_dir 2>/dev/null)"/*.json "$(ar_state_dir 2>/dev/null)/auto-run.json"; do
+    [ ! -f "$f" ] || "${DAGENTS_JQ:-jq}" -e 'type == "object"' < "$f" >/dev/null 2>&1 || unreadable=1
+  done
+  if [ -z "$runs" ] || [ -n "$unreadable" ] \
+     || ! "${DAGENTS_JQ:-jq}" -e 'type == "array" and all(.[]; .active != true)' <<<"$runs" >/dev/null 2>&1; then
+    blocked=1
+    echo "qa-files: could not read the auto run's carried paths; nothing was cleaned" >&2
+  fi
+fi
+
+# remove_empty_parents PATH — rmdir each parent of PATH that is now empty, up
+# to (not including) the top level, stopping at one that was already empty at begin.
+remove_empty_parents() {
+  local dir=$1
+  while :; do
+    case $dir in */*) dir=${dir%/*} ;; *) return 0 ;; esac
+    [ -n "$dir" ] || return 0
+    has "$dir" "${kept_dirs[@]+"${kept_dirs[@]}"}" && return 0
+    rmdir -- "$dir" 2>/dev/null || return 0
+  done
+}
+
+mark_paths=() mark_states=()
+if [ -f "$marks" ]; then
+  while IFS=$'\t' read -r st line || [ -n "$st" ]; do
+    line=${line%$'\r'}
+    [ -n "$line" ] && { mark_paths+=("$line"); mark_states+=("$st"); }
+  done < "$marks"
+fi
+# last_mark PATH — the state of PATH's last mark; status 1 when it has none.
+last_mark() {
+  local i=${#mark_paths[@]}
+  while [ "$i" -gt 0 ]; do
+    i=$((i - 1))
+    [ "${mark_paths[$i]}" = "$1" ] && { printf '%s\n' "${mark_states[$i]}"; return 0; }
+  done
+  return 1
+}
+
+kept_dirs=()
+if [ -f "$empty_before" ]; then
+  while IFS= read -r -d '' line; do kept_dirs+=("${line#./}"); done < "$empty_before"
+fi
+
+done_paths=()
+for i in "${!PATHS[@]}"; do
+  path=${PATHS[$i]} code=${CODES[$i]}
+  has "$path" "${done_paths[@]+"${done_paths[@]}"}" && continue
+  done_paths+=("$path")
+  # Dirty before QA began: the person's, whatever QA added, so never undone;
+  # named when QA listed it, since QA's edits may now be mixed into it.
+  if has "$path" "${old[@]+"${old[@]}"}"; then
+    has "$path" "${listed[@]+"${listed[@]}"}" && printf 'qa-files: left %s\n' "$path"
+    continue
+  fi
+  if [ "$blocked" -eq 1 ] || has "$path" "${carried[@]+"${carried[@]}"}" \
+    || ! has "$path" "${listed[@]+"${listed[@]}"}"; then
+    printf 'qa-files: left %s\n' "$path"
+    continue
+  fi
+  # Changed since QA's last mark: someone else wrote it after QA did.
+  if mark=$(last_mark "$path") && [ "$mark" != "$(path_state "$path")" ]; then
+    printf 'qa-files: left %s\n' "$path"
+    continue
+  fi
+  if [ "$code" = '??' ]; then
+    case $path in
+      */) err=$(rmdir -- "$path" 2>&1) ;;
+      *) err=$(rm -f -- "$path" 2>&1) ;;
+    esac
+    ok=$?
+  else
+    err=$(git --literal-pathspecs restore --staged --worktree -- "$path" 2>&1)
+    ok=$?
+  fi
+  if [ "$ok" -eq 0 ]; then
+    printf 'qa-files: removed %s\n' "$path"
+    remove_empty_parents "${path%/}"
+  else
+    echo "qa-files: could not undo $path${err:+: ${err%%$'\n'*}}" >&2
+    printf 'qa-files: left %s\n' "$path"
+  fi
+done
+exit 0

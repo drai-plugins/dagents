@@ -1,0 +1,338 @@
+#!/usr/bin/env bash
+# The record of a worktree dagents made, or borrowed, for a plan: finishing
+# removes a worktree it made, or returns a borrowed one to its branch, once the
+# plan's work is merged. The record lives in the worktree's own state, at
+# `<worktree top>/.dagents/sdd/worktree.json`, git-ignored, and goes with it.
+#
+# A linked worktree is a checkout whose git directory differs from the common
+# one and which is no submodule.
+#
+# Usage: plan-worktree <command> [args]
+#   check                     exit 4 in a linked worktree, naming it and its
+#                             branch; exit 0 in a primary checkout or submodule
+#   mark [--plan PLAN]        record this linked worktree as made for PLAN and
+#                             copy into it the ignored files the primary's
+#                             .worktreeinclude names. Exit 5, recording
+#                             nothing, when it lacks PLAN's last commit, as a
+#                             worktree made from the remote's branch does
+#   cut BRANCH [START] [--plan PLAN]
+#                             in a linked worktree with no record, switch to a
+#                             new BRANCH and record that the worktree returns
+#                             to its current branch (or commit) afterwards
+#   owned [PATH]              print the record of PATH's checkout (default
+#                             this one); exit 3 when it has none
+#   close PATH --branch BRANCH --base BASE [--plan PLAN] [--discard]
+#                             once BRANCH is merged into BASE: remove a made
+#                             worktree (its other state moved to the
+#                             primary's removed-worktrees/), return a borrowed
+#                             one to its branch, keep any other, and delete
+#                             BRANCH. Exit 4 unmerged or a feature
+#                             workspace, 5 uncommitted files, or a repository
+#                             or worktree inside, 6 a removal or switch git
+#                             refused, 2 a PATH git lists no checkout at.
+#                             After 4, 5 and 6 nothing is gone
+#
+# PLAN_WORKTREE_NOW (epoch seconds) stands in for the clock in tests.
+set -euo pipefail
+HERE="$(cd "$(dirname "$0")" && pwd)"
+. "$HERE/lib/dagents-dir.sh"
+. "$HERE/lib/native-path.sh"
+. "$HERE/lib/plan.sh"
+. "$HERE/lib/lock.sh"
+. "$HERE/lib/workspace.sh"
+. "$HERE/lib/worktree-park.sh"
+
+usage() { sed -n '/^# Usage:/,/^# PLAN_WORKTREE_NOW/p' "$0" | sed 's/^# \{0,1\}//' >&2; exit 2; }
+command -v jq >/dev/null 2>&1 || { echo "plan-worktree needs jq" >&2; exit 2; }
+[ $# -ge 1 ] || usage
+cmd=$1; shift
+
+plan=""
+args=()
+while [ $# -gt 0 ]; do
+  case $1 in
+    --plan) [ $# -ge 2 ] || usage; plan=$2; shift 2 ;;
+    *) args+=("$1"); shift ;;
+  esac
+done
+set -- "${args[@]+"${args[@]}"}"
+now=${PLAN_WORKTREE_NOW:-$(date +%s)}
+
+pw_linked() { # pw_linked DIR — DIR is inside a linked worktree
+  local dirs
+  dirs=$(git -C "$1" rev-parse --path-format=absolute --git-dir --git-common-dir 2>/dev/null | tr -d '\r') || return 1
+  [ "$(sed -n 1p <<<"$dirs")" != "$(sed -n 2p <<<"$dirs")" ] || return 1
+  [ -z "$(git -C "$1" rev-parse --show-superproject-working-tree 2>/dev/null | tr -d '\r')" ]
+}
+pw_top() { git -C "$1" rev-parse --show-toplevel 2>/dev/null | tr -d '\r'; }
+pw_branch() { git -C "$1" branch --show-current 2>/dev/null | tr -d '\r'; }
+pw_record() { printf '%s/sdd/worktree.json\n' "$(dagents_dir state "$1")"; }
+pw_plan_name() { [ -z "$plan" ] || basename "$plan" .md; }
+# drop_workspace joins the name into an rm -rf path: `/` would aim it at the
+# whole sdd directory, and `.` or `..` name no workspace.
+case $(pw_plan_name) in .|..|*/*) echo "plan-worktree: --plan names no plan: $plan" >&2; exit 2 ;; esac
+
+# write_record FILE TOP KIND BRANCH RETURN_TO — through a temporary file and a
+# rename, so a reader never sees it half-written. Called under FILE's lock.
+write_record() {
+  local file=$1 tmp primary
+  primary=$(dr_native_path "$(plan_primary_root "$2")")
+  tmp=$(mktemp "$file.XXXXXX") || return 1
+  if jq -n --arg kind "$3" --arg madeFor "$(pw_plan_name)" --arg branch "$4" --arg returnTo "$5" \
+       --arg primary "$primary" --argjson at "$now" \
+       '{kind: $kind, madeFor: (if $madeFor == "" then null else $madeFor end),
+         branch: (if $branch == "" then null else $branch end),
+         returnTo: (if $returnTo == "" then null else $returnTo end),
+         primary: $primary, at: $at}' > "$tmp" && mv -f "$tmp" "$file"; then return 0; fi
+  rm -f "$tmp"
+  return 1
+}
+already() { # already FILE — refuse when FILE holds a record
+  [ -s "$1" ] || return 0
+  echo "already recorded: $(jq -r '.kind // "unknown"' < "$1" 2>/dev/null || echo unknown)" >&2
+  return 4
+}
+# plan_missing TOP — print why TOP cannot carry the plan out: its HEAD lacks
+# the primary's last commit of the plan. A branch with work of its own that
+# holds an older plan may go on with it.
+plan_missing() {
+  local primary rel sha head way
+  [ -n "$plan" ] || return 0
+  primary=$(plan_primary_root "$1")
+  rel=$(dr_native_path "$plan")
+  case $rel in
+    /*|[A-Za-z]:/*) rel=${rel#"$(dr_native_path "$primary")"/}; rel=${rel#"$1"/} ;;
+    *) rel=$(git rev-parse --show-prefix | tr -d '\r')${rel#./} ;;
+  esac
+  sha=$(git -C "$primary" log -1 --format=%H -- "$rel" 2>/dev/null | tr -d '\r')
+  [ -n "$sha" ] && ! git -C "$1" merge-base --is-ancestor "$sha" HEAD 2>/dev/null || return 0
+  head=$(git -C "$primary" rev-parse --short=7 HEAD | tr -d '\r')
+  if git -C "$1" merge-base --is-ancestor HEAD "$head" 2>/dev/null; then way="run \`git merge --ff-only $head\` here, then mark again"
+  elif ! git -C "$1" cat-file -e "HEAD:$rel" 2>/dev/null; then way="make the worktree again from $head"
+  else return 0; fi
+  printf 'this worktree does not hold %s, the last commit of %s: %s\n' "$(cut -c1-7 <<<"$sha")" "$rel" "$way"
+}
+do_mark() { # do_mark FILE TOP
+  local name why
+  already "$1" || return
+  why=$(plan_missing "$2")
+  [ -z "$why" ] || { printf '%s\n' "$why" >&2; return 5; }
+  write_record "$1" "$2" made "$(pw_branch "$2")" "" || return 1
+  name=$(pw_plan_name)
+  printf 'marked %s made for %s\n' "$2" "${name:--}"
+  wt_include "$(plan_primary_root "$2")" "$2"
+}
+do_cut() { # do_cut FILE TOP BRANCH [START]
+  local file=$1 top=$2 branch=$3 back
+  shift 3
+  already "$file" || return
+  back=$(pw_branch "$top")
+  [ -n "$back" ] || back=$(git -C "$top" rev-parse HEAD | tr -d '\r')
+  git -C "$top" switch -q -c "$branch" "$@" || return 1
+  write_record "$file" "$top" borrowed "$branch" "$back" || return 1
+  printf 'cut %s in %s; returns to %s\n' "$branch" "$top" "$back"
+}
+
+# locked_record CMD ARGS… — run CMD FILE TOP ARGS… under the record's lock in
+# this linked worktree; exit 4 anywhere else.
+locked_record() {
+  local top file lock status=0
+  pw_linked . || { echo "not a linked worktree" >&2; exit 4; }
+  top=$(pw_top .)
+  file=$(pw_record "$top")
+  mkdir -p "$(dirname "$file")"
+  dagents_self_ignore "$(dirname "$file")"
+  lock=$(dr_lock_base "$file") || { echo "plan-worktree: cannot name the lock for $file" >&2; exit 1; }
+  dr_locked "$lock" "$1" "$file" "$top" "${@:2}" || status=$?
+  exit "$status"
+}
+
+# held_by BRANCH — the top level of each checkout that has BRANCH checked out.
+held_by() {
+  dr_worktree_list git -C "$primary" | tr '\000' '\n' | REF="branch refs/heads/$1" awk '
+    /^worktree / { wt = substr($0, 10) }
+    $0 == ENVIRON["REF"] { print wt }'
+}
+first_line() { tr -d '\r' | sed -n '1p'; }
+# drop_branch — delete BRANCH from the primary; prints the line's suffix when
+# git refuses.
+# `branch -d` judges against the primary's HEAD, which a finish may have moved
+# off BASE, so a branch already proven merged into BASE is deleted with -D.
+drop_branch() {
+  local flag=-d msg
+  if [ "$discard" -eq 1 ] || git -C "$primary" merge-base --is-ancestor "refs/heads/$branch" "$base" 2>/dev/null; then flag=-D; fi
+  git -C "$primary" show-ref --verify --quiet "refs/heads/$branch" || return 0
+  msg=$(git -C "$primary" branch "$flag" "$branch" 2>&1 >/dev/null) && return 0
+  printf '; branch %s kept: %s' "$branch" "$(first_line <<<"$msg")"
+}
+drop_branch_if_free() { [ -n "$(held_by "$branch")" ] || drop_branch; }
+drop_workspace() { # drop_workspace TOP
+  [ -z "$plan" ] || rm -rf -- "$(dagents_dir state "$1")/sdd/$(pw_plan_name)"
+}
+where_is() { # where_is TOP — its branch, or `detached <sha7>`
+  local b
+  b=$(pw_branch "$1")
+  if [ -n "$b" ]; then printf '%s' "$b"; else printf 'detached %s' "$(git -C "$1" rev-parse --short=7 HEAD | tr -d '\r')"; fi
+}
+
+# removal_failed WHY — exit 6 naming the call that finishes the close later:
+# the close itself, since git's own remove empties a folder that is still held.
+removal_failed() {
+  printf 'removal failed: %s\n' "$1"
+  printf "run later from %s: bash '%s' close '%s' --branch '%s' --base '%s'%s%s\n" "$primary" "$HERE/plan-worktree" "$top" \
+    "$branch" "$base" "${plan:+ --plan '$plan'}" "$([ "$discard" -eq 0 ] || echo ' --discard')"
+  exit 6
+}
+
+close_made() {
+  local dirty nested ignored park parked="" n=0 msg="" kept left="" status=0
+  dirty=$(git -C "$top" status --porcelain -uall | tr -d '\r')
+  if [ -n "$dirty" ]; then
+    printf 'uncommitted files in %s:\n%s\n' "$top" "$dirty"
+    exit 5
+  fi
+  nested=$(wt_nested "$top")
+  if [ -n "$nested" ]; then
+    printf 'work of its own in %s:\n%s\n' "$top" "$nested"
+    exit 5
+  fi
+  ignored=$(wt_ignored "$top")
+  [ ! "$(pw_top .)" -ef "$top" ] || removal_failed "close runs inside $top"
+  msg=$(wt_try "$top" "$primary") || removal_failed "$msg"
+  if ! park=$(wp_park "$top" "$primary" "$plan"); then msg=${park#*$'\t'*$'\t'}; fi
+  parked=${park%%$'\t'*}
+  n=${park#*$'\t'}; n=${n%%$'\t'*}
+  # A file that could not be moved aside would go with the worktree, so its
+  # failure ends the close as a failed removal does.
+  if [ -z "$msg" ]; then
+    left=$(wt_remove "$top" "$primary") || status=$?
+    if [ "$status" -eq 1 ]; then msg=${left:-git worktree remove failed}; fi
+  fi
+  if [ -n "$msg" ]; then
+    wp_restore "$top" "$parked" || printf 'state left in %s: not every file moved back\n' "$parked"
+    removal_failed "$(first_line <<<"$msg")"
+  fi
+  git -C "$primary" worktree prune 2>/dev/null || true
+  kept=$(drop_branch)
+  printf 'removed %s%s\n' "$top" "$kept"
+  [ -z "$left" ] || printf '%s; delete the folder %s by hand\n' "$left" "$top"
+  [ "$n" -eq 0 ] || printf 'state moved to %s (%d files)\n' "$parked" "$n"
+  [ -z "$ignored" ] || printf 'ignored paths removed with it: %s\n' "$ignored"
+}
+
+close_borrowed() { # close_borrowed RECORD
+  local back target msg kept
+  if [ "$(pw_branch "$top")" = "$branch" ]; then
+    back=$(jq -r '.returnTo // empty' < "$1" | tr -d '\r')
+    if [ -n "$back" ] && git -C "$primary" show-ref --verify --quiet "refs/heads/$back" && [ -z "$(held_by "$back")" ]; then
+      msg=$(git -C "$top" switch -q "$back" 2>&1) || { printf 'switch failed: %s\n' "$(first_line <<<"$msg")"; exit 6; }
+    else
+      target=$back
+      { [ -n "$target" ] && git -C "$top" rev-parse --verify -q "$target^{commit}" >/dev/null; } || target=$branch
+      msg=$(git -C "$top" switch -q --detach "$target" 2>&1) || { printf 'switch failed: %s\n' "$(first_line <<<"$msg")"; exit 6; }
+    fi
+    kept=$(drop_branch)
+  else
+    kept=$(drop_branch_if_free)
+  fi
+  rm -f -- "$1"
+  printf 'kept %s on %s%s\n' "$top" "$(where_is "$top")" "$kept"
+  drop_workspace "$top"
+}
+close_unrecorded() {
+  printf 'kept %s on %s%s\n' "$top" "$(where_is "$top")" "$(drop_branch_if_free)"
+  drop_workspace "$top"
+}
+close_in_place() {
+  local flag=-d msg
+  [ "$discard" -eq 0 ] || flag=-D
+  if msg=$(git -C "$primary" branch "$flag" "$branch" 2>&1 >/dev/null); then
+    printf 'in place: removed branch %s\n' "$branch"
+  else
+    printf 'in place: branch %s kept: %s\n' "$branch" "$(first_line <<<"$msg")"
+  fi
+  drop_workspace "$top"
+}
+
+# refuse_workspace — exit 4 for a close that would remove a feature workspace
+# or delete its branch; a borrowed record in one closes as any other.
+refuse_workspace() {
+  local ws
+  if [ "$kind" != borrowed ] && [ -f "$(dagents_dir state "$top")/sdd/workspace.json" ]; then
+    printf '%s is the feature workspace of %s; remove it with workspace remove\n' "$top" "$(ws_get programme "$top")"
+    exit 4
+  fi
+  while IFS= read -r ws; do
+    [ -n "$ws" ] && [ "$(ws_get branch "$ws")" = "$branch" ] || continue
+    printf '%s is the branch of feature workspace %s; remove it with workspace remove\n' "$branch" "$ws"
+    exit 4
+  done < <(ws_all "$primary")
+}
+
+case $cmd in
+  check)
+    [ $# -eq 0 ] || usage
+    pw_linked . || exit 0
+    branch=$(pw_branch .)
+    where="on $branch"
+    [ -n "$branch" ] || where="on detached $(git rev-parse --short=7 HEAD | tr -d '\r')"
+    printf 'linked worktree %s %s\n' "$(pw_top .)" "$where"
+    exit 4
+    ;;
+  mark)
+    [ $# -eq 0 ] || usage
+    locked_record do_mark
+    ;;
+  cut)
+    [ $# -ge 1 ] && [ $# -le 2 ] || usage
+    locked_record do_cut "$@"
+    ;;
+  owned)
+    [ $# -le 1 ] || usage
+    top=$(pw_top "${1:-.}") || { echo "${1:-.} is not inside a git repository" >&2; exit 2; }
+    [ -n "$top" ] || { echo "${1:-.} is not inside a git repository" >&2; exit 2; }
+    file=$(pw_record "$top")
+    [ -s "$file" ] || exit 3
+    cat "$file"
+    ;;
+  close)
+    [ $# -ge 1 ] || usage
+    path=$1; shift
+    branch="" base="" discard=0
+    while [ $# -gt 0 ]; do
+      case $1 in
+        --branch) [ $# -ge 2 ] || usage; branch=$2; shift 2 ;;
+        --base) [ $# -ge 2 ] || usage; base=$2; shift 2 ;;
+        --discard) discard=1; shift ;;
+        *) usage ;;
+      esac
+    done
+    [ -n "$branch" ] && [ -n "$base" ] || usage
+    primary=$(plan_primary_root .) || { echo "not inside a git repository" >&2; exit 2; }
+    if [ "$path" = . ]; then path=$(pw_top .); else path=$(wt_take_up "$path" "$PWD"); fi
+    here_common=$(git rev-parse --path-format=absolute --git-common-dir | tr -d '\r')
+    there_common=$(git -C "$path" rev-parse --path-format=absolute --git-common-dir 2>/dev/null | tr -d '\r') || there_common=""
+    { [ -n "$there_common" ] && [ "$there_common" -ef "$here_common" ]; } || { printf '%s is not a checkout of this repository\n' "$path"; exit 2; }
+    top=$(pw_top "$path")
+    # The folder of a worktree that is gone lies in the primary, and git would answer for that one.
+    [ "$path" -ef "$top" ] || { printf '%s is not the top of a checkout that git lists\n' "$path"; exit 2; }
+    record=$(pw_record "$top")
+    kind=$(plan_worktree_kind "$top" "$primary") || { printf '%s holds no readable record\n' "$record"; exit 2; }
+    refuse_workspace
+    if [ "$discard" -eq 0 ]; then
+      subject=$branch
+      [ "$kind" != made ] || [ "$(pw_branch "$top")" = "$branch" ] || subject=HEAD
+      if [ "$subject" = HEAD ]; then rev=$(git -C "$top" rev-parse HEAD | tr -d '\r'); else rev=$branch; fi
+      git -C "$primary" merge-base --is-ancestor "$rev" "$base" 2>/dev/null || { printf '%s is not merged into %s\n' "$subject" "$base"; exit 4; }
+    fi
+    if [ "$top" -ef "$primary" ]; then close_in_place
+    else
+      case $kind in
+        made) close_made ;;
+        borrowed) close_borrowed "$record" ;;
+        *) close_unrecorded ;;
+      esac
+    fi
+    ;;
+  *) usage ;;
+esac

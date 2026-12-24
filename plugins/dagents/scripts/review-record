@@ -1,0 +1,229 @@
+#!/usr/bin/env bash
+# The review record a finished plan leaves behind once finishing deletes its
+# ledger, and the per-plan test ratio its final review writes to the ledger.
+#
+# Usage: review-record retain PLAN_FILE [--from CHECKOUT]
+#        review-record ratio MERGE_BASE HEAD
+# retain copies the ledger's review lines and, under "## Amendments", the
+# plan's amendments.md verbatim when it is non-empty. The record is
+# reviews/<slug>.md, or the first of <slug>-2.md, <slug>-3.md … free or naming
+# this plan when another plan with the same basename holds <slug>.md;
+# usage-report reads <slug>.md only.
+# Exit: retain 0 written (prints the record's path), 2 usage, 3 the ledger
+#              holds no review line, 4 no ledger names the plan, 1 the
+#              record could not be written
+#       ratio  0 printed, 2 usage, an unknown revision, or a test-quality
+#              lens with no paths clause, 1 git could not read the diff or
+#              the head's attributes
+set -uo pipefail
+
+HERE="$(cd "$(dirname "$0")" && pwd)"
+. "$HERE/lib/roots.sh"
+. "$HERE/lib/plan.sh"
+
+usage() {
+  cat >&2 <<'USAGE'
+usage: review-record retain PLAN_FILE [--from CHECKOUT]
+       review-record ratio MERGE_BASE HEAD
+USAGE
+  exit 2
+}
+
+REVIEW_LINES='^(Review depth:|Acceptance QA: complete|Acceptance QA: skipped|final review lens|Final review:|Test ratio:)'
+
+retain() {
+  local plan="" from="" have_from=0 slug ctx name key top wt dir file c seen named lines="" ledger="" docs target tmp amend held n
+  local -a dirs=() candidates=()
+  while [ $# -gt 0 ]; do
+    case $1 in
+      --from) [ $# -ge 2 ] && [ "$have_from" -eq 0 ] || usage; from=$2 have_from=1; shift 2 ;;
+      -*) usage ;;
+      *) [ -z "$plan" ] || usage; plan=$1; shift ;;
+    esac
+  done
+  [ -n "$plan" ] || usage
+  [ "$have_from" -eq 0 ] || [ -n "$from" ] || usage
+
+  slug=$(basename "$plan" .md)
+  ctx=$(_plan_ctx "$plan")
+  dagents_stores_init "$ctx"
+  name=$(dagents_name "$plan" "$ctx")
+  key=$(dagents_name_key "$name")
+
+  if [ "$have_from" -eq 1 ]; then
+    dirs=("$from")
+  else
+    top=$(git rev-parse --show-toplevel 2>/dev/null) || top=$PWD
+    dirs=("$top")
+    # NUL-separated fields: a worktree path may hold a newline.
+    while IFS= read -r -d '' wt; do
+      case $wt in 'worktree '*) wt=${wt#worktree } ;; *) continue ;; esac
+      [ -n "$wt" ] && dirs+=("$wt")
+    done < <(dr_worktree_list git -C "$(dr_native_path "$top")" 2>/dev/null)
+  fi
+
+  for dir in "${dirs[@]}"; do
+    dagents_stores_init "$dir"
+    file="$(dagents_ledger_dir "$slug" "$dir")/progress.md"
+    seen=0
+    for c in ${candidates[@]+"${candidates[@]}"}; do [ "$c" != "$file" ] || seen=1; done
+    [ "$seen" -eq 0 ] || continue
+    candidates+=("$file")
+    [ -f "$file" ] || continue
+    named=$(ledger_plan "$file")
+    [ -n "$named" ] || continue
+    if command -v cygpath >/dev/null 2>&1; then
+      named=$(cygpath -m "$named" 2>/dev/null || printf '%s' "$named")
+    fi
+    case $named in
+      /* | [A-Za-z]:/*) named=$(dagents_name "$named" "$(_plan_ctx "$named")") ;;
+      *) named=$(cd "$dir" && dagents_name "$named") ;;
+    esac
+    if [ "$(dagents_name_key "$named")" = "$key" ]; then
+      ledger=$file
+      break
+    fi
+  done
+
+  if [ -z "$ledger" ]; then
+    printf 'review-record: no ledger for %s; searched:\n' "$name" >&2
+    printf '%s\n' "${candidates[@]}" >&2
+    exit 4
+  fi
+
+  lines=$(tr -d '\r' < "$ledger" | grep -E "$REVIEW_LINES")
+  if [ -z "$lines" ]; then
+    printf 'review-record: %s has no review lines in %s\n' "$name" "$ledger" >&2
+    exit 3
+  fi
+
+  # Amendments sit beside the ledger they were found with, so the --from
+  # checkout's copy is the one kept.
+  amend="${ledger%/*}/amendments.md"
+
+  dagents_stores_init
+  docs=$(dagents_docs_root)
+  # A record naming another plan of the same basename is never replaced.
+  target="$docs/reviews/$slug.md" n=1
+  while [ -e "$target" ]; do
+    held=$(tr -d '\r' < "$target" | sed -n 's/^Plan: //p' | head -n 1)
+    [ -z "$held" ] || [ "$(dagents_name_key "$held")" = "$key" ] && break
+    n=$((n + 1))
+    target="$docs/reviews/$slug-$n.md"
+  done
+  mkdir -p "$docs/reviews" || exit 1
+  tmp=$(mktemp "$docs/reviews/.$slug.md.XXXXXX") || exit 1
+  if ! { printf '# Review record: %s\n\nPlan: %s\nRetained: %s\n\n%s\n' \
+           "$slug" "$name" "$(date +%Y-%m-%d)" "$lines" &&
+         { [ ! -s "$amend" ] || { printf '\n## Amendments\n\n' && cat -- "$amend"; }; }
+       } > "$tmp" || ! mv -f "$tmp" "$target"; then
+    rm -f "$tmp"
+    exit 1
+  fi
+  printf '%s\n' "$target"
+}
+
+LOCK_FILES=' package-lock.json yarn.lock pnpm-lock.yaml bun.lock bun.lockb Cargo.lock poetry.lock uv.lock Pipfile.lock Gemfile.lock composer.lock go.sum packages.lock.json flake.lock '
+
+ratio() {
+  local rev lens value clause kind globs="" top docs docs_rel="" rec added rest path
+  local gen="" info glob kind_of tests=0 code=0 i b7 h7
+  local -a paths=() counts=()
+  [ $# -eq 2 ] || usage
+  for rev in "$1" "$2"; do
+    if ! git rev-parse --verify --quiet "$rev^{commit}" >/dev/null; then
+      printf 'review-record: unknown revision %s\n' "$rev" >&2
+      exit 2
+    fi
+  done
+  b7=$(git rev-parse --short=7 "$1^{commit}") h7=$(git rev-parse --short=7 "$2^{commit}")
+
+  lens="$HERE/../criteria/lenses/test-quality.md"
+  value=$(sed -n 's/^Applies: //p' "$lens" 2>/dev/null | head -n 1 | tr -d '\r')
+  while IFS= read -r clause; do
+    clause=${clause#"${clause%%[![:space:]]*}"}
+    clause=${clause%"${clause##*[![:space:]]}"}
+    kind=${clause%% *}
+    if [ "$kind" = paths ]; then
+      globs=${clause#paths}
+      break
+    fi
+  done < <(awk '{ gsub(/ ; /, "\n"); print }' <<<"$value")
+  if [ -z "${globs// /}" ]; then
+    printf 'review-record: %s has no paths clause\n' "$lens" >&2
+    exit 2
+  fi
+
+  if ! top=$(git rev-parse --show-toplevel 2>/dev/null); then
+    printf 'review-record: not in a work tree\n' >&2
+    exit 2
+  fi
+  dagents_stores_init
+  docs=$(dagents_docs_root)
+  case $docs in "$top"/*) docs_rel=${docs#"$top"/}/ ;; esac
+
+  RATIO_TMP=$(mktemp -d) || exit 1
+  trap 'rm -rf "$RATIO_TMP"' EXIT
+  if ! git -C "$top" -c core.quotepath=off diff --numstat -z -M "$1" "$2" > "$RATIO_TMP/numstat"; then
+    printf 'review-record: could not read the diff %s..%s\n' "$b7" "$h7" >&2
+    exit 1
+  fi
+  while IFS= read -r -d '' rec; do
+    added=${rec%%$'\t'*}
+    rest=${rec#*$'\t'}
+    path=${rest#*$'\t'}
+    if [ -z "$path" ]; then
+      IFS= read -r -d '' _
+      IFS= read -r -d '' path
+    fi
+    paths+=("$path")
+    counts+=("$added")
+  done < "$RATIO_TMP/numstat"
+  if [ ${#paths[@]} -gt 0 ]; then
+    # Attributes come from the measured head, not the work tree: its tree is
+    # read into a scratch index and check-attr reads that (no --source, which
+    # older git lacks).
+    if ! GIT_INDEX_FILE=$(dr_native_path "$RATIO_TMP/index") git -C "$top" read-tree "$2" \
+      || ! printf '%s\0' "${paths[@]}" \
+        | GIT_INDEX_FILE=$(dr_native_path "$RATIO_TMP/index") git -C "$top" check-attr --cached -z --stdin linguist-generated \
+          > "$RATIO_TMP/attrs"; then
+      printf 'review-record: could not read attributes at %s\n' "$h7" >&2
+      exit 1
+    fi
+    while IFS= read -r -d '' path && IFS= read -r -d '' _ && IFS= read -r -d '' info; do
+      case $info in set|true) gen+=$'\n'"$path" ;; esac
+    done < "$RATIO_TMP/attrs"
+  fi
+  gen+=$'\n'
+
+  for i in ${paths[@]+"${!paths[@]}"}; do
+    path=${paths[$i]} added=${counts[$i]}
+    [ "$added" != - ] || continue
+    kind_of=code
+    case "/$path/" in
+      */fixtures/*|*/snapshots/*|*/__snapshots__/*|*/testdata/*) continue ;;
+    esac
+    case $gen in *$'\n'"$path"$'\n'*) continue ;; esac
+    set -f
+    for glob in $globs; do
+      # shellcheck disable=SC2254
+      case $path in $glob) kind_of='test'; break ;; esac
+    done
+    set +f
+    if [ "$kind_of" = code ]; then
+      case $path in docs/*) continue ;; esac
+      if [ -n "$docs_rel" ]; then case $path in "$docs_rel"*) continue ;; esac; fi
+      case $LOCK_FILES in *" ${path##*/} "*) continue ;; esac
+      code=$((code + added))
+    else
+      tests=$((tests + added))
+    fi
+  done
+  printf 'Test ratio: %d test / %d code lines (%s..%s)\n' "$tests" "$code" "$b7" "$h7"
+}
+
+case ${1:-} in
+  retain) shift; retain "$@" ;;
+  ratio) shift; ratio "$@" ;;
+  *) usage ;;
+esac

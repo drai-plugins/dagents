@@ -1,0 +1,332 @@
+#!/usr/bin/env bash
+# The finish action your human partner chose before execution started: what
+# dagents:finishing-a-development-branch carries out, with no menu, as soon as
+# the final review is clean (`wait` asks for the menu instead). The choice is
+# asked once, before the first task, so a finished run never stops to ask.
+#
+# One JSON file holds it: `<workspace>/finish.json` beside a plan's ledger, or
+# `.dagents/sdd/finish.json` for work done without a plan. Both are
+# git-ignored; the cockpit Run card reads the file to show the choice.
+#
+# Usage: finish-choice <command> [--plan PLAN_FILE] [args]
+#   set ACTION [--base BRANCH]  record the choice: merge | pr | keep | wait
+#   get                         print the file; exit 3 when nothing is chosen.
+#                               With nothing chosen, record first the plan's
+#                               spec's `Finish:` line in ## Decisions (with
+#                               --plan), else the finishAction setting when it
+#                               is anything but ask.
+#   next                        what finishing does now, after get's fallbacks:
+#                               merge | pr | keep | menu, then `base <branch>`
+#                               when one is recorded, then `blocked <case>
+#                               <reason>` when it resumes a blocked choice;
+#                               `menu` then `owner <id>` for a record another
+#                               live session owns. Always exit 0 but for
+#                               usage errors.
+#   answer ACTION [--blocked CASE REASON]
+#                               record that finishing acted on the choice, or
+#                               that the menu was answered (merge | pr | keep |
+#                               discard); an answered choice is never re-run.
+#                               With nothing recorded, it creates the record.
+#                               --blocked records that a blocker kept a
+#                               recorded merge or pr from running: CASE is
+#                               deferred-task, cannot-test, deferred-rows,
+#                               ui-proof, lock, no-base, staged, merged-red,
+#                               git or workspace-busy, and next resumes the
+#                               choice.
+#   clear                       forget the choice; without --plan a blocked
+#                               record is kept
+#
+# Without --plan, a record naming another session that is still live (its
+# beat fresh or unreadable) is left alone: set, get, answer and clear change
+# nothing and exit 4, saying whose it is.
+#
+# With --plan the record lives in the plan's checkout (plan_checkout), which
+# may be another worktree than this one.
+#
+# FINISH_CHOICE_NOW (epoch seconds) stands in for the clock in tests.
+set -euo pipefail
+HERE="$(cd "$(dirname "$0")" && pwd)"
+. "$HERE/lib/dagents-dir.sh"
+. "$HERE/lib/dagents-env.sh"
+. "$HERE/lib/plan.sh"
+. "$HERE/lib/lock.sh"
+. "$HERE/lib/workspace.sh"
+. "$HERE/lib/session-live.sh"
+
+usage() { sed -n '/^# Usage:/,/^# FINISH_CHOICE_NOW/p' "$0" | sed 's/^# \{0,1\}//' >&2; exit 2; }
+command -v jq >/dev/null 2>&1 || { echo "finish-choice needs jq" >&2; exit 2; }
+[ $# -ge 1 ] || usage
+cmd=$1; shift
+
+plan=""
+blocked_case="" blocked_reason="" blocked_given=0
+args=()
+while [ $# -gt 0 ]; do
+  case $1 in
+    --plan) [ $# -ge 2 ] || usage; plan=$2; shift 2 ;;
+    --blocked) [ $# -ge 3 ] || usage; blocked_case=$2; blocked_reason=$3; blocked_given=1; shift 3 ;;
+    *) args+=("$1"); shift ;;
+  esac
+done
+set -- "${args[@]+"${args[@]}"}"
+[ "$blocked_given" -eq 0 ] || [ "$cmd" = answer ] || usage
+
+root=$(git rev-parse --show-toplevel 2>/dev/null | tr -d '\r') || root=""
+[ -n "$root" ] || { echo "not inside a git repository" >&2; exit 2; }
+checkout=$root
+if [ -n "$plan" ]; then
+  checkout=$(plan_checkout "$root" "$(plan_locate "$plan")")
+  if [ "$checkout" -ef "$root" ]; then
+    dir=$(bash "$HERE/sdd-workspace" "$plan")
+  else
+    dir=$(dagents_workspace "$(basename "$plan" .md)" "$checkout")
+    mkdir -p "$dir"
+    dagents_self_ignore "$(dirname "$dir")"
+  fi
+else
+  dir="$(dagents_dir state "$root")/sdd"
+  mkdir -p "$dir"
+  dagents_self_ignore "$dir"
+fi
+file="$dir/finish.json"
+now=${FINISH_CHOICE_NOW:-$(date +%s)}
+
+valid_action() {
+  case $1 in merge|pr|keep|wait) return 0 ;; *) return 1 ;; esac
+}
+# write <jq filter> [jq args...]: replace the file with the filter's output
+# over the current record ({} when it is empty). A temporary file and a rename,
+# so a reader such as the cockpit never sees it truncated or half-written.
+write() {
+  local filter=$1 current='{}' tmp
+  shift
+  # A no-plan record names the session it was written for: next-step clears
+  # it for that session, or once that session is gone.
+  if [ -z "$plan" ]; then
+    filter="($filter) | if \$sid == \"\" then del(.session) else .session = \$sid end"
+    set -- "$@" --arg sid "$(session_current)"
+  fi
+  [ -s "$file" ] && current=$(cat "$file")
+  tmp=$(mktemp "$file.XXXXXX") || return 1
+  if jq "$@" "$filter" <<<"$current" > "$tmp" && mv -f "$tmp" "$file"; then return 0; fi
+  rm -f "$tmp"
+  return 1
+}
+need_file() { [ -s "$file" ] || { echo "no finish action chosen" >&2; exit 3; }; }
+# foreign_owner — print the session a no-plan record names when it is another
+# live session than this one; status 1 otherwise. A caller with no session id
+# owns no record that names one. An unreadable beat counts as live: the owner
+# may be mid-write, and a record taken from a live session is lost to it.
+foreign_owner() {
+  local sid me
+  [ -z "$plan" ] && [ -s "$file" ] || return 1
+  sid=$(jq -r 'if (.session | type) == "string" then .session else "" end' < "$file" 2>/dev/null | tr -d '\r') || return 1
+  [ -n "$sid" ] || return 1
+  me=$(session_current)
+  [ "$sid" != "$me" ] || return 1
+  if session_gone "$sid"; then
+    [ "$SESSION_GONE_REASON" = "beat unreadable" ] || return 1
+  fi
+  printf '%s\n' "$sid"
+}
+# keep_foreign — run first in a body under the lock: another live session's
+# no-plan record ends the command with status 4 and nothing changed.
+keep_foreign() {
+  local owner
+  owner=$(foreign_owner) || return 0
+  echo "finish-choice: the no-plan record $file belongs to live session $owner" >&2
+  exit 4
+}
+# With nothing chosen, the finishAction setting stands in for the answer
+# (anything but ask). It is recorded like an answer, so the run keeps one
+# choice even if the setting changes while it runs; the base branch is left
+# for finishing to determine. It runs under the record's lock, so the empty
+# test and the write see the same record.
+from_setting() {
+  [ ! -s "$file" ] || return 0
+  local action
+  action=$(dagents_setting finishAction ask)
+  valid_action "$action" || return 0
+  write '{action: $action, base: null, chosenAt: $now, source: "setting"}' \
+    -n --arg action "$action" --argjson now "$now"
+}
+
+# The spec review records its answer as a `Finish: <merge|pr|keep>` line in the
+# spec's ## Decisions; a list marker may precede it. Fenced lines, other
+# sections and any other value are not read. With nothing chosen it stands in
+# for the answer, ahead of the setting: the owner gave it for this plan. awk
+# reads to the end after a match: an early exit would end tr with SIGPIPE,
+# which pipefail turns into this script's exit.
+spec_finish() { # spec_finish SPEC_FILE — the line's action, or nothing
+  tr -d '\r' < "$1" | awk "$_PLAN_AWK"'
+    in_fence($0) { next }
+    /^## / { inside = ($0 ~ /^## Decisions[ \t]*$/); next }
+    found { next }
+    inside && $0 ~ /^([-*]|[0-9]+\.)?[ \t]*Finish:[ \t]*(merge|pr|keep)[ \t]*$/ {
+      v = $0
+      sub(/^([-*]|[0-9]+\.)?[ \t]*Finish:[ \t]*/, "", v)
+      sub(/[ \t]+$/, "", v)
+      print v
+      found = 1
+    }
+  '
+}
+from_spec() {
+  [ -n "$plan" ] && [ ! -s "$file" ] || return 0
+  local located name spec action
+  located=$(plan_locate "$plan")
+  [ -f "$located" ] || return 0
+  name=$(plan_header_line "$located" Spec | sed -E 's/^\*\*Spec:\*\*[[:blank:]]*(`([^`]+)`|([^[:blank:]]+)).*/\2\3/')
+  [ -n "$name" ] || return 0
+  spec=$(dagents_resolve "$name") || return 0
+  [ -f "$spec" ] || return 0
+  action=$(spec_finish "$spec")
+  [ -n "$action" ] || return 0
+  write '{action: $action, base: null, chosenAt: $now, source: "spec"}' \
+    -n --arg action "$action" --argjson now "$now"
+}
+
+choose() { # choose ACTION BASE
+  keep_foreign
+  write '{action: $action, base: (if $base == "" then null else $base end), chosenAt: $now}' \
+    -n --arg action "$1" --arg base "$2" --argjson now "$now" || return 1
+  cat "$file"
+}
+show() {
+  keep_foreign
+  from_spec || return
+  from_setting || return
+  need_file
+  cat "$file"
+}
+record_answer() { # record_answer ACTION
+  keep_foreign
+  if [ -s "$file" ]; then
+    write '.answer = $answer | .answeredAt = $now | del(.blocked)' --arg answer "$1" --argjson now "$now"
+  else
+    write '{action: $answer, base: null, chosenAt: $now, source: "answer", answer: $answer, answeredAt: $now}' \
+      -n --arg answer "$1" --argjson now "$now"
+  fi
+}
+# A blocker kept a recorded merge or pr from running: the answer is recorded
+# with the case, so next resumes the choice once the blocker is gone. The
+# branch is the plan checkout's, so a no-plan record left on one branch never
+# resumes on another.
+record_blocked() { # record_blocked ACTION CASE REASON
+  local action branch
+  keep_foreign
+  action=$([ -s "$file" ] && jq -r '.action // empty' < "$file" 2>/dev/null | tr -d '\r') || action=""
+  case $action in merge|pr) ;; *) echo "--blocked needs a recorded merge or pr" >&2; return 2 ;; esac
+  branch=$(git -C "$checkout" branch --show-current 2>/dev/null | tr -d '\r') || branch=""
+  write '.answer = $answer | .answeredAt = $now
+         | .blocked = {case: $case, reason: $reason, branch: (if $branch == "" then null else $branch end)}' \
+    --arg answer "$1" --argjson now "$now" --arg case "$2" --arg reason "$3" --arg branch "$branch"
+}
+# from_workspace — in a feature workspace or one of its lanes, off the
+# workspace branch, the work merges into that branch whatever was chosen: an
+# answered record prints menu, a blocked one is left to next_action, and any
+# other record is replaced by the merge, which it prints. Status 1 when the
+# rule does not decide. A record it cannot write still leaves the merge
+# decided: falling through would carry out the spec's pr or keep.
+from_workspace() {
+  local ws wb here state=open
+  ws=$(ws_top "$checkout" 2>/dev/null) || return 1
+  wb=$(ws_get branch "$ws" 2>/dev/null) || return 1
+  [ -n "$wb" ] || return 1
+  here=$(git -C "$checkout" branch --show-current 2>/dev/null | tr -d '\r') || here=""
+  [ "$here" != "$wb" ] || return 1
+  if [ -s "$file" ]; then
+    # A record jq cannot read may hold an answered choice: leave it to next_action.
+    state=$(jq -r 'if (.blocked | type) == "object" and (.action == "merge" or .action == "pr") then "blocked"
+      elif .answer != null or .firedAt != null then "answered" else "open" end' < "$file" 2>/dev/null) || return 1
+    state=${state//$'\r'/}
+  fi
+  case $state in
+    blocked) return 1 ;;
+    answered) echo menu; return 0 ;;
+  esac
+  # Another live session's no-plan record is printed over, never rewritten.
+  foreign_owner >/dev/null ||
+    write '{action: "merge", base: $base, chosenAt: $now, source: "workspace"}' -n --arg base "$wb" --argjson now "$now" ||
+    echo "finish-choice: cannot record the workspace merge in $file" >&2
+  printf 'merge\nbase %s\n' "$wb"
+}
+
+# next — line 1 one of merge, pr, keep, menu; a resumed blocked choice repeats
+# its action. An answered choice (or one an older version fired) is menu.
+next_action() {
+  local here_branch="" owner
+  ! from_workspace || return 0
+  if owner=$(foreign_owner); then printf 'menu\nowner %s\n' "$owner"; return 0; fi
+  from_spec || return
+  from_setting || return
+  [ -s "$file" ] || { echo menu; return 0; }
+  [ -n "$plan" ] || here_branch=$(git branch --show-current 2>/dev/null | tr -d '\r') || here_branch=""
+  jq -r --arg noplan "$([ -n "$plan" ] || echo 1)" --arg here "$here_branch" '
+    def base_line: if (.base | type) == "string" and .base != "" then "base " + .base else empty end;
+    if (.blocked | type) == "object" and (.action == "merge" or .action == "pr") then
+      if $noplan == "1" and (.blocked.branch // "") != $here then "menu"
+      else .action, base_line, "blocked \(.blocked.case) \(.blocked.reason)" end
+    elif .answer != null or .firedAt != null then "menu"
+    elif .action == "merge" or .action == "pr" or .action == "keep" then .action, base_line
+    else "menu" end' < "$file" 2>/dev/null | tr -d '\r' || echo menu
+}
+forget() {
+  local kept
+  keep_foreign
+  if [ -z "$plan" ] && [ -s "$file" ]; then
+    kept=$(jq -r 'if (.blocked | type) == "object" then .blocked.case else empty end' < "$file" 2>/dev/null | tr -d '\r') || kept=""
+    if [ -n "$kept" ]; then
+      echo "finish-choice: kept the blocked record ($kept)" >&2
+      return 0
+    fi
+  fi
+  rm -f "$file"
+}
+
+# The arguments are checked first; then the command runs under the record's
+# lock, so two sessions on one record never interleave a read and a write.
+case $cmd in
+  set)
+    [ $# -ge 1 ] && valid_action "$1" || { echo "set takes one of: merge pr keep wait" >&2; exit 2; }
+    action=$1; shift
+    base=""
+    if [ $# -ge 2 ] && [ "$1" = "--base" ]; then base=$2; shift 2; fi
+    [ $# -eq 0 ] || usage
+    body=(choose "$action" "$base")
+    ;;
+  get)
+    [ $# -eq 0 ] || usage
+    body=(show)
+    ;;
+  next)
+    [ $# -eq 0 ] || usage
+    body=(next_action)
+    ;;
+  answer)
+    [ $# -eq 1 ] || usage
+    case $1 in merge|pr|keep|discard) ;; *) echo "answer takes one of: merge pr keep discard" >&2; exit 2 ;; esac
+    if [ "$blocked_given" -eq 1 ]; then
+      case $1 in keep|merge|pr) ;; *) echo "answer takes one of: keep merge pr with --blocked" >&2; exit 2 ;; esac
+      case $blocked_case in
+        deferred-task|cannot-test|deferred-rows|ui-proof|lock|no-base|staged|merged-red|git|workspace-busy) ;;
+        *) echo "unknown blocked case: $blocked_case" >&2; exit 2 ;;
+      esac
+      case $blocked_reason in
+        *[[:cntrl:]]*) echo "a reason cannot hold a line break or a control character" >&2; exit 2 ;;
+      esac
+      body=(record_blocked "$1" "$blocked_case" "$blocked_reason")
+    else
+      body=(record_answer "$1")
+    fi
+    ;;
+  clear)
+    [ $# -eq 0 ] || usage
+    body=(forget)
+    ;;
+  *) usage ;;
+esac
+lock=$(dr_lock_base "$file") || { echo "finish-choice: cannot name the lock for $file" >&2; exit 1; }
+status=0
+dr_locked "$lock" "${body[@]}" || status=$?
+exit "$status"

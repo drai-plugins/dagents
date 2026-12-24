@@ -1,0 +1,167 @@
+#!/usr/bin/env bash
+# Decide, once per session, whether this session may hand plan tasks to the
+# Antigravity CLI (agy).
+#
+# agy is usable only when it is on PATH at an allowed version (scripts/agy-locate)
+# and signed in (scripts/lib/agy-probe.mjs). A usable agy is then used only when
+# its smoke test has passed (reference/agy-policy.json `trust.smoke`), which
+# opens the executor lane; agy has no review surface.
+# Anything else turns the lane off for the session, so an agy outage degrades
+# the process instead of failing a task. The answer is cached per session; a
+# quota mark lasts until the reset time the error named, or for the session
+# when it named none, --refresh included. A quota on a Claude model marks only
+# the Claude fallback, which the line reports as fallback= and
+# fallback_resets_at=.
+#
+# Usage: agy-gate [--refresh]
+# Output: agy-gate usable=<bool> reason=<r> review=false lane=<bool> resets_at=<iso|-> fallback=<on|off> fallback_resets_at=<iso|-> source=<probe|cache|setting>
+#
+# The agyLane setting (scripts/dagents-config) switches the lane off whatever the
+# probe says; off, the gate answers `reason=setting` without probing.
+# Exit: 0 answered, either way; 2 usage error, missing jq or node, or an
+# unreadable policy file.
+set -uo pipefail
+
+HERE="$(cd "$(dirname "$0")" && pwd)"
+POLICY="${DAGENTS_AGY_POLICY:-$HERE/../reference/agy-policy.json}"
+. "$HERE/lib/executor-session.sh"
+. "$HERE/lib/native-path.sh"
+. "$HERE/lib/dagents-env.sh"
+. "$HERE/lib/timeout.sh"
+
+die() { printf 'agy-gate: %s\n' "$1" >&2; exit 2; }
+
+refresh=0
+case "$#:${1:-}" in
+  0:) ;;
+  1:--refresh) refresh=1 ;;
+  *) die "usage: agy-gate [--refresh]" ;;
+esac
+command -v jq >/dev/null 2>&1 || die "jq is required but not on PATH"
+command -v node >/dev/null 2>&1 || die "node is required but not on PATH"
+[ -r "$POLICY" ] || die "policy file not found: $POLICY"
+
+want_lane=$(dagents_setting agyLane true)
+
+usable="" reason="" version="" source=probe
+resets_at="" resets_epoch=""
+now=$(date -u +%s)
+file=$(executor_session_file agy) || file=""
+if [ "$want_lane" = false ]; then
+  usable=false reason=setting source=setting
+fi
+c_usable="" c_reason="" c_version="" c_resets="" c_epoch="" f_has="" f_resets="" f_epoch=""
+if [ -n "$file" ] && [ -r "$file" ]; then
+  # A unit separator, not a tab: read collapses runs of whitespace separators,
+  # which would shift every field after an empty one.
+  cached=$(jq -r '
+    def str: if type == "string" then . else "" end;
+    def epoch: if . == null then "" else tostring end;
+    [(.usable | tostring), (.reason // ""), (.agy_version // ""),
+     (.resets_at | str), (.resets_at_epoch | epoch),
+     (if (.fallback | type) == "object" then "yes" else "" end),
+     (.fallback | objects | .resets_at | str) // "",
+     (.fallback | objects | .resets_at_epoch | epoch) // ""] | join("\u001f")' \
+    < "$file" 2>/dev/null | tr -d '\r')
+  IFS=$'\x1f' read -r c_usable c_reason c_version c_resets c_epoch f_has f_resets f_epoch <<<"$cached"
+  # At most 18 digits: a longer number overflows [ -gt ], whose error would
+  # read as an expired reset and reopen a quota.
+  [[ $c_epoch =~ ^[0-9]{1,18}$ ]] || c_epoch=""
+  [[ $f_epoch =~ ^[0-9]{1,18}$ ]] || f_epoch=""
+fi
+if [ "$source" = probe ]; then
+  # An answer the setting forced says nothing about agy itself, so it is never
+  # reused once the setting is back on. --refresh keeps a quota rather than
+  # probing it away: the auth probe cannot see a quota and would turn the lane
+  # back on. The one quota that probes is one whose reset time has passed.
+  case "$c_usable" in
+    true|false)
+      if [ -n "$c_reason" ] && [ "$c_reason" != setting ]; then
+        if [ "$c_usable:$c_reason" = false:quota ]; then
+          if [ -z "$c_epoch" ] || [ "$c_epoch" -gt "$now" ]; then
+            usable=$c_usable reason=$c_reason version=$c_version source=cache
+            resets_epoch=$c_epoch
+            [ -z "$c_epoch" ] || resets_at=$c_resets
+          fi
+        elif [ "$refresh" -eq 0 ]; then
+          usable=$c_usable reason=$c_reason version=$c_version source=cache
+        fi
+      fi
+      ;;
+  esac
+fi
+
+# The Claude fallback has its own quota, so its mark is read whatever answered
+# for the lane. An expired mark is dropped from the file by the write below.
+fallback=on fallback_resets_at="" fallback_expired=false
+if [ "$f_has" = yes ]; then
+  if [ -z "$f_epoch" ] || [ "$f_epoch" -gt "$now" ]; then
+    fallback=off
+    [ -z "$f_epoch" ] || fallback_resets_at=$f_resets
+  else
+    fallback_expired=true
+  fi
+fi
+
+if [ "$source" = probe ]; then
+  line=$(bash "$HERE/agy-locate"); rc=$?
+  case "$rc" in
+    0)
+      # Split at the first " root=": the version is agy's own first line and
+      # may hold a space, and the root is a path that may too.
+      fields=${line#agy-locate ok version=}
+      version=${fields%% root=*}
+      root=${fields#* root=}
+      # The probe owns its 30 s deadline; this outer bound only guarantees the
+      # gate returns if node itself wedges. The review runner refuses to start
+      # without timeout, so agy is unusable then.
+      if ! dagents_timeout; then
+        usable=false reason=no-timeout
+      else
+        export MSYS_NO_PATHCONV=1
+        cwd=$(dr_native_path "$PWD")
+        answer=$(jq -cn --arg cwd "$cwd" '{op:"auth",cwd:$cwd}' \
+          | "$DAGENTS_TIMEOUT" -k 5 45 node "$(dr_native_path "$HERE/lib/agy-probe.mjs")" "$(dr_native_path "$root")" 2>/dev/null \
+          | tail -1 | tr -d '\r')
+        case "$(jq -r '.authed | tostring' <<<"$answer" 2>/dev/null | tr -d '\r')" in
+          true) usable=true reason=ok ;;
+          false) usable=false reason=logged-out ;;
+          *) usable=false reason=probe-failed ;;
+        esac
+      fi
+      ;;
+    1) usable=false reason=$(sed -n 's/^agy-locate off reason=//p' <<<"$line") ;;
+    *) die "agy-locate failed" ;;
+  esac
+fi
+
+# Trust is read on every call, cache hit or probe, and written back, so a trust
+# commit mid-session reaches the readers without a --refresh.
+# jq reads on stdin: under MSYS_NO_PATHCONV, jq.exe cannot open the /d/...
+# form pwd gives on Git Bash.
+smoke=$(jq -r '.trust.smoke' < "$POLICY" 2>/dev/null | tr -d '\r')
+lane=false
+# Without a session id there is no session file, and every reader of the file
+# answers off, so the gate's line says off too rather than disagree with them.
+if [ "$usable" = true ] && [ -n "$file" ] && [ "$smoke" = pass ] && [ "$want_lane" != false ]; then
+  lane=true
+fi
+
+# A file that was not written leaves the readers answering off, so the line
+# says off too rather than disagree with them.
+if [ -n "$file" ] && ! executor_session_write agy "$(jq -cn --arg sid "$(executor_session_id)" \
+    --argjson usable "$usable" --argjson lane "$lane" \
+    --arg reason "$reason" --arg at "$(date -u +%Y-%m-%dT%H:%M:%SZ)" --arg version "$version" \
+    --arg resets "$resets_at" --arg epoch "$resets_epoch" --argjson drop "$fallback_expired" \
+    '{session_id: $sid, usable: $usable, review: false, lane: $lane, reason: $reason,
+      checked_at: $at,
+      resets_at: (if $resets == "" then null else $resets end),
+      resets_at_epoch: (if $epoch == "" then null else ($epoch | tonumber) end),
+      agy_version: (if $version == "" then null else $version end)}
+     + (if $drop then {fallback: null} else {} end)')"; then
+  lane=false
+  printf 'agy-gate: the session file was not written\n' >&2
+fi
+
+printf 'agy-gate usable=%s reason=%s review=false lane=%s resets_at=%s fallback=%s fallback_resets_at=%s source=%s\n' \
+  "$usable" "$reason" "$lane" "${resets_at:--}" "$fallback" "${fallback_resets_at:--}" "$source"

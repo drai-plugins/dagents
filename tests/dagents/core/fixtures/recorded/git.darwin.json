@@ -1,0 +1,19 @@
+{
+  "dagents_dir state primary": {
+    "stdout": "<TMP>/primary/.dagents"
+  },
+  "dagents_dir state worktree": {
+    "stdout": "<TMP>/worktree/.dagents"
+  },
+  "plan_primary_root outside": {
+    "status": 1
+  },
+  "plan_primary_root primary": {
+    "status": 0,
+    "stdout": "<TMP>/primary"
+  },
+  "plan_primary_root worktree": {
+    "status": 0,
+    "stdout": "<TMP>/primary"
+  }
+}

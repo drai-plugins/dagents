@@ -1,0 +1,78 @@
+#!/usr/bin/env bash
+# Locate the official codex plugin for the running Claude Code profile, and say
+# whether this plugin may use it.
+#
+# Every Codex interaction of the session gate goes through that plugin, which
+# owns the codex binary; nothing here names the binary. A plugin that is not
+# enabled in this profile has none of its hooks running and may be pruned from
+# the shared plugin cache, so enablement is checked, not assumed.
+#
+# Usage: codex-plugin
+# Output: codex-plugin ok version=<v> root=<install path, to end of line>
+#         codex-plugin off reason=<plugin-not-enabled|plugin-not-installed|plugin-missing|plugin-version:<v>>
+# Exit: 0 ok; 1 off; 2 usage error or missing jq.
+set -uo pipefail
+
+HERE="$(cd "$(dirname "$0")" && pwd)"
+# Tests point this at a copy; the shipped file is the version policy and trust record.
+POLICY="${DAGENTS_CODEX_POLICY:-$HERE/../reference/codex-plugin.json}"
+
+die() { printf 'codex-plugin: %s\n' "$1" >&2; exit 2; }
+off() { printf 'codex-plugin off reason=%s\n' "$1"; exit 1; }
+
+[ $# -eq 0 ] || die "usage: codex-plugin"
+command -v jq >/dev/null 2>&1 || die "jq is required but not on PATH"
+[ -r "$POLICY" ] || die "policy file not found: $POLICY"
+
+id=$(jq -r '.plugin' "$POLICY" | tr -d '\r')
+config="${CLAUDE_CONFIG_DIR:-$HOME/.claude}"
+
+# User, then project, then local settings; the last file that defines the key
+# wins. Project settings are read only when Claude Code names the project
+# directory, never guessed from the working directory.
+enabled="" read_files=""
+for f in "$config/settings.json" \
+         ${CLAUDE_PROJECT_DIR:+"$CLAUDE_PROJECT_DIR/.claude/settings.json" "$CLAUDE_PROJECT_DIR/.claude/settings.local.json"}; do
+  [ -r "$f" ] || continue
+  read_files="${read_files:+$read_files }$f"
+  v=$(jq -r --arg id "$id" \
+    '.enabledPlugins | if type == "object" and has($id) then .[$id] | tostring else empty end' \
+    "$f" 2>/dev/null | tr -d '\r')
+  [ -z "$v" ] || enabled=$v
+done
+if [ "$enabled" != true ]; then
+  # Off with no word of where it looked reads as a broken locator.
+  printf 'codex-plugin: %s is not enabled in: %s\n' "$id" "${read_files:-no readable settings file}" >&2
+  off plugin-not-enabled
+fi
+
+# Registry format 2 holds an array of installs per plugin; the user-scope
+# install is the one a profile-wide enablement refers to, and a project-scope
+# install serves only the project Claude Code names.
+# Git Bash would rewrite a POSIX project path given to jq.exe, so the value
+# goes unconverted and the file on stdin.
+entry=$(MSYS_NO_PATHCONV=1 jq -c --arg id "$id" --arg proj "${CLAUDE_PROJECT_DIR:-}" \
+  '.plugins[$id] | if type == "array" then
+     (map(select(.scope == "user")) + map(select($proj != "" and .projectPath == $proj))) | .[0]
+   else . end // empty' \
+  2>/dev/null < "$config/plugins/installed_plugins.json" | tr -d '\r')
+[ -n "$entry" ] && [ "$entry" != null ] || off plugin-not-installed
+
+# installPath is a Windows path on Windows; forward slashes serve bash and node.
+root=$(jq -r '.installPath // empty' <<<"$entry" | tr -d '\r' | tr '\\' '/')
+version=$(jq -r '.version // empty' <<<"$entry" | tr -d '\r')
+[ -n "$root" ] && [ -f "$root/scripts/lib/app-server.mjs" ] || off plugin-missing
+[ "$(jq -r '.version // empty' "$root/.claude-plugin/plugin.json" 2>/dev/null | tr -d '\r')" = "$version" ] \
+  || off plugin-missing
+
+# The lane drives the plugin's own libraries, so a major bump is the change that
+# must stop it; the plugin updates too often for an exact allowlist to be
+# anything but a standing outage.
+jq -e --arg v "$version" '
+  def semver: split(".") | map(sub("[^0-9].*$"; "") | tonumber? // 0);
+  ($v | semver) as $cur
+  | ($cur >= (.min_version | semver)) and ($cur[0] <= .max_major)
+' "$POLICY" >/dev/null 2>&1 \
+  || off "plugin-version:$version"
+
+printf 'codex-plugin ok version=%s root=%s\n' "$version" "$root"

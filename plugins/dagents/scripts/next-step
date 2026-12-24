@@ -1,0 +1,135 @@
+#!/usr/bin/env bash
+# Print the one next action — for a plan: start, resume, final review,
+# finishing, next program sub-project or roadmap epic, a milestone audit, or
+# nothing; for a design draft: its
+# next step — as a "## Next session" block, and write the same block into the
+# handoff of the checkout the next session works in (T): the plan's worktree
+# for a plan in flight, the primary once it is complete (or the folder
+# --launch-in names, or this linked worktree when no record says it was made),
+# else this checkout.
+#
+# Sessions end by pasting this block verbatim, so what comes next is computed
+# here rather than remembered by the model: small executors reliably forget to
+# say it, and a hand-written handoff goes stale the moment work moves on.
+#
+# Usage: next-step [--host claude|codex] [--print|--target] [--notes FILE] [--complete|--kept] PLAN_FILE
+#        next-step [--host claude|codex] [--print|--target] [--notes FILE] --complete|--kept --launch-in DIR PLAN_FILE
+#        next-step [--host claude|codex] [--print|--target] [--notes FILE] --draft DRAFT_FILE --next ACTION
+#        next-step [--host claude|codex] [--print|--target] [--notes FILE] [--key KEY] --adhoc --phase design|build --next ACTION
+#        next-step [--host claude|codex] [--print|--target] [--notes FILE] [--key KEY] --project
+#        next-step [--host claude|codex] --print --handoff FILE
+# The handoff is <checkout>/<state>/handoff/<key>.md (scripts/lib/roots.sh
+# dagents_handoff_file): the key is the plan's or the draft's basename, and for
+# --adhoc and --project adhoc-<the first 8 characters of
+# CLAUDE_CODE_SESSION_ID>.
+#   --print     compute and print the block only: write, create and delete
+#               nothing, and skip the background-work check.
+#   --notes     FILE's content becomes the handoff's notes, above the block,
+#               and FILE is deleted once the handoff is written. Without it a
+#               handoff already at the key keeps its notes and only its Next
+#               session section is replaced. Ignored by --print and --target.
+#   --key       the adhoc-<8 hex> or adhoc-legacy-* key of an --adhoc or
+#               --project handoff when no session id is set: --target mints
+#               one, and the write takes it back. A usage error with a session
+#               id or another mode; an --adhoc or --project write with neither
+#               exits 2.
+#   --complete  the plan is finished and its branch integrated; the ledger may
+#               already be deleted. Without --notes, replaces the handoff
+#               wholesale.
+#   --kept      finishing kept the plan's branch as-is: integration is still
+#               pending, so the block names the branch, its worktree and the
+#               finish choices still open, and reads no register or roadmap.
+#               Replaces the handoff as --complete does.
+#   --launch-in the folder a --complete or chosen-keep block launches in and
+#               writes its handoff to, when finishing computed it in the
+#               primary on the base for a worktree it kept; DIR must be a
+#               checkout of this repository. A usage error with another mode.
+#   --complete, --kept and --adhoc delete the no-plan finish records
+#   (.dagents/sdd/finish.json) of the current checkout and of the primary
+#   checkout once the block is printed, each only when it is not blocked and
+#   names this session or a gone one; a record naming no session goes only
+#   from the current checkout.
+#   --draft     a design phase (brainstorming, a spec, a plan being written) is
+#               handing off; DRAFT_FILE is the authority and ACTION names the
+#               next step and its skill.
+#   --adhoc     unplanned work (a chat-approved change or a punch list, with no
+#               plan or draft file) is handing off; the notes in its handoff
+#               are the authority. --phase design launches the planning model,
+#               --phase build the execution model.
+#   --project   no plan is in hand (between plans, or after a milestone close):
+#               the block comes from the current milestone's registers, or
+#               every register when no milestone is current.
+#   --handoff   recompute the block the handoff FILE holds from what its
+#               marker names (requires --print), and print it with the marker
+#               last; its first prompt names FILE as the handoff.
+#   --target    print the absolute path of the handoff the same call would
+#               write, and exit 0: write nothing, and skip the background-work
+#               check. A usage error with --handoff.
+#   --host      which client the next session launches; default claude. A plan
+#               states its own host in its header, so the flag serves the paths
+#               that have no plan to read.
+# A write holds the repository's claims lock (<primary>/<state>/handoff/claims,
+# which scripts/handoff claim writes) from the claim check through the write:
+# it exits 7 when another live session claims the key, removes the key's
+# handoff from every other checkout and the mirror (superseded; never an
+# adhoc- key's, which only a consume deletes), releases this
+# session's claim on the key, and releases the handoffs this session claimed
+# under other keys, deleting them (consumed) when --notes carries their open
+# items and they name no unfinished plan or draft. A terminal block (a
+# "Nothing —" Next line of --complete or --project) is printed, not written,
+# and a terminal --complete removes every copy of the key. Each block a write
+# prints is recorded for the Stop hooks in
+# ~/.claude/dagents/sessions/turns/<session>.next.
+# The handoff's Next session section ends with a marker line the printed block
+# never carries, naming what the block was computed from and who wrote it:
+#   <!-- next-step: kind=<kind> [branch=<name> or branch=detached:<sha>] [choice=keep] [base=<branch>] key=<key> session=<id or -> [host=codex] done=<n> closed=<n> subject=<name or -> at=<epoch> -->
+#   host=codex appears only for a Codex block; --print --handoff without --host
+#   recomputes for the host it names. base= appears on a block written with
+#   --launch-in and names the branch it was computed on: --print --handoff
+#   recomputes a complete or chosen-keep block in the checkout on that branch,
+#   launching in the handoff's checkout, and prints the stored block when no
+#   checkout is on it.
+# Exit: 0 ok; 2 usage or missing file, or a --print --handoff FILE whose
+#       Next session section or marker cannot be read; 3 plan has no tasks;
+#       4 block printed but the handoff could not be written; 5 background work this session started
+#       is still running (scripts/in-flight): nothing printed or written
+#       (never under --print); 6 --print --handoff has nothing to resume
+#       (nothing on stdout, at most one reason on stderr): a plan in
+#       completed.md, or whose ledger is gone and is unrecorded; a draft a
+#       plan's Spec line names, or that is gone; a complete or project block
+#       whose recomputed Next is terminal; a kept branch merged or gone. An
+#       adhoc handoff is never superseded; 7 another live session claims the
+#       handoff's key: nothing printed or written (--target too), and this
+#       session's auto run is stopped first.
+set -euo pipefail
+
+# Node 22 or newer runs every mode (lib/core/entry.mjs). Builtins only: every
+# call passes here.
+if ! command -v node >/dev/null 2>&1; then
+  echo "next-step: node is required but not on PATH"
+  echo "next-step: node is required but not on PATH" >&2
+  exit 2
+fi
+_w_dir=.
+case ${BASH_SOURCE[0]} in */* | *\\*) _w_dir=${BASH_SOURCE[0]%[/\\]*} ;; esac
+_w_entry=
+case ${OSTYPE:-} in msys* | cygwin*)
+  # Unless this is set, MSYS rewrites a POSIX path in node's arguments and
+  # PWD (/tmp/x arrives as C:/Users/RUNNER~1/.../x), and next-step prints
+  # paths as its caller spelled them. entry.mjs restores the caller's value.
+  # With conversion off, the entry's own path comes from Git Bash's pwd -W,
+  # not from a cygpath on PATH that may be a stand-in.
+  # Node also gets the root as pwd spells it: the spelling the shell prints.
+  if _w_root=$(CDPATH= cd -- "$_w_dir/.." 2>/dev/null && pwd && pwd -W 2>/dev/null); then
+    _w_entry=${_w_root#*$'\n'}/scripts/lib/core/entry.mjs
+    export DAGENTS_ROOT_SPELLED=$_w_root
+  fi
+  export DAGENTS_PATHCONV_WAS="${MSYS_NO_PATHCONV+set:}${MSYS_NO_PATHCONV-unset}" MSYS_NO_PATHCONV=1
+  ;;
+esac
+if [ -z "$_w_entry" ]; then
+  . "$_w_dir/lib/native-path.sh"
+  dr_native_path_to _w_entry "$_w_dir/lib/core/entry.mjs"
+fi
+export DAGENTS_WRAPPER_PID=$$
+exec node "$_w_entry" next-step "$@"

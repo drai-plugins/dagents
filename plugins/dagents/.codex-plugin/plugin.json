@@ -1,0 +1,22 @@
+{
+  "name": "dagents",
+  "version": "1.0.0",
+  "description": "Writes a plan of scored tasks, gives each to an agent on a model that fits its score, and has another agent review the result.",
+  "author": {
+    "name": "Darkraise"
+  },
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "dagents",
+    "shortDescription": "Scored tasks, each built and reviewed by agents",
+    "longDescription": "Use dagents to write a spec and a plan of scored tasks, have each task built by its own agent on a model that fits its score, and have another agent review the result.",
+    "developerName": "Darkraise",
+    "category": "Development",
+    "websiteURL": "https://github.com/drai-plugins/dagents",
+    "defaultPrompt": [
+      "Use dagents:brainstorming. Write a spec for"
+    ]
+  },
+  "hooks": {},
+  "mcpServers": "./.codex-plugin/mcp.json"
+}

@@ -1,0 +1,31 @@
+#!/usr/bin/env bash
+# High-precision UI defect patterns for the ui-ux skill, one line per finding:
+#   <file>:<line>: <rule> <message>
+# Each rule has a failing and a passing fixture in the repository's tests/dagents/fixtures/ui-lint/.
+# Patterns read one line at a time (an Android image element across lines);
+# a pattern that would need a parser does not belong here. The rules live in
+# lib/core/ui-lint.mjs.
+# Usage: ui-lint FILE...   Exit: 0 no finding, 1 findings, 2 usage or a lint that failed.
+set -uo pipefail
+
+command -v node >/dev/null 2>&1 || { echo "ui-lint: node is required but not on PATH" >&2; exit 2; }
+_w_dir=.
+case ${BASH_SOURCE[0]} in */* | *\\*) _w_dir=${BASH_SOURCE[0]%[/\\]*} ;; esac
+_w_entry=
+case ${OSTYPE:-} in msys* | cygwin*)
+  # As in next-step: node gets its path arguments as the caller spelled
+  # them, and entry.mjs restores the caller's MSYS_NO_PATHCONV.
+  # Node also gets the root as pwd spells it: the spelling the shell prints.
+  if _w_root=$(CDPATH= cd -- "$_w_dir/.." 2>/dev/null && pwd && pwd -W 2>/dev/null); then
+    _w_entry=${_w_root#*$'\n'}/scripts/lib/core/entry.mjs
+    export DAGENTS_ROOT_SPELLED=$_w_root
+  fi
+  export DAGENTS_PATHCONV_WAS="${MSYS_NO_PATHCONV+set:}${MSYS_NO_PATHCONV-unset}" MSYS_NO_PATHCONV=1
+  ;;
+esac
+if [ -z "$_w_entry" ]; then
+  . "$_w_dir/lib/native-path.sh"
+  dr_native_path_to _w_entry "$_w_dir/lib/core/entry.mjs"
+fi
+export DAGENTS_WRAPPER_PID=$$
+exec node "$_w_entry" ui-lint "$@"

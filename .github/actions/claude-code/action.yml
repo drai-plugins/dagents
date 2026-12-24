@@ -1,0 +1,25 @@
+name: Install Claude Code
+description: Installs one version of Claude Code and names its program in CLAUDE.
+
+inputs:
+  version:
+    description: The version to install, or latest.
+    required: true
+
+runs:
+  using: composite
+  steps:
+    # Three tries: a download that fails is no fault of this repository.
+    - shell: bash
+      env:
+        VERSION: ${{ inputs.version }}
+        INTO: ${{ runner.temp }}/claude-code
+      run: |
+        for attempt in 1 2 3; do
+          timeout 100s npm install --prefix "$INTO" --no-audit --no-fund "@anthropic-ai/claude-code@$VERSION" && break
+          [ "$attempt" -lt 3 ] || exit 1
+        done
+        # The package's own install step links its program; an npm that holds such steps back would leave it out.
+        (cd "$INTO" && timeout 60s node node_modules/@anthropic-ai/claude-code/install.cjs)
+        timeout 30s "$INTO/node_modules/.bin/claude" --version
+        echo "CLAUDE=$INTO/node_modules/.bin/claude" >> "$GITHUB_ENV"

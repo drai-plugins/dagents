@@ -1,0 +1,431 @@
+#!/usr/bin/env bash
+# Read and write a greenfield project's roadmap: the milestones in order, each
+# with exit criteria and one item register whose rows are its epics.
+#
+# A milestone's progress is computed from its registers, never stored, so
+# "this phase is done" is the output of this script rather than a sentence a
+# session remembers. The only stored state is `closed`, and `close` is its only
+# writer: it refuses while any row below the milestone is unresolved or an
+# earlier milestone is still open.
+#
+# Usage: roadmap check  [--root DIR] [--file F]
+#        roadmap status [--root DIR] [--file F] [--line]
+#        roadmap open   [--root DIR] [--file F] [M<n>]
+#        roadmap add    [--root DIR] [--file F] NAME --exit TEXT --register PATH
+#        roadmap close  [--root DIR] [--file F] M<n> --note TEXT
+#        roadmap reopen [--root DIR] [--file F] M<n> --note TEXT
+#        roadmap settle [--root DIR] [--file F] --spec SPEC
+# Exit: check  0 clean, 1 errors, 2 usage or no roadmap
+#       status 0 ok, 2 usage or no roadmap (--line: 0 and nothing printed)
+#       open   0 the milestone is ready to close, 1 rows are open, 2 usage
+#       add    0 written, 1 the roadmap is locked by another writer, 2 usage
+#       close  0 written, 1 refused (rows open, an earlier milestone open, or
+#              a register below it missing or failing register check) or
+#              the roadmap or a register below it locked, 2 usage, unknown
+#              milestone or a missing note
+#       reopen 0 written, 1 the roadmap is locked by another writer or
+#              refused (a later milestone is closed), 2 usage, unknown
+#              milestone or a missing note
+#       settle 0 done (whether or not a row changed), 2 usage
+#       add, close, reopen and settle exit 4 when a feature workspace's
+#       programme is the roadmap and this checkout is neither that workspace
+#       nor one of its lanes
+# --file F names the roadmap (default: a roadmap workspace's programme, else
+# <docs>/roadmap.md); in an epic-register workspace there is none, and every
+# verb but settle and status --line exits 2 `no roadmap in this checkout`.
+set -uo pipefail
+
+HERE="$(cd "$(dirname "$0")" && pwd)"
+. "$HERE/lib/roadmap.sh"
+. "$HERE/lib/lock.sh"
+
+usage() {
+  cat >&2 <<'USAGE'
+usage: roadmap check  [--root DIR] [--file F]
+       roadmap status [--root DIR] [--file F] [--line]
+       roadmap open   [--root DIR] [--file F] [M<n>]
+       roadmap add    [--root DIR] [--file F] NAME --exit TEXT --register PATH
+       roadmap close  [--root DIR] [--file F] M<n> --note TEXT
+       roadmap reopen [--root DIR] [--file F] M<n> --note TEXT
+       roadmap settle [--root DIR] [--file F] --spec SPEC
+USAGE
+  exit 2
+}
+
+verb=${1:-}
+case $verb in check|status|open|add|close|reopen|settle) ;; *) usage ;; esac
+shift
+
+# --root and --file are pulled out wherever they sit so each verb keeps a
+# strict contract.
+root="" file_arg=""
+args=()
+while [ $# -gt 0 ]; do
+  case $1 in
+    --root) [ $# -ge 2 ] || usage; root=$2; shift 2 ;;
+    --file) [ $# -ge 2 ] && [ -n "$2" ] || usage; file_arg=$2; shift 2 ;;
+    *) args+=("$1"); shift ;;
+  esac
+done
+set -- ${args[@]+"${args[@]}"}
+[ -n "$root" ] || root=$(git rev-parse --show-toplevel 2>/dev/null || pwd)
+root=$(cd "$root" 2>/dev/null && pwd) || { echo "no such directory: $root" >&2; exit 2; }
+dagents_stores_init "$root"
+if [ -n "$file_arg" ]; then FILE=$(dagents_resolve "$file_arg" "$root")
+else _roadmap_ws_load; FILE=$(roadmap_path "$root"); fi
+if [ -z "$FILE" ]; then
+  # status --line is the session-start line: with no roadmap there is none.
+  [ "$verb" != status ] || [ "${1:-}" != --line ] || exit 0
+  [ "$verb" = settle ] || { echo "no roadmap in this checkout" >&2; exit 2; }
+  echo "no roadmap in this checkout"
+  exit 0
+fi
+case $verb in
+  add | close | reopen | settle)
+    _roadmap_ws_load
+    if outside=$(cd "$root" && ws_outside programme "$(dagents_name "$FILE" "$root")" 2>/dev/null); then
+      echo "roadmap: $outside" >&2
+      exit 4
+    fi
+    ;;
+esac
+
+need_roadmap() {
+  [ -f "$FILE" ] || { echo "no roadmap at $FILE" >&2; exit 2; }
+}
+
+blank() { [ -z "$1" ] || [ "$1" = "-" ]; }
+
+# need_cells TEXT… — every value fits one table cell: a line break would end
+# the row, and a tab would split the parsed row.
+need_cells() {
+  local v
+  for v in "$@"; do
+    case $v in *[[:cntrl:]]*) echo "a cell value cannot hold a line break or a control character: $v" >&2; exit 2 ;; esac
+  done
+}
+
+# locked COMMAND [ARGS…] — run COMMAND holding the roadmap's lock.
+locked() {
+  local base
+  base=$(dr_lock_base "$FILE") || { echo "cannot lock $FILE" >&2; exit 2; }
+  dr_locked "$base" "$@"
+}
+
+# rewrite_row M STATE NOTE — replace one milestone's State and Note cells.
+# Free text reaches awk through the environment, not -v, which would process
+# backslash escapes in a note.
+rewrite_row() {
+  local tmp
+  tmp=$(mktemp) || exit 2
+  tr -d '\r' < "$FILE" | RM_STATE="$2" RM_NOTE="$3" awk -v want="$1" "$_PLAN_AWK$_REGISTER_AWK"'
+    function esc(s) { gsub(/\|/, "\\|", s); return s }
+    { if (in_fence($0)) { print; next } }
+    {
+      n = reg_cells($0, c)
+      if (n != 8 || c[2] != want) { print; next }
+      printf "| %s | %s | %s | %s | %s | %s |\n", c[2], esc(c[3]), esc(c[4]), esc(c[5]), ENVIRON["RM_STATE"], esc(ENVIRON["RM_NOTE"])
+    }
+  ' > "$tmp" && dr_replace "$FILE" "$tmp" || { rm -f "$tmp"; echo "could not rewrite $FILE" >&2; exit 2; }
+  rm -f "$tmp"
+}
+
+cmd_check() {
+  [ $# -eq 0 ] || usage
+  need_roadmap
+  local errors=0 line n m name exit_c reg state note prev=-1 num seen="" open_seen="" out
+  if [ -z "$(register_field "$FILE" Product)" ]; then
+    echo "ERROR 1: missing **Product:** line"; errors=$((errors + 1))
+  fi
+  local spec
+  spec=$(register_field "$FILE" Spec)
+  spec=${spec#\`}; spec=${spec%\`}
+  if [ -z "$spec" ]; then
+    echo "ERROR 1: missing **Spec:** line"; errors=$((errors + 1))
+  elif [ ! -f "$(dagents_resolve "$spec" "$root")" ]; then
+    echo "ERROR 1: Spec path does not exist: $spec"; errors=$((errors + 1))
+  fi
+
+  while IFS=$'\037' read -r line n m name exit_c reg state note; do
+    if [ "$n" -ne 8 ]; then
+      echo "ERROR $line: a milestone needs six cells, found $((n - 2)); write a literal pipe as \\|"
+      errors=$((errors + 1)); continue
+    fi
+    if ! [[ $m =~ ^M([0-9]+)$ ]]; then
+      echo "ERROR $line: milestone identifier must be M followed by a number: $m"
+      errors=$((errors + 1)); continue
+    fi
+    num=$((10#${BASH_REMATCH[1]}))
+    case " $seen " in *" $m "*) echo "ERROR $line: duplicate milestone: $m"; errors=$((errors + 1)) ;; esac
+    seen="$seen $m"
+    if [ "$num" -le "$prev" ]; then
+      echo "ERROR $line: milestones must ascend: $m follows M$prev"; errors=$((errors + 1))
+    fi
+    prev=$num
+    [ -n "$name" ] || { echo "ERROR $line: $m has no name"; errors=$((errors + 1)); }
+    blank "$exit_c" && { echo "ERROR $line: $m has no exit criteria"; errors=$((errors + 1)); }
+    reg=${reg#\`}; reg=${reg%\`}
+    if blank "$reg"; then
+      echo "ERROR $line: $m names no register"; errors=$((errors + 1))
+    elif [ ! -f "$(dagents_resolve "$reg" "$root")" ]; then
+      echo "ERROR $line: $m register does not exist: $reg"; errors=$((errors + 1))
+    elif ! out=$(bash "$HERE/register" check "$(dagents_resolve "$reg" "$root")" 2>&1); then
+      echo "ERROR $line: $m register fails register check: $reg"
+      grep '^ERROR' <<<"$out" | sed 's/^/    /'
+      errors=$((errors + 1))
+    fi
+    case " $ROADMAP_STATES " in
+      *" $state "*) ;;
+      *) echo "ERROR $line: unknown state: ${state:-(empty)}; one of $ROADMAP_STATES"; errors=$((errors + 1)); continue ;;
+    esac
+    if [ "$state" = closed ]; then
+      blank "$note" && { echo "ERROR $line: closed $m needs a note (the audit summary)"; errors=$((errors + 1)); }
+      [ -z "$open_seen" ] || { echo "ERROR $line: $m is closed while earlier $open_seen is open"; errors=$((errors + 1)); }
+      if [ -f "$(dagents_resolve "$reg" "$root")" ] && [ -n "$(roadmap_unresolved "$root" "$reg")" ]; then
+        echo "ERROR $line: $m is closed but rows below it are unresolved (roadmap open $m)"; errors=$((errors + 1))
+      fi
+    elif [ -z "$open_seen" ]; then
+      open_seen=$m
+    fi
+  done < <(roadmap_scan "$FILE" | register_cells)
+
+  [ -n "$seen" ] || { echo "ERROR 1: the roadmap has no milestones"; errors=$((errors + 1)); }
+  echo "roadmap: $errors errors"
+  [ "$errors" -eq 0 ]
+}
+
+cmd_status() {
+  local line=0
+  while [ $# -gt 0 ]; do
+    case $1 in --line) line=1; shift ;; *) usage ;; esac
+  done
+  if [ "$line" -eq 1 ]; then
+    roadmap_line "$root" "$FILE"
+    return 0
+  fi
+  need_roadmap
+  local m name exit_c reg state note resolved total open_list cur extra
+  while IFS=$'\037' read -r m name exit_c reg state note; do
+    read -r resolved total < <(roadmap_epic_counts "$root" "$reg")
+    if [ "$state" = closed ]; then
+      printf '%s %s — closed — %s\n' "$m" "$name" "$note"
+      continue
+    fi
+    open_list=$(register_open "$(dagents_resolve "$reg" "$root")" 2>/dev/null | awk -F'\t' '
+      { printf "%s#%s %s (%s)", (NR > 1 ? ", " : ""), $1, $2, $5 }')
+    extra=$(roadmap_unresolved "$root" "$reg" | awk -F'\t' -v r="$reg" '$1 != r' | grep -c . || true)
+    printf '%s %s — open — %s of %s epics resolved' "$m" "$name" "$resolved" "$total"
+    [ -z "$open_list" ] || printf '; open: %s' "$open_list"
+    [ "$extra" -eq 0 ] || printf '; %s requirement rows open below its epics' "$extra"
+    printf '\n'
+  done < <(roadmap_rows "$FILE" | register_cells)
+  cur=$(roadmap_current "$FILE")
+  if [ -n "$cur" ]; then
+    IFS=$'\037' read -r m name _ reg _ _ < <(register_cells <<<"$cur")
+    if [ -z "$(roadmap_unresolved "$root" "$reg")" ]; then
+      printf 'Current: %s %s — ready to close with dagents:closing-a-milestone\n' "$m" "$name"
+    else
+      printf 'Current: %s %s\n' "$m" "$name"
+    fi
+  else
+    printf 'Current: none — every milestone is closed\n'
+  fi
+}
+
+cmd_open() {
+  [ $# -le 1 ] || usage
+  need_roadmap
+  local row m reg found=0 rel id item state assigned
+  if [ $# -eq 1 ]; then
+    row=$(roadmap_row "$FILE" "$1")
+    [ -n "$row" ] || { echo "no milestone $1 in $FILE" >&2; exit 2; }
+  else
+    row=$(roadmap_current "$FILE")
+    [ -n "$row" ] || { echo "every milestone is closed"; return 0; }
+  fi
+  IFS=$'\037' read -r m _ _ reg _ _ < <(register_cells <<<"$row")
+  while IFS=$'\037' read -r rel id item state assigned; do
+    found=1
+    printf '%s: %s #%s %s — %s, assigned %s\n' "$m" "$rel" "$id" "$item" "$state" "$assigned"
+  done < <(roadmap_unresolved "$root" "$reg" | register_cells)
+  [ "$found" -eq 0 ] && echo "$m: nothing open — ready to close"
+  [ "$found" -eq 0 ]
+}
+
+cmd_add() {
+  [ $# -ge 1 ] || usage
+  local name=$1 exit_c="" reg=""
+  shift
+  while [ $# -gt 0 ]; do
+    case $1 in
+      --exit) [ $# -ge 2 ] || usage; exit_c=$2; shift 2 ;;
+      --register) [ $# -ge 2 ] || usage; reg=$2; shift 2 ;;
+      *) usage ;;
+    esac
+  done
+  need_roadmap
+  { [ -n "$name" ] && ! blank "$exit_c" && ! blank "$reg"; } || usage
+  need_cells "$name" "$exit_c" "$reg"
+  locked add_row
+}
+
+# add_row — cmd_add's numbering and write, under the roadmap's lock.
+add_row() {
+  local max at tmp
+  max=$(roadmap_rows "$FILE" | awk -F'\t' '{ n = substr($1, 2) + 0; if (!seen || n > m) m = n; seen = 1 } END { print seen ? m : -1 }')
+  at=$(tr -d '\r' < "$FILE" | awk "$_PLAN_AWK"'
+    { if (in_fence($0)) next }
+    /^[ \t]*\|/ { n = NR }
+    END { print n + 0 }')
+  [ "$at" -gt 0 ] || { echo "no table in $FILE" >&2; exit 2; }
+  tmp=$(mktemp) || exit 2
+  tr -d '\r' < "$FILE" | RM_NAME="$name" RM_EXIT="$exit_c" RM_REG="$reg" awk -v at="$at" -v id="M$((max + 1))" '
+    function esc(s) { gsub(/\|/, "\\|", s); return s }
+    { print }
+    NR == at { printf "| %s | %s | %s | %s | open | - |\n", id, esc(ENVIRON["RM_NAME"]), esc(ENVIRON["RM_EXIT"]), esc(ENVIRON["RM_REG"]) }
+  ' > "$tmp" && dr_replace "$FILE" "$tmp" || { rm -f "$tmp"; echo "could not rewrite $FILE" >&2; exit 2; }
+  rm -f "$tmp"
+  echo "added M$((max + 1)) $name"
+}
+
+# parse_m_note M --note TEXT — sets want and note.
+parse_m_note() {
+  [ $# -ge 1 ] || usage
+  want=$1; shift; note=""
+  while [ $# -gt 0 ]; do
+    case $1 in --note) [ $# -ge 2 ] || usage; note=$2; shift 2 ;; *) usage ;; esac
+  done
+  need_roadmap
+  [ -n "$(roadmap_row "$FILE" "$want")" ] || { echo "no milestone $want in $FILE" >&2; exit 2; }
+  ! blank "$note" || { echo "--note is required" >&2; exit 2; }
+  need_cells "$note"
+}
+
+cmd_close() {
+  local want note
+  parse_m_note "$@"
+  locked close_row
+}
+
+# close_row — cmd_close's checks and write, under the roadmap's lock so the
+# row it judged is the row it writes.
+close_row() {
+  local m reg state earlier f
+  IFS=$'\037' read -r m _ _ reg state _ < <(register_cells <<<"$(roadmap_row "$FILE" "$want")")
+  [ "$state" != closed ] || { echo "$want is already closed"; return 0; }
+  earlier=$(roadmap_rows "$FILE" | awk -F'\t' -v w="$want" '$1 == w { exit } $5 != "closed" { print $1 }' | tr '\n' ' ')
+  if [ -n "$earlier" ]; then
+    echo "refused: close ${earlier% } first — milestones close in order"
+    exit 1
+  fi
+  # Unresolved rows are read from these registers, and one that is missing or
+  # malformed would read as having none. Each is checked and read under its
+  # own lock, taken in roadmap_registers' order and held through the write:
+  # register takes only its own file's lock, so the order cannot deadlock.
+  local regs=()
+  while IFS= read -r f; do regs+=("$f"); done < <(roadmap_registers "$root" "$reg")
+  with_register_locks ${regs[@]+"${regs[@]}"} -- close_checked
+}
+
+# with_register_locks FILE... -- COMMAND [ARGS…] — run COMMAND holding the
+# lock of each FILE that exists, nested in the order given.
+with_register_locks() {
+  local f base
+  if [ "$1" = -- ]; then shift; "$@"; return; fi
+  f=$1; shift
+  if [ ! -f "$f" ]; then with_register_locks "$@"; return; fi
+  base=$(dr_lock_base "$f") || { echo "cannot lock $f" >&2; exit 2; }
+  # A register listed twice, or two spellings of one file, share a lock this
+  # call already holds; taking it again would wait on itself.
+  case $'\n'"${_held_locks:-}" in *$'\n'"$base"$'\n'*) with_register_locks "$@"; return ;; esac
+  _held_locks="${_held_locks:-}$base"$'\n'
+  dr_locked "$base" with_register_locks "$@"
+}
+
+# close_checked — close_row's register checks, unresolved read and write,
+# under the roadmap's lock and every register's.
+close_checked() {
+  local f out
+  for f in ${regs[@]+"${regs[@]}"}; do
+    if [ ! -f "$f" ]; then
+      echo "refused: $want's register does not exist: $reg"
+      exit 1
+    fi
+    if ! out=$(bash "$HERE/register" check "$f" 2>&1); then
+      echo "refused: $(dagents_name "$f" "$root") fails register check:"
+      grep '^ERROR' <<<"$out" | sed 's/^/  /'
+      exit 1
+    fi
+  done
+  if [ -n "$(roadmap_unresolved "$root" "$reg")" ]; then
+    echo "refused: rows below $want are unresolved:"
+    roadmap_unresolved "$root" "$reg" | awk -F'\t' '{ printf "  %s #%s %s — %s\n", $1, $2, $3, $4 }'
+    exit 1
+  fi
+  rewrite_row "$want" closed "$note"
+  echo "closed $want"
+}
+
+cmd_reopen() {
+  local want note
+  parse_m_note "$@"
+  locked reopen_row || exit $?
+  echo "reopened $want"
+}
+
+# reopen_row — cmd_reopen's check and write, under the roadmap's lock.
+# Milestones close in order, so one reopened behind a later closed one would
+# leave that one closed while an earlier one is open.
+reopen_row() {
+  local later
+  later=$(roadmap_rows "$FILE" | awk -F'\t' -v w="$want" 'seen && $5 == "closed" { last = $1 } $1 == w { seen = 1 } END { print last }')
+  if [ -n "$later" ]; then
+    echo "refused: reopen $later first — a later milestone cannot stay closed"
+    exit 1
+  fi
+  rewrite_row "$want" open "$note"
+}
+
+cmd_settle() {
+  local spec="" m reg rid ritem rassigned racc rstate rnote a note changed=0
+  while [ $# -gt 0 ]; do
+    case $1 in --spec) [ $# -ge 2 ] || usage; spec=$2; shift 2 ;; *) usage ;; esac
+  done
+  [ -n "$spec" ] || usage
+  [ -f "$FILE" ] || { echo "no roadmap; nothing to settle"; return 0; }
+  spec=$(dagents_name "$spec" "$root")
+  # A verify row is built work waiting on the owner's check, the state settle
+  # itself gives the epic, so only the other unresolved rows hold it back.
+  if [ -n "$(register_for_spec "$root" "$spec" | while IFS= read -r f; do register_open "$f"; done | awk -F'\t' '$5 != "verify"')" ]; then
+    echo "not settled: registers covering $spec still have rows that are not built"
+    return 0
+  fi
+  while IFS=$'\037' read -r m _ _ reg _ _; do
+    [ -f "$(dagents_resolve "$reg" "$root")" ] || continue
+    while IFS=$'\037' read -r rid ritem rassigned racc rstate rnote; do
+      a=${rassigned#\`}; a=${a%\`}
+      [ "$(dagents_name_key "$a")" = "$(dagents_name_key "$spec")" ] || continue
+      case " $REGISTER_UNRESOLVED " in *" $rstate "*) ;; *) continue ;; esac
+      [ "$rstate" != verify ] || continue
+      # An owner's note on the row is kept, after settle's own.
+      note="built; owner confirms at the milestone audit"
+      case "$rnote" in '' | - | "$note") ;; "$note; "*) note=$rnote ;; *) note="$note; $rnote" ;; esac
+      bash "$HERE/register" set "$(dagents_resolve "$reg" "$root")" "$rid" verify --note "$note" || exit 2
+      echo "$m: #$rid $ritem — verify"
+      changed=1
+    done < <(register_rows "$(dagents_resolve "$reg" "$root")" | register_cells)
+  done < <(roadmap_rows "$FILE" | register_cells)
+  [ "$changed" -eq 1 ] || echo "no open epic row is assigned to $spec"
+  return 0
+}
+
+case $verb in
+  check) cmd_check "$@" ;;
+  status) cmd_status "$@" ;;
+  open) cmd_open "$@" ;;
+  add) cmd_add "$@" ;;
+  close) cmd_close "$@" ;;
+  reopen) cmd_reopen "$@" ;;
+  settle) cmd_settle "$@" ;;
+  *) usage ;;
+esac

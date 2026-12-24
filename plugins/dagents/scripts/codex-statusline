@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+# Serve the native Codex statusline, or select its plan.
+set -uo pipefail
+HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+. "$HERE/lib/native-path.sh"
+exec node "$(dr_native_path "$HERE/lib/codex-statusline.mjs")" "$@"

@@ -1,0 +1,182 @@
+#!/usr/bin/env bash
+# SubagentStop hook: an implementer that reports DONE or DONE_WITH_CONCERNS
+# must have written its report. Reads the hook input on stdin and blocks the
+# stop (exit 2, one stderr line, which the subagent receives as its next
+# instruction) when the reply has no `Report: <absolute path>` line, the file
+# does not exist, it lacks `## Discovered issues (not fixed)` or
+# `## Assumptions made`, or the last `## Verified` section is missing or holds
+# no bullet of the form "- `<command>` — pass|fail[: <n> passed, <m> failed]".
+# Every other stop passes: other agent types, BLOCKED, NEEDS_CONTEXT, and any
+# dispatch that does not use the status contract. A blocked agent's next stop is
+# checked as a DONE reply even when it has no `**Status:**` line, unless it says
+# BLOCKED or NEEDS_CONTEXT in its text or in its report's first status line.
+# A report whose first non-empty line begins `# UI proof:` (a UI walkthrough's)
+# passes without those sections.
+# It runs no tests and makes no network call.
+#
+# <state>/impl-stop-gate/<agent_id> holds the block count (line 1), the
+# sha256 of the last blocked message (line 2), "awaiting" after a block and
+# "passed" once the gate has let a stop through by pass-through (line 3; any
+# stop that passes clears "awaiting") and the number of times the gate has fired
+# for the agent (line 4). A stop whose hash equals the stored one is the same
+# stop fired twice and does not raise the count. After two blocks the next
+# distinct failing stop passes, and so does any stop after 5 fires, so an agent
+# that repeats its reply cannot be blocked for ever; each appends one line to
+# <state>/impl-stop-gate.log. When the gate has to let a stop through because
+# it cannot read its input or keep its counter, it appends a line to
+# ${XDG_STATE_HOME:-$HOME/.local/state}/dagents/impl-stop-gate.log instead
+# (private, never through a symlink, control characters dropped).
+set -uo pipefail
+export LC_ALL=C
+
+clean() { printf '%s' "${1//[[:cntrl:]]/}"; }
+
+# Appends one line to the fallback log in the user's own state directory,
+# created private. A symlink in place of the directory or the file is never
+# followed, and control characters, newlines included, are dropped from the line.
+note() {
+  local dir="${XDG_STATE_HOME:-${HOME:-}/.local/state}/dagents" file line
+  [ -n "${XDG_STATE_HOME:-}${HOME:-}" ] || return 0
+  file=$dir/impl-stop-gate.log
+  line="$(date +%s 2>/dev/null) impl-stop-gate: $(clean "$1")"
+  (
+    umask 077
+    mkdir -p "$dir" 2>/dev/null
+    [ ! -L "$dir" ] && [ ! -L "$file" ] || exit 0
+    printf '%s\n' "$line" >> "$file"
+  ) 2>/dev/null || true
+}
+
+HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+command -v jq >/dev/null 2>&1 || { note "jq is not installed; the gate is off"; exit 0; }
+input=$(cat 2>/dev/null || true)
+jq -e . >/dev/null 2>&1 <<<"$input" || { note "input is not JSON; the stop passes unchecked"; exit 0; }
+. "$HERE/lib/stand-down.sh"
+! stand_down_active "$(jq -r '.session_id // empty' <<<"$input" | tr -d '\r')" || exit 0
+
+agent_type=$(jq -r '.agent_type // empty' <<<"$input" | tr -d '\r')
+agent_id=$(jq -r '.agent_id // empty' <<<"$input" | tr -d '\r\n' | tr -c 'A-Za-z0-9._-' '-')
+cwd=$(jq -r '.cwd // empty' <<<"$input" | tr -d '\r')
+message=$(jq -r '.last_assistant_message // empty' <<<"$input" | tr -d '\r')
+
+# Only dagents' own implementers: another plugin's impl-* agent ends its reply
+# by another contract.
+name=${agent_type#dagents:}
+case $name in impl-*) ;; *) exit 0 ;; esac
+case $name in *[!a-z0-9-]*) exit 0 ;; esac
+[ -f "$HERE/../agents/$name.md" ] || exit 0
+[ -n "$agent_id" ] || exit 0
+
+sha256() {
+  if command -v sha256sum >/dev/null 2>&1; then sha256sum | cut -d' ' -f1
+  elif command -v shasum >/dev/null 2>&1; then shasum -a 256 | cut -d' ' -f1
+  else cksum | tr -d ' '
+  fi
+}
+
+why=""
+locate_counter() {
+  cd "${cwd:-$PWD}" 2>/dev/null || { why="cannot enter ${cwd:-$PWD}"; return 1; }
+  state=$(bash "$HERE/dagents-path" state 2>/dev/null | tr -d '\r') || { why="cannot find the state directory"; return 1; }
+  [ -n "$state" ] || { why="cannot find the state directory"; return 1; }
+  dir="$state/impl-stop-gate"
+  counter="$dir/$agent_id"
+}
+read_counter() {
+  count=0 last="" passed="" fires=0
+  if [ -f "$counter" ]; then
+    { IFS= read -r count; IFS= read -r last; IFS= read -r passed; IFS= read -r fires; } < <(tr -d '\r' < "$counter")
+  fi
+  case $count in '' | *[!0-9]*) count=0 ;; esac
+  case $fires in '' | *[!0-9]*) fires=0 ;; esac
+}
+awaiting_counter() { locate_counter && [ -f "$counter" ] && read_counter && [ "$passed" = awaiting ]; }
+linked() { [ -L "$dir" ] || [ -L "$counter" ]; }
+clear_awaiting() { linked || printf '%s\n%s\n\n%s\n' "$count" "$last" "$fires" 2>/dev/null > "$counter"; }
+
+BLOCKED_STATUS='(^|[^A-Za-z])\**Status:\**[[:blank:]]*(BLOCKED|NEEDS_CONTEXT)'
+statusless=0
+if ! grep -qE '\*\*Status:\*\* (DONE|DONE_WITH_CONCERNS)([^A-Z_]|$)' <<<"$message"; then
+  awaiting_counter || exit 0
+  if grep -qF '**Status:**' <<<"$message"; then clear_awaiting; exit 0; fi
+  if grep -qiE "$BLOCKED_STATUS" <<<"$message"; then clear_awaiting; exit 0; fi
+  statusless=1
+fi
+
+missing=()
+file="" body=""
+report=$(grep -E '^Report: (.+)$' <<<"$message" | tail -n 1 | sed -E 's/^Report: //; s/[[:space:]]+$//')
+if [ -z "$report" ]; then
+  missing+=("your reply has no \`Report: <absolute path>\` line")
+else
+  case $report in
+    /* | [A-Za-z]:[/\\]*) ;;
+    *) missing+=("the \`Report:\` path \`$report\` is not absolute"); report="" ;;
+  esac
+fi
+if [ -n "$report" ]; then
+  file=${report//\\//}
+  if command -v cygpath >/dev/null 2>&1; then file=$(cygpath -u "$file" 2>/dev/null || printf '%s' "$file"); fi
+  if [ ! -f "$file" ]; then
+    missing+=("the report file \`$report\` does not exist")
+  else
+    body=$(tr -d '\r' < "$file")
+    # A UI walkthrough's proof report follows its own contract, not this one.
+    if [[ $(awk 'NF { sub(/[ \t]+$/, ""); print; exit }' <<<"$body") == "# UI proof:"* ]]; then
+      if awaiting_counter; then clear_awaiting; fi
+      exit 0
+    fi
+    grep -qE '^## Discovered issues \(not fixed\)[[:space:]]*$' <<<"$body" || missing+=("the report lacks \`## Discovered issues (not fixed)\`")
+    grep -qE '^## Assumptions made[[:space:]]*$' <<<"$body" || missing+=("the report lacks \`## Assumptions made\`")
+    if ! grep -qE '^## Verified[[:space:]]*$' <<<"$body"; then
+      missing+=("the report lacks \`## Verified\`")
+    else
+      bullet=$(awk '
+        /^## / { in_verified = ($0 ~ /^## Verified[ \t]*$/); if (in_verified) found = 0; next }
+        in_verified && /^- `[^`]+` — (pass|fail)(: .*)?$/ { found = 1 }
+        END { print found ? "yes" : "no" }' <<<"$body")
+      [ "$bullet" = yes ] || missing+=("\`## Verified\` holds no bullet like: - \`<command>\` — pass: <n> passed, <m> failed")
+    fi
+  fi
+fi
+if [ "$statusless" = 1 ] && [ -n "$body" ]; then
+  first_status=$(grep -m 1 -F '**Status:**' <<<"$body")
+  if grep -qiE "$BLOCKED_STATUS" <<<"$first_status"; then clear_awaiting; exit 0; fi
+fi
+if [ "${#missing[@]}" -eq 0 ]; then
+  if awaiting_counter; then clear_awaiting; fi
+  exit 0
+fi
+
+reason=""
+for part in "${missing[@]}"; do reason="${reason:+$reason; }$part"; done
+reason=$(printf '%s' "$reason" | cut -c1-400)
+
+block() {
+  printf 'impl-stop-gate: %s. Fix it, then end your reply again with its **Status:** line and its Report: line.\n' "$reason" >&2
+  exit 2
+}
+
+unkept() { note "$agent_id $agent_type: $1; the stop passes unchecked ($reason)"; exit 0; }
+locate_counter || unkept "$why"
+! linked || unkept "the block counter is a symbolic link"
+mkdir -p "$dir" 2>/dev/null || unkept "cannot keep the block counter in $dir"
+
+read_counter
+hash=$(printf '%s' "$message" | sha256)
+
+[ "$passed" = passed ] && exit 0
+fires=$((fires + 1))
+via=""
+if [ "$fires" -gt 5 ]; then via="5 fires"
+elif [ "$hash" != "$last" ] && [ "$count" -ge 2 ]; then via="2 blocks"
+fi
+if [ -n "$via" ]; then
+  printf '%s\n%s\npassed\n%s\n' "$count" "$last" "$fires" 2>/dev/null > "$counter"
+  [ -L "$state/impl-stop-gate.log" ] ||
+    printf '%s %s %s pass-through after %s — %s\n' "$(date +%s)" "$agent_id" "$(clean "$agent_type")" "$via" "$(clean "$reason")" 2>/dev/null >> "$state/impl-stop-gate.log"
+  exit 0
+fi
+if [ "$hash" != "$last" ]; then count=$((count + 1)) last=$hash; fi
+printf '%s\n%s\nawaiting\n%s\n' "$count" "$last" "$fires" 2>/dev/null > "$counter" || unkept "cannot write the block counter"
+block

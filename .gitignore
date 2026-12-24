@@ -1,0 +1,20 @@
+# Systems and editors
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+
+# Node
+node_modules/
+npm-debug.log*
+
+# What dagents and dforge keep of a run on this machine, and the worktrees of their sessions
+.dagents/
+.dforge/
+.worktrees/
+.claude/worktrees/
+
+# Types that Claude Code lays beside a mod which it loads from a folder
+plugins/*/.claude-plugin/types/
+plugins/*/tsconfig.json
