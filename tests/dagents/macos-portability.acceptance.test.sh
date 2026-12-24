@@ -361,7 +361,8 @@ host_patterns() { # every pattern of a grep -qE call on a Host: header in the pl
   done < <(/usr/bin/grep -rhF -e "grep -qE '^(\\*\\*)?Host:" "$S")
 }
 patterns=$(host_patterns)
-check "dagents has two Host: header checks outside plan_is_codex" "$(/usr/bin/grep -c . <<<"$patterns")" "2"
+# plan-lint reads the header with bash's own =~, and is tried below by what it says.
+check "dagents has one Host: header check by grep outside plan_is_codex" "$(/usr/bin/grep -c . <<<"$patterns")" "1"
 for text in "Host:${tab}codex" "Host: codex" "**Host:** codex" "Host:${tab}codex${tab}"; do
   (. "$S/lib/plan.sh" && plan_is_codex "$text"); check "plan_is_codex reads '$text' as codex" "$?" "0"
 done
